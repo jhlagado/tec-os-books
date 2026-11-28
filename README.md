@@ -114,10 +114,22 @@ title has cleared. It runs the machine model of the Tecos checkout named by
 TECOS=../tec-os node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 left
 ```
 
+After a Tecos release, rerun every recipe in the Tecos book and see which
+blocks still match, then apply the ones that differ only in prompt or banner:
+
+```sh
+python3 scripts/cards.py --tecos ../tec-os --out build/cards
+python3 scripts/recapture.py --tecos ../tec-os --cards build/cards
+python3 scripts/recapture.py --tecos ../tec-os --cards build/cards --apply --pin 'Tecos COMMIT, ROM HASH, starter card HASH'
+```
+
+`recapture.py` reports each block as identical, prompt-banner, changed,
+excerpt or error. A changed block needs its prose checked before `--force`
+applies it, and an excerpt is recaptured by hand.
+
 A recipe's `--card NAME.img` is the checkout's `dist/starter.img` with the
-chapter's files added by Tecos's `tecvol`. For example, the BANNER cards in
-chapter 2 hold that chapter's listing on B:, put there with
-`tecvol put banner-plain.img B BANNER.ASM --text`.
+chapter's files added by Tecos's `tecvol`. `scripts/cards.py` builds
+the cards the current recipes name from the chapters' own listings.
 
 ## GitHub Pages
 

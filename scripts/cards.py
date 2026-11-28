@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Build the cards the books' capture recipes name, from the chapters' own listings.
+
+  python3 scripts/cards.py --tecos DIR --out DIR
+
+Each card is the built Tecos checkout's dist/starter.img with a chapter's files
+put on B: by Tecos's own tecvol, as text. The listings are read from the
+chapters, so a card always holds what the reader is told to type:
+
+  banner-plain.img    chapter 2's BANNER.ASM
+  banner-broken.img   the same, with BROKEN as line 14
+  banner-edited.img   the same, greeting "Hello from Tecos!"
+  times-broken.img    the card's TIMES.BAS with 95 PRINT ( as file line 10
+  tbug.img            the TBUG book's HELLO.ASM, STEP.ASM and FILL.ASM
+  step.img            the TBUG book's STEP.ASM
+
+The cards older recipes in the Tecos book name (hw.img, svc.img and the rest)
+are not built yet: they are P11's LBD-3.
+"""
+
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def listing(chapter, marker=None):
+    text = open(os.path.join(ROOT, 'content', chapter)).read()
+    if marker:
+        m = re.search(re.escape(marker) + r'\s*-->\n```asm\n(.*?)```', text, re.S)
+    else:
+        m = re.search(r'```asm\n(.*?)```', text, re.S)
+    if not m:
+        raise SystemExit(f'no listing in {chapter}')
+    return m.group(1)
+
+
+def build(tecos, out, name, files):
+    image = os.path.join(out, name)
+    shutil.copy(os.path.join(tecos, 'dist', 'starter.img'), image)
+    with tempfile.TemporaryDirectory() as work:
+        for fname, text in files.items():
+            with open(os.path.join(work, fname), 'w') as f:
+                f.write(text)
+            subprocess.run(['node', os.path.join(tecos, 'tools', 'tecvol.mjs'), 'put', image, 'B', fname, '--text'],
+                           cwd=work, check=True, stdout=subprocess.DEVNULL)
+    print(name)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--tecos', required=True)
+    ap.add_argument('--out', required=True)
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    banner = listing('tec-os/02-make-a-small-program.md', 'The source the captures below assemble, put on B with tecvol put --text.')
+    build(a.tecos, a.out, 'banner-plain.img', {'BANNER.ASM': banner})
+    build(a.tecos, a.out, 'banner-broken.img', {'BANNER.ASM': banner + 'BROKEN\n'})
+    build(a.tecos, a.out, 'banner-edited.img', {'BANNER.ASM': banner.replace('"Hello from Tecos"', '"Hello from Tecos!"')})
+    times = open(os.path.join(a.tecos, 'dist', 'files', 'TIMES.BAS'), 'rb').read().split(b'\x1a')[0].decode()
+    rows = times.replace('\r\n', '\n').split('\n')
+    rows.insert(9, '95 PRINT (')
+    build(a.tecos, a.out, 'times-broken.img', {'TIMES.BAS': '\n'.join(rows)})
+    tbug = {
+        'HELLO.ASM': listing('tbug/01-first-stop.md'),
+        'STEP.ASM': listing('tbug/02-watch-the-stack.md'),
+        'FILL.ASM': listing('tbug/04-follow-data.md'),
+    }
+    build(a.tecos, a.out, 'tbug.img', tbug)
+    build(a.tecos, a.out, 'step.img', {'STEP.ASM': tbug['STEP.ASM']})
+
+
+if __name__ == '__main__':
+    main()
