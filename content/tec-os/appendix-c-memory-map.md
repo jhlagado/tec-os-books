@@ -232,7 +232,7 @@ Cold boot clears the workspace from `WSBASE` up to but excluding `WSEND`.
 Warm boot saves `PENDING` and `PENDCHR`, clears `CCPCLR` up to but excluding
 `BDOSRME`, then restores the saved bytes and sets the DMA address,
 command-buffer maximum and stack guard. It separately clears `BUFOK`
-(`90ec6e83:src/boot.asm:61-65`, `90ec6e83:src/boot.asm:422-438`).
+(`90ec6e83:src/boot.asm:61-65`, `90ec6e83:src/boot.asm:422-446`).
 Those sweeps are `BACBh–BFFFh` and `BDA5h–BEFFh` respectively. Warm boot also writes retained fields outside
 its clearing span, including `LATCHV` and `SVCBSY`
 (`b95b2a9:src/boot.asm:130-148`).
