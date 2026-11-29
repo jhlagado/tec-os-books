@@ -78,7 +78,7 @@ same key to compile BASIC source with BAZC. This
 excerpt shows the rejected build before TED redraws its screen. The initial
 screen-clear controls, leading blank line and final editor redraw are omitted:
 
-<!-- Tecos 8c12c9f, ROM 04ab62be, TED b2f98bc: node tools/capture.mjs --card banner-broken.img --board pico --screen '@start A:TED B:BANNER.ASM' '@fn 9' '@run 400'. Console excerpt; terminal controls and editor redraw outside the selected span omitted. -->
+<!-- Tecos 2d1e7054, ROM 04ab62be, starter card 48a9309f, TED b2f98bc: node tools/capture.mjs --card banner-broken.img --board pico --screen '@start A:TED B:BANNER.ASM' '@fn 9' '@run 400'. Console excerpt; terminal controls and editor redraw outside the selected span omitted. -->
 ```text
 A:SYSTEM>A:TAS B:BANNER.ASM
 BANNER.ASM:14:1: unknown instruction or directive
@@ -116,7 +116,7 @@ is out of date. The initial run
 produced this complete console text before the editor redraw. The initial
 clear-screen controls and leading blank line are omitted:
 
-<!-- Tecos 8c12c9f, ROM 04ab62be, TED b2f98bc: node tools/capture.mjs --card banner-plain.img --board pico --screen '@start A:TED B:BANNER.ASM' '@fn 5' '@run 400'. Console excerpt; terminal controls and editor redraw outside the selected span omitted. -->
+<!-- Tecos 2d1e7054, ROM 04ab62be, starter card 48a9309f, TED b2f98bc: node tools/capture.mjs --card banner-plain.img --board pico --screen '@start A:TED B:BANNER.ASM' '@fn 5' '@run 400'. Console excerpt; terminal controls and editor redraw outside the selected span omitted. -->
 ```text
 A:SYSTEM>A:TAS B:BANNER.ASM
 BANNER.COM written
@@ -181,6 +181,8 @@ You can now change the text that BANNER prints. An arrow key clears a
 status message and restores TED's position display while moving normally.
 Left at the start of this file leaves the cursor at `L1 C1`.
 
+<!-- Tecos 2d1e7054, ROM 04ab62be, starter card 48a9309f, TED b2f98bc: node tools/capture.mjs --card banner-plain.img --board pico --screen -- '@start A:TED B:BANNER.ASM' '@arrow DDDDDDDDDDDD' '@arrow RRRRRRRRRRRRRRRRRRRRRRRRR'. The editor status row shows L13 C26. With the Right sequence omitted it shows L13 C1. -->
+
 From `L1 C1`, twelve Down presses reach `L13 C1`, the MSG line. Twenty-five
 Right presses move to `L13 C26`, just before the quote after Tecos. Typing
 `!` inserts it inside the quoted greeting. The cursor moves to `L13 C27`
@@ -197,7 +199,7 @@ F5 builds and runs the changed program. Its new greeting appears in
 this separate capture. The initial clear-screen controls and leading
 blank line are omitted:
 
-<!-- Tecos 8c12c9f, ROM 04ab62be, TED b2f98bc: node tools/capture.mjs --card banner-edited.img --board pico --screen '@start A:TED B:BANNER.ASM' '@fn 5' '@run 400'. Console excerpt; terminal controls and editor redraw outside the selected span omitted. -->
+<!-- Tecos 2d1e7054, ROM 04ab62be, starter card 48a9309f, TED b2f98bc: node tools/capture.mjs --card banner-edited.img --board pico --screen '@start A:TED B:BANNER.ASM' '@fn 5' '@run 400'. Console excerpt; terminal controls and editor redraw outside the selected span omitted. -->
 ```text
 A:SYSTEM>A:TAS B:BANNER.ASM
 BANNER.COM written
@@ -305,4 +307,4 @@ column 129, whether it holds one statement or several. A line much longer
 than that can be cut by TAS's source window first and then gives the error of
 its cut text, but it is rejected either way. A comment may be any length.
 
-_Screens checked against Tecos `8c12c9f` with TED `b2f98bc`, on the starter card in the emulated TEC-1G, 28 November 2026._
+_TED cursor motion and the F5 and F9 excerpts checked against Tecos `2d1e7054` with TED `b2f98bc`, 29 November 2026. The standalone program transcript was checked against Tecos `8c12c9f` on 28 November 2026._

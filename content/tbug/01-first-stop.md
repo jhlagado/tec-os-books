@@ -95,7 +95,7 @@ The hint then gives way to the next instruction, `0105 CALL 0005`. `F1` (`Fn+1`)
 
 Press `R` to open Registers, the CPU's state:
 
-<!-- Tecos 4c555ff with TBUG 1215559, starter card 48a9309f: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas hello' '>hello' '!tbug hello' r F8 F8 F5 q y '>services', where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after r. -->
+<!-- Tecos 2d1e7054 with TBUG 1215559, starter card 48a9309f: node tools/capture.mjs --card tbug.img --board pico --lcd -- 'b:' 'tas hello' '@start tbug hello' '@run 20' '@press r' '@run 2'. The LCD after r. -->
 ```text
 >PC 0100  SP 8CFE ST
  AF 0000  BC 0000 SY
@@ -145,4 +145,4 @@ NAME.COM
 unload tbug removes
 ```
 
-_Checked against Tecos `4c555ff` with TBUG `1215559`, on the starter card in the emulated TEC-1G, 28 November 2026._
+_The Registers screen was checked against Tecos `2d1e7054` with TBUG `1215559` on 29 November 2026. The other captures were checked against Tecos `4c555ff` with the same TBUG on 28 November 2026._
