@@ -169,6 +169,11 @@ returns 1. Only with neither level ready does it return 0
 (`b95b2a9:src/ram.asm:228-231`, `b95b2a9:src/cpm/bdoscon.asm:120-143`,
 `b95b2a9:src/cpm/bdos.asm:709-722`).
 
+A warm boot preserves the byte already read into the BDOS reserve, including
+when a service warm boots from `INIT`. The next BDOS input call can read it.
+A cold reset clears the reserve
+(`90ec6e83:src/boot.asm:61-65`, `90ec6e83:src/boot.asm:422-431`).
+
 Raw CONIN cannot retrieve a byte already transferred to the BDOS reserve. A
 program printing through function 2 and reading through CONIN can therefore
 bypass input taken during output. Using the same interface for both directions

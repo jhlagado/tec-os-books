@@ -229,9 +229,10 @@ These spans have fixed addresses across cards. The allocation vectors below
 `WSBASE`, at `BACBh`, vary with the card.
 
 Cold boot clears the workspace from `WSBASE` up to but excluding `WSEND`.
-Warm boot clears `CCPCLR` up to but excluding `BDOSRME`, then sets the DMA
-address, command-buffer maximum and stack guard. It separately clears `BUFOK`
-(`b95b2a9:src/boot.asm:61-66`, `b95b2a9:src/boot.asm:402-422`).
+Warm boot saves `PENDING` and `PENDCHR`, clears `CCPCLR` up to but excluding
+`BDOSRME`, then restores the saved bytes and sets the DMA address,
+command-buffer maximum and stack guard. It separately clears `BUFOK`
+(`90ec6e83:src/boot.asm:61-65`, `90ec6e83:src/boot.asm:422-438`).
 Those sweeps are `BACBh–BFFFh` and `BDA5h–BEFFh` respectively. Warm boot also writes retained fields outside
 its clearing span, including `LATCHV` and `SVCBSY`
 (`b95b2a9:src/boot.asm:130-148`).
@@ -296,13 +297,15 @@ paths.
 
 ### The BDOS's block
 
-The declarations are at `b95b2a9:src/ram.asm:215-294`. Warm boot clears this
-whole block before setting the DMA address to `0080h`.
+The declarations are at `90ec6e83:src/ram.asm:252-266` for the buffered key
+and `b95b2a9:src/ram.asm:215-294` for the original layout. Warm boot clears
+the block, restores the two saved bytes and sets the DMA address to `0080h`.
 
 | Addresses | Bytes | Name | Contents | Cleared by |
 | --- | ---: | --- | --- | --- |
 | `BE6Dh–BE71h` | 5 | `OLDSP`, `ERRMODE`, `PARAM` | Caller SP, function 45 error mode and caller DE | Cold and warm boot |
-| `BE72h–BE75h` | 4 | `COLUMN`, `LISTEN`, `PENDING`, `PENDCHR` | Console column, `^P` list-copy flag and pending-character flag/byte | Cold and warm boot |
+| `BE72h–BE73h` | 2 | `COLUMN`, `LISTEN` | Console column and `^P` list-copy flag | Cold and warm boot |
+| `BE74h–BE75h` | 2 | `PENDING`, `PENDCHR` | Pending-character flag and the byte already read by BDOS | Cold boot |
 | `BE76h–BE7Ah` | 5 | `LINPTR` to `HFLAG` | Line-input pointer and counts, and `HFLAG`, set for the shell's history line | Cold and warm boot |
 | `BE7Bh–BE80h` | 6 | `CURDRV` to `DEFALV` | Bound/default drive and default DPB/vector pointers | Cold and warm boot |
 | `BE81h` | 1 | `USERNO` | User number | Cold and warm boot |
