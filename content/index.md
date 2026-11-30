@@ -21,8 +21,8 @@ does and where this library teaches it.
 
 ## Software and source
 
-The [Tecos Viewer](https://jhlagado.github.io/tec-os-viewer/) runs a software
+The [Tecos Viewer](https://jhlagado.github.io/tecos-viewer/) runs a software
 TEC-1G in a browser. The book identifies software-machine evidence separately
 from physical-board results.
 
-Source: [Tecos](https://github.com/jhlagado/tec-os).
+Source: [Tecos](https://github.com/jhlagado/tecos).

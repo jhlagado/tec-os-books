@@ -4,7 +4,7 @@ The books published at [tec-os.org](https://tec-os.org/). The site is a
 VitePress package at the root of this repository, and its output is
 `.vitepress/dist`. The books were kept in Tecos's `documentation/` folder until
 27 November 2026; this repository carries that history. Tecos itself, its
-design notes in `docs/` and its build are in jhlagado/tec-os.
+design notes in `docs/` and its build are in jhlagado/tecos.
 
 ## Planning
 

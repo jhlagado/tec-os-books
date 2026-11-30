@@ -29,4 +29,4 @@ written. They will appear on the [library shelf](../index.md) as each is
 ready.
 
 You can try every tool without a board in the
-[Tecos Viewer](https://jhlagado.github.io/tec-os-viewer/).
+[Tecos Viewer](https://jhlagado.github.io/tecos-viewer/).
