@@ -112,16 +112,16 @@ the prompt, holds each TBUG key for a tenth of a second and prints the LCD
 Tecos checkout named by `TECOS`:
 
 ```sh
-TECOS=../tec-os node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 left
+TECOS=../tecos node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 left
 ```
 
 After a Tecos release, rerun every recipe in the Tecos book and see which
 blocks still match, then apply the ones that differ only in prompt or banner:
 
 ```sh
-python3 scripts/cards.py --tecos ../tec-os --out build/cards
-python3 scripts/recapture.py --tecos ../tec-os --cards build/cards
-python3 scripts/recapture.py --tecos ../tec-os --cards build/cards --apply --pin 'Tecos COMMIT, ROM HASH, starter card HASH'
+python3 scripts/cards.py --tecos ../tecos --out build/cards
+python3 scripts/recapture.py --tecos ../tecos --cards build/cards
+python3 scripts/recapture.py --tecos ../tecos --cards build/cards --apply --pin 'Tecos COMMIT, ROM HASH, starter card HASH'
 ```
 
 `recapture.py` reports each block as identical, prompt-banner, changed,

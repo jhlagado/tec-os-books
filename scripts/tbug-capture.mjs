@@ -5,7 +5,7 @@
 // (0.1 s), let go, and the LCD is read 2 s later, after a view's title clears.
 // After the Tecos session's book capture, made general.
 //
-//   TECOS=../tec-os node scripts/tbug-capture.mjs [--card IMAGE] STEP...
+//   TECOS=../tecos node scripts/tbug-capture.mjs [--card IMAGE] STEP...
 //
 // TECOS names a Tecos checkout built with npm run build && npm run media.
 // The card is its dist/starter.img unless --card names another. Each STEP is:
