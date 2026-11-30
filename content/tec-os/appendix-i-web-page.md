@@ -31,9 +31,9 @@ limits. [Chapter 8](08-commands-at-startup.md) explains STARTUP.CMD and
 
 ## The current standalone Viewer
 
-The [Tecos Viewer](https://jhlagado.github.io/tec-os-viewer/) is the page
+The [Tecos Viewer](https://jhlagado.github.io/tecos-viewer/) is the page
 most readers use. Its
-[build details](https://jhlagado.github.io/tec-os-viewer/build-info.json)
+[build details](https://jhlagado.github.io/tecos-viewer/build-info.json)
 name the Viewer and Tecos commits it is running. A new session uses 40
 columns, and a saved choice of 32, 40 or 80 columns is kept.
 
