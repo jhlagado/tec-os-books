@@ -90,7 +90,7 @@ returns. The shell folds command pieces afterwards (`57a8c38:src/cpm/bdos.asm:65
 `57a8c38:drivers/shell.asm:426-429`, `57a8c38:drivers/shell.asm:498-518`). Recalling `con`
 in this PICO9918 capture therefore retains lowercase text:
 
-<!-- Tecos dce32c7, ROM ef07d734, starter card 00983ede: node tools/capture.mjs --board pico --screen con $'@start \x17'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --screen con $'@start \x17'. Full screen; trailing empty rows omitted. -->
 ```text
 
 Tecos 0.1 for TEC-1G
@@ -127,15 +127,14 @@ differences. A duplicate requires `C = 0` and a final offset equal to
 keeps the existing entry. After two CON commands and `DIR *.CMD`, three
 `^W` presses therefore reach CON then stop: only two entries exist.
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs --board pico --screen CON CON 'DIR *.CMD' $'@start \x17\x17\x17'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --screen CON CON 'DIR *.CMD' $'@start \x17\x17\x17'. Full screen; trailing empty rows omitted. -->
 ```text
 
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -147,7 +146,7 @@ A:SYSTEM>DIR *.CMD
 
 STARTUP.CMD      128
 1 file, 128 bytes
-909312 free on A:SYSTEM
+1937408 free on A:SYSTEM
 A:SYSTEM>CON
 CON: CRT:
 A:SYSTEM>
@@ -219,7 +218,7 @@ text, advancing pointer and count until zero or capacity
 After two typed commands, two `^W` presses and Return select CON in this
 capture:
 
-<!-- Tecos dce32c7, ROM ef07d734, starter card 00983ede: node tools/capture.mjs --board pico --screen CON 'TYPE STARTUP.CMD' $'@start \x17\x17'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --screen CON 'TYPE STARTUP.CMD' $'@start \x17\x17'. Full screen; trailing empty rows omitted. -->
 ```text
 
 Tecos 0.1 for TEC-1G
@@ -258,7 +257,7 @@ Normal exit, function 0 and `^C` at an empty prompt all use warm boot
 (`57a8c38:src/cpm/bdos.asm:216-221`, `57a8c38:src/cpm/bdos.asm:521-533`). Here, `^W` after
 `^C` still recalls CON:
 
-<!-- Tecos dce32c7, ROM ef07d734, starter card 00983ede: node tools/capture.mjs CON '^C' $'@start \x17'. Complete captured console transcript. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs CON '^C' $'@start \x17'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -283,7 +282,7 @@ establishing the empty boundary preserved by insertion. Recognised reset
 retains only drive selection, so history is still lost. In this capture,
 `^W` and Return after reset produce empty input:
 
-<!-- Tecos dce32c7, ROM ef07d734, starter card 00983ede: node tools/capture.mjs CON @reset $'@start \x17'. Complete captured console transcript. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs CON @reset $'@start \x17'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM

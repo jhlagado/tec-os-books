@@ -21,7 +21,7 @@ Each time TBUG stops a program at launch, it checks for a `NAME.TBG` file beside
 
 When both match, symbols turn on. The first stop already shows them: a label row above the entry, and `BUF` in place of the address `010A` in the first instruction:
 
-<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 F8 F8 F8 C L R Tab L F B Enter F X Enter Esc, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD at the first stop, 2 s later. -->
+<!-- Tecos 2d2696d with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 F8 F8 F8 C L R Tab L F B Enter F X Enter Esc, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD at the first stop, 2 s later. -->
 ```text
 START:             .
 →0100>LD HL,BUF    .
@@ -35,7 +35,7 @@ When the `.TBG` file is absent or stale, TBUG ignores it quietly: Code shows raw
 
 Start `tbug fill` from `B:WORK>`, press `R` and tap `Fn+8` four times (`LD HL,BUF`, `LD B,4`, `LD (HL),B`, `INC HL`) so `PC` lands on `0107h`. Press `C` to jump to Code:
 
-<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 F8 F8 F8 C L R Tab L F B Enter F X Enter Esc, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after C. -->
+<!-- Tecos 2d2696d with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 F8 F8 F8 C L R Tab L F B Enter F X Enter Esc, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after C. -->
 ```text
 →0107>DJNZ FILL    .
  0109 RET          .
@@ -53,7 +53,7 @@ Three details jump out on those four lines:
 
 Whenever TBUG matches a `.TBG` file, a fifth view, **Labels**, becomes active. It lists the program's labels. An `EQU` is a symbol too, but TBUG doesn't list it, and Find and Code's operand names leave it out as well. Jump straight to it with `L` (or with `Tab` from Registers) on `FILL`:
 
-<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 F8 F8 F8 C L R Tab L F B Enter F X Enter Esc, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after L; Tab from Registers shows the same. -->
+<!-- Tecos 2d2696d with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 F8 F8 F8 C L R Tab L F B Enter F X Enter Esc, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after L; Tab from Registers shows the same. -->
 ```text
  0100>START        .
  0105 FILL         .
@@ -65,7 +65,7 @@ Labels lists them in ascending address order. `Up` and `Down` move `>` through t
 
 On a longer program, `F` finds a label by name. TBUG asks `Find:` on the bottom row. Type the start of a name, up to eight letters and digits, and press `Enter`: TBUG selects the first label in the list that starts that way, on the top row. `Backspace` rubs out a character and `Esc` cancels. There is no `_` key, so type only the part of a name before an underscore. Typing `B` finds `BUF` here:
 
-<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 F8 F8 F8 C L R Tab L F B Enter F X Enter Esc, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after F, B and Enter. -->
+<!-- Tecos 2d2696d with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 F8 F8 F8 C L R Tab L F B Enter F X Enter Esc, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after F, B and Enter. -->
 ```text
  010A>BUF          .
                    .
@@ -75,4 +75,4 @@ On a longer program, `F` finds a label by name. TBUG asks `Find:` on the bottom 
 
 When nothing starts that way, TBUG says `No label`. On a large program the search takes a few seconds.
 
-_Checked against Tecos `dce32c7` with TBUG `04ceb4c`, on the starter card in the emulated TEC-1G, 1 December 2026._
+_Checked against Tecos `2d2696d` with TBUG `04ceb4c`, on the starter card in the emulated TEC-1G, 1 December 2026._

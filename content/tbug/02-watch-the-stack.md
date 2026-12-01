@@ -51,7 +51,7 @@ You can also jump from a selection straight to the memory it points at. In any v
 
 From the entry stop of `STEP`, still in Code, tap `Fn+8` once. `LD HL,$1234` runs and `PC` moves to `0103`. Code keeps its window while `PC` stays inside it, so `→` and the selection simply move down a row:
 
-<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 P down down S F8 M G 8 9 F 9 Enter Esc C F8 R F5 Q Y, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after the first F8. -->
+<!-- Tecos 2d2696d with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 P down down S F8 M G 8 9 F 9 Enter Esc C F8 R F5 Q Y, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after the first F8. -->
 ```text
 START:             .
  0100 LD HL,1234   .
@@ -61,7 +61,7 @@ START:             .
 
 `STEP.TBG` also names `0104` as `TAKE:`, but a label row never takes the bottom row, so it waits until the window scrolls. Press `P`. It puts `PC` on Code's top row and selects it, and `TAKE:` appears right above `0104`:
 
-<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 P down down S F8 M G 8 9 F 9 Enter Esc C F8 R F5 Q Y, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after F8 and P. -->
+<!-- Tecos 2d2696d with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 P down down S F8 M G 8 9 F 9 Enter Esc C F8 R F5 Q Y, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after F8 and P. -->
 ```text
 →0103>PUSH HL      .
 TAKE:              .
@@ -83,7 +83,7 @@ Scroll one row past `0105 RET` and you will see `0106 NOP`. A Z80 keeps code and
 
 With `PUSH HL` lined up at `0103h`, press `S` to open Stack:
 
-<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 P down down S F8 M G 8 9 F 9 Enter Esc C F8 R F5 Q Y, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after S. -->
+<!-- Tecos 2d2696d with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 P down down S F8 M G 8 9 F 9 Enter Esc C F8 R F5 Q Y, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after S. -->
 ```text
 SP 89FB>8D5C       .
    89FD F8C3       .
@@ -95,7 +95,7 @@ Stack displays four 16-bit words starting at `SP`, with `>` after the selected s
 
 You do not need to switch back to Registers to step. Tap `Fn+8` right here in Stack and watch `PUSH HL` execute in place:
 
-<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 P down down S F8 M G 8 9 F 9 Enter Esc C F8 R F5 Q Y, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after the F8 in Stack. -->
+<!-- Tecos 2d2696d with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 P down down S F8 M G 8 9 F 9 Enter Esc C F8 R F5 Q Y, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after the F8 in Stack. -->
 ```text
 SP 89F9>1234       .
    89FB 8D5C       .
@@ -107,7 +107,7 @@ On a Z80, the stack grows downwards. Pushing a 16-bit pair subtracts two from `S
 
 In Stack, `Enter` would edit the selected word and `A` would open Memory at the address the word holds. To see the slot's own bytes, press `M` for Memory, then `G`, type `89F9` and press `Enter`:
 
-<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 P down down S F8 M G 8 9 F 9 Enter Esc C F8 R F5 Q Y, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after Enter, Memory at 89F9. -->
+<!-- Tecos 2d2696d with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 P down down S F8 M G 8 9 F 9 Enter Esc C F8 R F5 Q Y, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after Enter, Memory at 89F9. -->
 ```text
  89EC 00 00 00 00  .
  89F0 00 00 00 00  .
@@ -131,4 +131,4 @@ Tapping `Fn+8` one instruction at a time works on six bytes, not when your code 
 
 `Fn+5` to `Fn+8` all wait for every key to be released before resuming the CPU. That release guard prevents a debugger keypress from leaking into a program polling the matrix keyboard.
 
-_Checked against Tecos `dce32c7` with TBUG `04ceb4c`, on the starter card in the emulated TEC-1G, 1 December 2026._
+_Checked against Tecos `2d2696d` with TBUG `04ceb4c`, on the starter card in the emulated TEC-1G, 1 December 2026._

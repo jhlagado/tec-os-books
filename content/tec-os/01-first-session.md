@@ -42,7 +42,7 @@ with this configuration. Unused blank rows are omitted from the excerpts.
 Power-on starts Tecos and displays the system name. The two names below
 it identify the card volumes on the drives:
 
-<!-- Tecos dce32c7, ROM ef07d734, starter card 00983ede: node tools/capture.mjs --board pico --screen. The PICO9918's 40-column screen; right-hand blanks and empty bottom rows omitted. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --screen. The PICO9918's 40-column screen; right-hand blanks and empty bottom rows omitted. -->
 ```text
 
 Tecos 0.1 for TEC-1G
@@ -73,10 +73,8 @@ graphics LCD. In this session it leaves the PICO9918 selected as the
 after the prompt and press Return. The prompt is already on screen, so it
 is not part of the command you enter. The same session produced:
 
-<!-- Tecos 90ec6e83, ROM 55997dbc, starter card 48a9309f: node tools/capture.mjs --board pico --screen DIR. The PICO9918's 40-column screen after DIR; right-hand blanks and empty bottom rows omitted. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --screen DIR. The PICO9918's 40-column screen after DIR; right-hand blanks and empty bottom rows omitted. -->
 ```text
-B: WORK
-
 A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
@@ -84,26 +82,28 @@ A:SYSTEM>GLCD.SVC
 A:SYSTEM>DIR
 
 STARTUP.CMD      128
-SHELL.SVC       3584
+SHELL.SVC       3456
 GLCD.SVC         896
 TED.COM        16256
-TBUG.SVC        9472
-TBUG.HLP        3712
-TAS.COM        11008
+TBUG.SVC       11136
+TBUG.HLP        4224
+TAS.COM        11136
 BAZC.COM       13824
 BAZC.RTL       13568
-MON3.SVC        5376
+MON3.SVC        3200
+MRUN.COM         640
 SAMPLE.ASM      4480
+DIGTONE.INC     1024
 TIMES.BAS        640
 BAZ.COM        22272
-13 files, 105216 bytes
-923648 free on A:SYSTEM
+15 files, 106880 bytes
+1937408 free on A:SYSTEM
 A:SYSTEM>
 ```
 
 Each row after the blank line names a file and gives its size in bytes,
-counted in whole 128-byte records. For example, the 9,375-byte TBUG.SVC
-occupies 74 records and appears as 9,472 bytes.
+counted in whole 128-byte records. For example, the 11,116-byte TBUG.SVC
+occupies 87 records and appears as 11,136 bytes.
 A file name has up to eight characters and a type of up to three characters.
 The listing shows them as you type them, separated by a full stop. In `SAMPLE.ASM`,
 SAMPLE is the name and ASM is the type. The `.ASM` file contains source
@@ -157,29 +157,29 @@ A drive letter followed by a colon changes the current drive. `B:` selects
 WORK and `A:` returns to SYSTEM. This screen follows the listing above
 with both drive commands:
 
-<!-- Tecos 90ec6e83, ROM 55997dbc, starter card 48a9309f: node tools/capture.mjs --board pico --screen DIR B: A:. Full screen; trailing empty rows omitted. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --screen DIR B: A:. Full screen; trailing empty rows omitted. -->
 ```text
-A:SYSTEM>SHELL.SVC
-
 A:SYSTEM>GLCD.SVC
 
 A:SYSTEM>DIR
 
 STARTUP.CMD      128
-SHELL.SVC       3584
+SHELL.SVC       3456
 GLCD.SVC         896
 TED.COM        16256
-TBUG.SVC        9472
-TBUG.HLP        3712
-TAS.COM        11008
+TBUG.SVC       11136
+TBUG.HLP        4224
+TAS.COM        11136
 BAZC.COM       13824
 BAZC.RTL       13568
-MON3.SVC        5376
+MON3.SVC        3200
+MRUN.COM         640
 SAMPLE.ASM      4480
+DIGTONE.INC     1024
 TIMES.BAS        640
 BAZ.COM        22272
-13 files, 105216 bytes
-923648 free on A:SYSTEM
+15 files, 106880 bytes
+1937408 free on A:SYSTEM
 A:SYSTEM>B:
 B:WORK>A:
 A:SYSTEM>
@@ -195,7 +195,7 @@ SAMPLE and the assembler for the next command.
 The command needs only SAMPLE because TAS supplies the file types.
 A completed assembly produces this message:
 
-<!-- Tecos dce32c7, ROM ef07d734, starter card 00983ede: node tools/capture.mjs --board pico --screen 'TAS SAMPLE'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --screen 'TAS SAMPLE'. Full screen; trailing empty rows omitted. -->
 ```text
 
 Tecos 0.1 for TEC-1G
@@ -219,7 +219,7 @@ only after you assemble it again.
 The command `SAMPLE` loads and starts `SAMPLE.COM`. Its greeting and screen
 size appear before it returns to the prompt:
 
-<!-- Tecos dce32c7, ROM ef07d734, starter card 00983ede: node tools/capture.mjs --board pico --screen 'TAS SAMPLE' SAMPLE. Full screen; trailing empty rows omitted. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --screen 'TAS SAMPLE' SAMPLE. Full screen; trailing empty rows omitted. -->
 ```text
 
 Tecos 0.1 for TEC-1G

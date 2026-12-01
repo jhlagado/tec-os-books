@@ -125,7 +125,7 @@ PICO run the banner, startup, first CON reply and typed `CON TTY` went to
 PICO. The serial capture begins with the changed console's reply and contains
 later input:
 
-<!-- Tecos dce32c7, ROM ef07d734, starter card 00983ede: node tools/capture.mjs --board pico --serial CON 'CON TTY' CON. Complete serial transcript. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --serial CON 'CON TTY' CON. Complete serial transcript. -->
 ```text
 CON: TTY:
 A:SYSTEM>CON
@@ -233,14 +233,13 @@ printer. LINERASE repeats that operation for `^X` and history replacement
 In this run `^U` discards a partial command and `^R` reprints a complete
 command before Return:
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs $'TYPE X\x15DIR *.CMD' $'DIR *.CMD\x12'. Complete captured console transcript. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs $'TYPE X\x15DIR *.CMD' $'DIR *.CMD\x12'. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -249,13 +248,13 @@ DIR *.CMD
 
 STARTUP.CMD      128
 1 file, 128 bytes
-909312 free on A:SYSTEM
+1937408 free on A:SYSTEM
 A:SYSTEM>DIR *.CMD#
 DIR *.CMD
 
 STARTUP.CMD      128
 1 file, 128 bytes
-909312 free on A:SYSTEM
+1937408 free on A:SYSTEM
 A:SYSTEM>
 ```
 

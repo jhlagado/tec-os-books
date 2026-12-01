@@ -205,20 +205,19 @@ An explicit drive suppresses that drive-A fallback. In this starter-card
 capture, plain TAS finds A's tool and prints its usage line. `B:TAS`
 searches B alone:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs B: TAS B:TAS. Complete captured console transcript. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs B: TAS B:TAS. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
 A:SYSTEM>B:
 B:WORK>TAS
-usage: TAS NAME [OUT.TYP]
+usage: TAS INPUT.ASM [OUTPUT.TYP]
 
 B:WORK>B:TAS
 B:TAS?
@@ -482,7 +481,7 @@ space before the next entry (`b95b2a9:src/cpm/ccpfile.asm:57-73`,
 `b95b2a9:src/cpm/ccpfile.asm:106-180`). The layout differs from Digital Research's
 DIR. The footer calls function 46 for the listed drive and divides its
 three-byte free-record count by eight to print KiB. The default drive stays
-unchanged. No listed file gives `NO FILE`
+unchanged. With no file listed it prints `0 files` and the free space
 (`b95b2a9:src/cpm/ccpfile.asm:198-255`, `b95b2a9:src/cpm/bdosfn.asm:55-126`).
 
 Paging belongs to the shell hook. `LSTPUT` sends DIR and TYPE output to
@@ -543,7 +542,7 @@ path passes quietly. A separated width becomes the error word while a joined
 form names the whole token (`57a8c38:src/cpm/ccpcmd.asm:105-180`). This PICO capture
 shows both:
 
-<!-- Tecos dce32c7, ROM ef07d734, starter card 00983ede: node tools/capture.mjs --board pico 'CON PICO 40' 'CON CRT80' 'CON PICO 50' 'CON TTY 80' 'CON CRT: 32'. Complete captured console transcript. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico 'CON PICO 40' 'CON CRT80' 'CON PICO 50' 'CON TTY 80' 'CON CRT: 32'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM

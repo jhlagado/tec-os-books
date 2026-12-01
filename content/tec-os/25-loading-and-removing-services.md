@@ -210,19 +210,18 @@ selected, DRVR rejected the GLCD INIT's table with `TNENODV`. The failed load
 returned `SVCRC` 1, freed its pages and passed quietly. The TPA stayed as the
 shell had left it, and SERVICES, the shell's, listed only the shell:
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs --board pico SERVICES. Complete captured console transcript. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico SERVICES. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
 A:SYSTEM>SERVICES
-SHELL 17
+SHELL 8
 A:SYSTEM>
 ```
 

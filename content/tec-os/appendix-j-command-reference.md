@@ -66,7 +66,7 @@ command also requires one name.
 The following retained capture shows an overlong name, a pattern where TYPE
 requires one file and a second argument where DIR accepts only one.
 
-<!-- Tecos dce32c7, ROM ef07d734, starter card 00983ede: node tools/capture.mjs 'DIR VERYLONGNAME.TXT' 'TYPE *.CMD' 'DIR A: B:'. Complete captured console transcript. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs 'DIR VERYLONGNAME.TXT' 'TYPE *.CMD' 'DIR A: B:'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -150,8 +150,8 @@ original command word (`b95b2a9:src/cpm/ccpcmd.asm:678-708`).
 
 DIR accepts no argument, a drive alone or one pattern with an optional
 drive. It lists user area 0's matching files except those with
-the system attribute. Each file appears once. No match produces `NO FILE`
-with return code `FF00h`. A system file remains available to TYPE and to
+the system attribute. Each file appears once. No match produces `0 files`
+with the free space, and succeeds. A system file remains available to TYPE and to
 program lookup.
 
 The shell's DIR starts with a blank line and prints a file on each row.
@@ -211,7 +211,7 @@ in hexadecimal (`b95b2a9:drivers/shellcmd.asm:54-154`).
 The type-only destination and self-copy cases below were captured on A
 with the starter card.
 
-<!-- Tecos fe23fa7, ROM 04ab62be, starter card e42afd4a: node tools/capture.mjs 'COPY STARTUP.CMD B:.DOC' 'DIR B:' 'COPY A:STARTUP.CMD STARTUP.CMD' 'COPY STARTUP.CMD'. Complete captured console transcript. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs 'COPY STARTUP.CMD B:.DOC' 'DIR B:' 'COPY A:STARTUP.CMD STARTUP.CMD' 'COPY STARTUP.CMD'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -228,7 +228,7 @@ A:SYSTEM>DIR B:
 
 STARTUP.CMD      128
 1 file, 128 bytes
-8368128 free on B:WORK
+2076672 free on B:WORK
 A:SYSTEM>COPY A:STARTUP.CMD STARTUP.CMD
 COPY?
 
@@ -285,7 +285,7 @@ disposable file there. It records an `n` answer that leaves the file and a `y`
 answer that erases it. This is a separate demonstration, not the card
 used for BANNER in Chapter 2. `ERA *.*` would erase BANNER too on that card.
 
-<!-- Tecos fe23fa7, ROM 04ab62be, starter card e42afd4a: node tools/capture.mjs 'COPY STARTUP.CMD B:' B: '@start ERA *.*' $'@key n\x0d' DIR '@start ERA *.*' $'@key y\x0d' DIR. Complete captured console transcript. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs 'COPY STARTUP.CMD B:' B: '@start ERA *.*' $'@key n\x0d' DIR '@start ERA *.*' $'@key y\x0d' DIR. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -305,12 +305,13 @@ B:WORK>DIR
 
 STARTUP.CMD      128
 1 file, 128 bytes
-8368128 free on B:WORK
+2076672 free on B:WORK
 B:WORK>ERA *.*
 ALL (Y/N)?y
 B:WORK>DIR
-NO FILE
 
+0 files, 0 bytes
+2080768 free on B:WORK
 B:WORK>
 ```
 

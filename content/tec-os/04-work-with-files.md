@@ -30,7 +30,8 @@ the current drive selected. The startup shell displays each file on a
 row: its name and type together, as you would type them, then its size in
 bytes at the right.
 The totals below give the file count, combined bytes and free space
-for that drive and volume. `NO FILE` means no visible file matched.
+for that drive and volume. With no visible file matched, the totals
+read `0 files, 0 bytes`.
 `DIR /W` selects the ROM's wide listing instead.
 
 Names follow the same form as BANNER.ASM: up to eight characters, a full
@@ -59,7 +60,7 @@ contains the two automatic startup commands from Chapter 1. This serial
 terminal run is separate from both your BANNER session and the later
 40-column capture:
 
-<!-- Tecos dce32c7, ROM ef07d734, starter card 00983ede: node tools/capture.mjs 'TYPE STARTUP.CMD'. Complete captured console transcript. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs 'TYPE STARTUP.CMD'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -93,13 +94,13 @@ pausing.
 The first paused screen contains these 24 rows. The typed command has
 already scrolled off the display:
 
-<!-- Tecos fe23fa7, ROM 04ab62be, starter card e42afd4a: node tools/capture.mjs --board pico --screen 'TYPE A:SAMPLE.ASM'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --screen 'TYPE A:SAMPLE.ASM'. Full screen; trailing empty rows omitted. -->
 ```text
 ; A first program for Tecos. Build it
 ; with TAS SAMPLE. Run it with SAMPLE.
 
 ; Say hello through CP/M BDOS, then
-; check for the Tecos ABI 5 table.
+; check for the Tecos ABI 6 table.
 ; Print the screen size, write to LCD
 ; row 2, show 123456 and beep.
 
@@ -115,7 +116,7 @@ ABIMAJ    EQU   $C006
 
 ; CALL here with the service in C.
 
-ABICALL   EQU   $C008
+TEC_SVC   EQU   $BF40
 
 ; INFO returns L=columns, H=rows.
 [more]
@@ -124,22 +125,20 @@ ABICALL   EQU   $C008
 Space clears the pause and displays the next rows. The complete next
 paused screen is:
 
-<!-- Tecos fe23fa7, ROM 04ab62be, starter card e42afd4a: node tools/capture.mjs --board pico --screen 'TYPE A:SAMPLE.ASM' '@key  '. Full screen; trailing empty rows omitted. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --screen 'TYPE A:SAMPLE.ASM' '@key  '. Full screen; trailing empty rows omitted. -->
 ```text
 
-TNINFO    EQU   0
+TN_INFO   EQU   0
 
 ; HL points to six digit patterns.
 
-TNDIGIT   EQU   1
 
 ; B=row 0-3, HL points to 20 characters.
 
-TNLCD     EQU   2
+TN_LCD    EQU   2
 
 ; B=pitch, DE=length.
 
-TNTONE    EQU   4
 
 ; CP/M's entry for the console.
 
@@ -149,6 +148,8 @@ BDOS      EQU   5
 
   ORG $0100
 
+; Say hello: BDOS function 9 prints from
+; DE up to the $.
 [more]
 ```
 
@@ -178,7 +179,7 @@ This capture uses a fresh starter card with B empty. It is separate
 from the BANNER session. The command writes only B:SAMPLE.ASM, whose
 name differs from the BANNER files on your working card:
 
-<!-- Tecos dce32c7, ROM ef07d734, starter card 00983ede: node tools/capture.mjs --board pico --screen 'COPY A:SAMPLE.ASM B:SAMPLE.ASM'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --screen 'COPY A:SAMPLE.ASM B:SAMPLE.ASM'. Full screen; trailing empty rows omitted. -->
 ```text
 
 Tecos 0.1 for TEC-1G
@@ -212,7 +213,7 @@ that separate session, not as a sequence to repeat on your current card. It
 copies A's STARTUP.CMD under two names, renames one copy and erases only
 NOTES.TXT. The listings and free-space figures belong to that card:
 
-<!-- Tecos fe23fa7, ROM 04ab62be, starter card e42afd4a: node tools/capture.mjs 'COPY STARTUP.CMD B:' 'COPY STARTUP.CMD B:COPY.TXT' B: DIR 'REN NOTES.TXT=COPY.TXT' 'REN NOTES.TXT=STARTUP.CMD' DIR 'ERA NOTES.TXT' 'ERA NOTES.TXT' DIR. Complete captured console transcript. -->
+<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs 'COPY STARTUP.CMD B:' 'COPY STARTUP.CMD B:COPY.TXT' B: DIR 'REN NOTES.TXT=COPY.TXT' 'REN NOTES.TXT=STARTUP.CMD' DIR 'ERA NOTES.TXT' 'ERA NOTES.TXT' DIR. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -234,7 +235,7 @@ B:WORK>DIR
 STARTUP.CMD      128
 COPY.TXT         128
 2 files, 256 bytes
-8364032 free on B:WORK
+2072576 free on B:WORK
 B:WORK>REN NOTES.TXT=COPY.TXT
 B:WORK>REN NOTES.TXT=STARTUP.CMD
 FILE EXISTS
@@ -243,7 +244,7 @@ B:WORK>DIR
 STARTUP.CMD      128
 NOTES.TXT        128
 2 files, 256 bytes
-8364032 free on B:WORK
+2072576 free on B:WORK
 B:WORK>ERA NOTES.TXT
 B:WORK>ERA NOTES.TXT
 NO FILE
@@ -251,7 +252,7 @@ B:WORK>DIR
 
 STARTUP.CMD      128
 1 file, 128 bytes
-8368128 free on B:WORK
+2076672 free on B:WORK
 B:WORK>
 ```
 
@@ -280,7 +281,7 @@ card damage. The messages distinguish them:
 
 | Message | Meaning for these commands |
 | --- | --- |
-| `NO FILE` | DIR matched no visible file or TYPE, REN or ERA found no file. TYPE with no name gives it too. |
+| `NO FILE` | TYPE, REN or ERA found no file. TYPE with no name gives it too. |
 | `FILE EXISTS` | REN's new name already exists. Nothing is renamed. |
 | `NAME?` | A command name or argument is invalid or a named program could not be found or loaded. |
 | `NO SOURCE` | COPY did not find its source. |

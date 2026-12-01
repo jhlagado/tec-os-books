@@ -26,7 +26,7 @@ BUF:    DS 4
 
 Assemble it and bring it up in TBUG:
 
-<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 down down right Enter F8 F8 F8 C down F5 M G 1 0 A Enter, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. Console text; TAS's progress mark is overwritten. -->
+<!-- Tecos 2d2696d with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 down down right Enter F8 F8 F8 C down F5 M G 1 0 A Enter, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. Console text; TAS's progress mark is overwritten. -->
 ```text
 B:WORK>tas fill
 FILL.COM written
@@ -46,7 +46,7 @@ Try it on `FILL`. At the entry stop (`PC 0100`), press `R` for Registers and tap
 
 In Registers, move `>` onto `HL` (`Down` twice, `Right` once) and press `A`. Memory opens at `010Ah`, the value in `HL`:
 
-<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 down down right A F8 F8 F8 H C down F5 M G 1 0 A Enter, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after A on HL. -->
+<!-- Tecos 2d2696d with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 down down right A F8 F8 F8 H C down F5 M G 1 0 A Enter, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after A on HL. -->
 ```text
  0108 FC C9>00 00  .
  010C 00 00 00 00  .
@@ -56,7 +56,7 @@ In Registers, move `>` onto `HL` (`Down` twice, `Right` once) and press `A`. Mem
 
 Tap `Fn+8` twice. `LD B,4` loads the counter, then `LD (HL),B` writes `04` right under the cursor at `010Ah`:
 
-<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 down down right A F8 F8 F8 H C down F5 M G 1 0 A Enter, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after the second F8 in Memory. -->
+<!-- Tecos 2d2696d with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 down down right A F8 F8 F8 H C down F5 M G 1 0 A Enter, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after the second F8 in Memory. -->
 ```text
  0108 FC C9>04 00  .
  010C 00 00 00 00  .
@@ -66,7 +66,7 @@ Tap `Fn+8` twice. `LD B,4` loads the counter, then `LD (HL),B` writes `04` right
 
 Tap `Fn+8` once more for `INC HL`. `HL` moves on to `010Bh`, but Memory stays at `010Ah`, because it never follows a register. Press `H` to move it to the byte at `HL`'s new value:
 
-<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 down down right A F8 F8 F8 H C down F5 M G 1 0 A Enter, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after H. -->
+<!-- Tecos 2d2696d with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 down down right A F8 F8 F8 H C down F5 M G 1 0 A Enter, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after H. -->
 ```text
  0108 FC C9 04>00  .
  010C 00 00 00 00  .
@@ -82,7 +82,7 @@ Now finish the loop in one move using the one-shot run from Chapter 3. Press `C`
 
 Press `M` to open Memory where you left it, press `G`, type `10A` and press `Enter`. Memory moves to `010Ah`, and `BUF` reads `04 03 02 01`, from the `>` on the `0108` row into the next:
 
-<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 down down right A F8 F8 F8 H C down F5 M G 1 0 A Enter, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after Enter. -->
+<!-- Tecos 2d2696d with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 down down right A F8 F8 F8 H C down F5 M G 1 0 A Enter, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after Enter. -->
 ```text
  0108 FC C9>04 03  .
  010C 02 01 00 00  .
@@ -122,4 +122,4 @@ In **Memory**, put `>` on a byte and press `E` or `Enter`. The `>` before the by
 
 One safety fence guards edit mode: TBUG only writes inside program memory, from `0100h` up to the lowest resident service. Page zero (`0000h–00FFh`), TBUG itself and ROM are off limits. Trying to write there prints `Not writable` or `End of range` and leaves the byte alone so a stray hex digit cannot knock the debugger out from under you.
 
-_Checked against Tecos `dce32c7` with TBUG `04ceb4c`, on the starter card in the emulated TEC-1G, 1 December 2026._
+_Checked against Tecos `2d2696d` with TBUG `04ceb4c`, on the starter card in the emulated TEC-1G, 1 December 2026._
