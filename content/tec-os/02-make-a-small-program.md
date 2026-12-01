@@ -72,8 +72,8 @@ repair before creating BANNER.COM: type `BROKEN` at line 14 and press
 Return. The cursor moves to `L15 C1`. `^S` saves BANNER.ASM and displays
 `Saved` on the status row. A saved text file can still contain errors.
 
-F9 saves the source and builds it, with TAS for an `.ASM` file. On the
-matrix keyboard F9 is Fn with 9: hold Fn and press 9. Chapter 3 uses the
+Fn+9 saves the source and builds it, with TAS for an `.ASM` file. On the
+matrix keyboard Fn+9 is Fn with 9: hold Fn and press 9. Chapter 3 uses the
 same key to compile BASIC source with BAZC. This
 excerpt shows the rejected build before TED redraws its screen. The initial
 screen-clear controls, leading blank line and final editor redraw are omitted:
@@ -108,10 +108,10 @@ has survived quitting TED because it was saved on the card.
 
 ## The first successful run
 
-F9 now assembles the corrected source into BANNER.COM. TED then
+Fn+9 now assembles the corrected source into BANNER.COM. TED then
 reopens the source for further editing.
 
-F5, Fn with 5, runs the program. It builds the source first if the program
+Fn+5, Fn with 5, runs the program. It builds the source first if the program
 is out of date. The initial run
 produced this complete console text before the editor redraw. The initial
 clear-screen controls and leading blank line are omitted:
@@ -193,9 +193,9 @@ and the `*` returns. Only this line changes:
 MSG: db "Hello from Tecos!",13,10,"$"
 ```
 
-`^S` saves the new text. F9 then rebuilds BANNER.COM from that text.
+`^S` saves the new text. Fn+9 then rebuilds BANNER.COM from that text.
 
-F5 builds and runs the changed program. Its new greeting appears in
+Fn+5 builds and runs the changed program. Its new greeting appears in
 this separate capture. The initial clear-screen controls and leading
 blank line are omitted:
 
@@ -307,4 +307,4 @@ column 129, whether it holds one statement or several. A line much longer
 than that can be cut by TAS's source window first and then gives the error of
 its cut text, but it is rejected either way. A comment may be any length.
 
-_TED cursor motion and the F5 and F9 excerpts checked against Tecos `2d1e7054` with TED `b2f98bc`, 29 November 2026. The standalone program transcript was checked against Tecos `8c12c9f` on 28 November 2026._
+_TED cursor motion and the Fn+5 and Fn+9 excerpts checked against Tecos `2d1e7054` with TED `b2f98bc`, 29 November 2026. The standalone program transcript was checked against Tecos `8c12c9f` on 28 November 2026._

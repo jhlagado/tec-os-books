@@ -502,10 +502,10 @@ relocate embedded addresses. `GO ADDR` remains a one-run entry override
 (`Thorium 7a217f96c76f11641af3fa0b22d0b34be6e2a467:docs/language.md:167-185`,
 `Tecos 54f1b102f7031d563c13c465747bc92157c803da:test/tas-hex.test.mjs:105-137`).
 
-TED's F9 builds an `.ASM` file with `TAS NAME.ASM` and compiles a `.BAS`
-file with `BAZC NAME.BAS`. F5 runs an `.ASM` program, building it first if
+TED's Fn+9 builds an `.ASM` file with `TAS NAME.ASM` and compiles a `.BAS`
+file with `BAZC NAME.BAS`. Fn+5 runs an `.ASM` program, building it first if
 it is out of date, and runs a `.BAS` file in BAZ with `BAZ NAME.BAS`.
-On the matrix keyboard F5 and F9 are Fn with 5 and Fn with 9
+On the matrix keyboard Fn+5 and Fn+9 are Fn with 5 and Fn with 9
 (`TED b2f98bc:README.md:22-27`, `TED b2f98bc:README.md:61-66`).
 A file name and `TED.PRJ`'s `ARGS` end at `!` or at `&` after a blank.
 Those are the shell's line separators. `ARGS X &Y` therefore gives the

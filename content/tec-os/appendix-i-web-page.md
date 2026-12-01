@@ -45,8 +45,8 @@ spare drive. GAMES carries Caverns ready to play: `CD A:GAMES`, then
 The Viewer has one keyboard, as the TEC-1G has one matrix. A key typed
 anywhere on the page goes to the matrix with its Shift or Ctrl. You need not
 click a display first. The serial
-pane, the phone keyboard and the page's own controls keep their keys. F1 to
-F10 reach the machine as Fn with a digit, F10 as Fn with 0. On a Mac, press
+pane, the phone keyboard and the page's own controls keep their keys. Fn+1 to
+Fn+0 reach the machine as Fn with a digit, Fn+0 as Fn with 0. On a Mac, press
 fn with the F-key unless the keyboard sends standard function keys. The
 matrix does not repeat: a key held down is one press.
 

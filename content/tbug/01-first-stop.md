@@ -81,7 +81,7 @@ Start `HELLO` under TBUG from drive B:
 B:WORK>tbug hello
 ```
 
-`tbug hello` loads TBUG from drive A, if it is not resident already, and hands `hello` back to the command processor. That loads `HELLO.COM` at `0100h` itself, and TBUG catches the launch before the first instruction runs. On the console the command processor echoes the line it runs, `B:WORK>HELLO`, and no greeting follows. On the LCD, TBUG opens the stop in Code, its disassembly view, with `TBUG Tab F1 Help` on the bottom row for a moment:
+`tbug hello` loads TBUG from drive A, if it is not resident already, and hands `hello` back to the command processor. That loads `HELLO.COM` at `0100h` itself, and TBUG catches the launch before the first instruction runs. On the console the command processor echoes the line it runs, `B:WORK>HELLO`, and no greeting follows. On the LCD, TBUG opens the stop in Code, its disassembly view, with `TBUG Tab Fn+1 Help` on the bottom row for a moment:
 
 <!-- Tecos 4c555ff with TBUG 1215559, starter card 48a9309f: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas hello' '>hello' '!tbug hello' r F8 F8 F5 q y '>services', where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD's four rows at the first stop. -->
 ```text
@@ -91,7 +91,7 @@ START:
   TBUG Tab F1 Help
 ```
 
-The hint then gives way to the next instruction, `0105 CALL 0005`. `F1` (`Fn+1`) opens help for the view you are in at any stop: `Right` and `Left` turn its pages, and `F1` or `Esc` closes it. `→` marks `PC`, the instruction about to run, and `>` marks the row you have selected. `START:` is a label from `HELLO.TBG`, which sits beside `HELLO.COM`. Chapter 2 tours Code properly.
+The hint then gives way to the next instruction, `0105 CALL 0005`. `Fn+1` opens help for the view you are in at any stop: `Right` and `Left` turn its pages, and `Fn+1` or `Esc` closes it. `→` marks `PC`, the instruction about to run, and `>` marks the row you have selected. `START:` is a label from `HELLO.TBG`, which sits beside `HELLO.COM`. Chapter 2 tours Code properly.
 
 Press `R` to open Registers, the CPU's state:
 
@@ -115,11 +115,11 @@ A 20 × 4 LCD gives you eighty character cells, so every column earns its keep:
 
 ## Step `HELLO.COM` by hand
 
-On the TEC-1G matrix keyboard, `Fn+5` through `Fn+8` send the function keys `F5` through `F8`. Here `F8` (`Fn+8`) steps one instruction into the program and `F5` (`Fn+5`) runs at full speed.
+On the TEC-1G matrix keyboard, `Fn+5` through `Fn+8` send the function keys `Fn+5` through `Fn+8`. Here `Fn+8` steps one instruction into the program and `Fn+5` runs at full speed.
 
-Tap `F8` once and let it go. The Z80 executes `LD DE,MSG` at `0100h` and halts again before `0103h`. On the LCD, `PC` advances to `0103` and `DE` becomes `0109`, the address of `"Hello from Tecos"`. Over on the console, nothing has moved.
+Tap `Fn+8` once and let it go. The Z80 executes `LD DE,MSG` at `0100h` and halts again before `0103h`. On the LCD, `PC` advances to `0103` and `DE` becomes `0109`, the address of `"Hello from Tecos"`. Over on the console, nothing has moved.
 
-Tap `F8` a second time. `LD C,9` runs, moving `PC` to `0105` and setting the low byte of `BC` to `09`:
+Tap `Fn+8` a second time. `LD C,9` runs, moving `PC` to `0105` and setting the low byte of `BC` to `09`:
 
 <!-- Tecos 4c555ff with TBUG 1215559, starter card 48a9309f: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas hello' '>hello' '!tbug hello' r F8 F8 F5 q y '>services', where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after the second F8. -->
 ```text
@@ -131,7 +131,7 @@ Tap `F8` a second time. `LD C,9` runs, moving `PC` to `0105` and setting the low
 
 Both arguments for BDOS function 9 are now sitting in the CPU, with `CALL $0005` lined up next at `0105h`.
 
-Now press `F5` to let the program finish at full speed. `CALL $0005` prints `Hello from Tecos` onto the console just as it did in your standalone run. Then `RET` pops TBUG's exit return address off the stack, raising `SP` from `8CFE` to `8D00`. Instead of vanishing back to CP/M, TBUG catches the exit and shows `>PC ----  SP 8D00 EX` on row 1.
+Now press `Fn+5` to let the program finish at full speed. `CALL $0005` prints `Hello from Tecos` onto the console just as it did in your standalone run. Then `RET` pops TBUG's exit return address off the stack, raising `SP` from `8CFE` to `8D00`. Instead of vanishing back to CP/M, TBUG catches the exit and shows `>PC ----  SP 8D00 EX` on row 1.
 
 Press `Q` to leave TBUG. The LCD displays `Quit TBUG? Y/N`. Press `Y` or `Q` to confirm (any other key keeps you inside TBUG). Your `B:WORK>` prompt returns on the console, and TBUG stays resident at the top of RAM for the next run: `services` now lists `TBUG 33` above `SHELL 9`. When you want the memory back, `unload tbug` removes it.
 

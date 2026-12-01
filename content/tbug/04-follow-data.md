@@ -42,7 +42,7 @@ B:WORK>FILL
 
 Memory shows sixteen bytes as four rows of four. Each row starts with its four-digit hex address, `>` marks the selected byte and the top right corner reads `FIX`: Memory sits at an address of its own and stays there as you step. Only you move it, with `G`, with `A`, with `P` (the byte at `PC`) or with a register key, and each of those moves it once. The first time you open Memory with `M`, it opens at `PC`; after that, `M` opens it where you left it.
 
-Try it on `FILL`. At the entry stop (`PC 0100`), press `R` for Registers and tap `F8` (`Fn+8`) once to run `LD HL,BUF`. `PC` moves to `0103` and `HL` becomes `010A`, the address of `BUF`.
+Try it on `FILL`. At the entry stop (`PC 0100`), press `R` for Registers and tap `Fn+8` once to run `LD HL,BUF`. `PC` moves to `0103` and `HL` becomes `010A`, the address of `BUF`.
 
 In Registers, move `>` onto `HL` (`Down` twice, `Right` once) and press `A`. Memory opens at `010Ah`, the value in `HL`:
 
@@ -54,7 +54,7 @@ In Registers, move `>` onto `HL` (`Down` twice, `Right` once) and press `A`. Mem
 0116 00 00 00 00
 ```
 
-Tap `F8` twice. `LD B,4` loads the counter, then `LD (HL),B` writes `04` right under the cursor at `010Ah`:
+Tap `Fn+8` twice. `LD B,4` loads the counter, then `LD (HL),B` writes `04` right under the cursor at `010Ah`:
 
 <!-- Tecos 4c555ff with TBUG 1215559, starter card 48a9309f: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 down down right A F8 F8 F8 H C down F5 M G 1 0 A Enter, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after the second F8 in Memory. -->
 ```text
@@ -64,7 +64,7 @@ Tap `F8` twice. `LD B,4` loads the counter, then `LD (HL),B` writes `04` right u
 0116 00 00 00 00
 ```
 
-Tap `F8` once more for `INC HL`. `HL` moves on to `010Bh`, but Memory stays at `010Ah`, because it never follows a register. Press `H` to move it to the byte at `HL`'s new value:
+Tap `Fn+8` once more for `INC HL`. `HL` moves on to `010Bh`, but Memory stays at `010Ah`, because it never follows a register. Press `H` to move it to the byte at `HL`'s new value:
 
 <!-- Tecos 4c555ff with TBUG 1215559, starter card 48a9309f: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 down down right A F8 F8 F8 H C down F5 M G 1 0 A Enter, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after H. -->
 ```text
@@ -78,7 +78,7 @@ Tap `F8` once more for `INC HL`. `HL` moves on to `010Bh`, but Memory stays at `
 
 ![A on HL opens Memory at 010Ah. After INC HL, Memory stays at 010Ah until H moves it to 010Bh. Editing is restricted to program memory between 0100h and the lowest resident service.](/images/tbug/memory-follow.svg)
 
-Now finish the loop in one move using the one-shot run from Chapter 3. Press `C` to jump to Code, scroll `>` down to `0109 RET` and press `F5`. The remaining three passes run at full speed and halt before `RET`.
+Now finish the loop in one move using the one-shot run from Chapter 3. Press `C` to jump to Code, scroll `>` down to `0109 RET` and press `Fn+5`. The remaining three passes run at full speed and halt before `RET`.
 
 Press `M` to open Memory where you left it, press `G`, type `10A` and press `Enter`. Memory moves to `010Ah`, and the top row reads `04 03 02 01`.
 

@@ -50,7 +50,7 @@ of bytes 9 and 10 respectively (`b95b2a9:src/cpm/bdosfile.asm:355-366`,
 | Offset | Field | Contents |
 | ---: | --- | --- |
 | 0 | `DR` | drive: 0 the default, 1 to 16 A to P |
-| 1–8 | `F1`–`F8` | the name, in capitals, padded with spaces |
+| 1–8 | `Fn+1`–`Fn+8` | the name, in capitals, padded with spaces |
 | 9–11 | `T1`–`T3` | the type. Bit 7 of `T1` is the read-only attribute, of `T2` the system attribute |
 | 12 | `EX` | the extent, 0 to 31 |
 | 13 | `S1` | unused |

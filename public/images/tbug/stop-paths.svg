@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="316" viewBox="0 0 720 316" role="img" aria-labelledby="figTitle figDesc">
   <title id="figTitle">Three ways to stop a program at full speed</title>
-  <desc id="figDesc">Comparison of three stop methods: F5 in Code with selection off PC runs once with no breakpoint left behind; Space sets a persistent RST 30h breakpoint; holding Ctrl+Esc breaks at the next BDOS call (0005h).</desc>
+  <desc id="figDesc">Comparison of three stop methods: Fn+5 in Code with selection off PC runs once with no breakpoint left behind; Space sets a persistent RST 30h breakpoint; holding Ctrl+Esc breaks at the next BDOS call (0005h).</desc>
   <defs>
     <style>
       :root {
@@ -63,8 +63,8 @@
   </defs>
   <text class="cap" x="40" y="30" text-anchor="start" xml:space="preserve">THREE WAYS TO STOP A RUNNING PROGRAM</text>
   <rect class="bx" x="40" y="48" width="306" height="104" rx="5"/>
-  <rect class="pill" x="58" y="62" width="74" height="22" rx="3"/>
-  <text class="pill-t" x="95" y="77" text-anchor="middle" xml:space="preserve">F5 off PC</text>
+  <rect class="pill" x="58" y="62" width="87" height="22" rx="3"/>
+  <text class="pill-t" x="101.5" y="77" text-anchor="middle" xml:space="preserve">Fn+5 off PC</text>
   <text class="dim-cap" x="328" y="77" text-anchor="end" xml:space="preserve">ONE-SHOT</text>
   <text class="nb" x="58" y="102" text-anchor="start" xml:space="preserve">Run to selection</text>
   <text class="ns" x="58" y="122" text-anchor="start" xml:space="preserve">Temporary stop at the cursor row</text>
@@ -83,5 +83,5 @@
   <text class="nb" x="58" y="226" text-anchor="start" xml:space="preserve">Hold to interrupt</text>
   <text class="ns" x="58" y="246" text-anchor="start" xml:space="preserve">Stops at the next CALL 0005h</text>
   <text class="ns" x="58" y="264" text-anchor="start" xml:space="preserve">Caller return address sits on stack</text>
-  <text class="dimn" x="40" y="302" text-anchor="start" xml:space="preserve">Every stop lands in the same TBUG inspection loop, where you can step, inspect or press F5.</text>
+  <text class="dimn" x="40" y="302" text-anchor="start" xml:space="preserve">Every stop lands in the same TBUG inspection loop, where you can step, inspect or press Fn+5.</text>
 </svg>

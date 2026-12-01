@@ -43,13 +43,13 @@ Eighty character cells cannot fit registers, disassembly, stack, memory and labe
 
 Pressing `C`, `R`, `L`, `S` or `M` jumps directly to that view from any inspection screen. `Tab` also cycles forward in that order, from Memory back round to Code, and `Shift+Tab` cycles backward. Without a matching `.TBG` file, `Tab` passes Labels by. Each switch flashes the view's name (`CODE`, `STACK`, `MEMORY`) on the bottom row for about half a second before its real fourth row returns. Any key pressed during that flash clears the title immediately and acts at once, so you never wait on the banner once you know the layout.
 
-![C, R, L, S and M jump directly to Code, Registers, Labels, Stack and Memory while Tab and Shift+Tab cycle through them in that order. F8 steps into, F7 steps over and F6 steps out.](/images/tbug/views.svg)
+![C, R, L, S and M jump directly to Code, Registers, Labels, Stack and Memory while Tab and Shift+Tab cycle through them in that order. Fn+8 steps into, Fn+7 steps over and Fn+6 steps out.](/images/tbug/views.svg)
 
-You can also jump from a selection straight to the memory it points at. In any view, `A` opens Memory at the address the selection gives: in Registers, the selected pair's value; in Code, the selected instruction's own address; in Labels, the label's address; in Stack, the word in the selected slot. `Esc` goes back to where you were before such a jump, and TBUG remembers the last four. `P` puts `PC` back in view wherever you are. To leave TBUG at any time, press `Q` and confirm `Quit TBUG? Y/N` with `Y` or `Q`; any other key keeps you in TBUG. `F1` (`Fn+1`) opens help for the view you are in.
+You can also jump from a selection straight to the memory it points at. In any view, `A` opens Memory at the address the selection gives: in Registers, the selected pair's value; in Code, the selected instruction's own address; in Labels, the label's address; in Stack, the word in the selected slot. `Esc` goes back to where you were before such a jump, and TBUG remembers the last four. `P` puts `PC` back in view wherever you are. To leave TBUG at any time, press `Q` and confirm `Quit TBUG? Y/N` with `Y` or `Q`; any other key keeps you in TBUG. `Fn+1` opens help for the view you are in.
 
 ## Reading disassembled code
 
-From the entry stop of `STEP`, still in Code, tap `F8` (`Fn+8`) once. `LD HL,$1234` runs and `PC` moves to `0103`. Code keeps its window while `PC` stays inside it, so `>→` simply moves down a row:
+From the entry stop of `STEP`, still in Code, tap `Fn+8` once. `LD HL,$1234` runs and `PC` moves to `0103`. Code keeps its window while `PC` stays inside it, so `>→` simply moves down a row:
 
 ```text
 START:
@@ -92,7 +92,7 @@ With `PUSH HL` lined up at `0103h`, press `S` to open Stack:
 
 Stack displays four 16-bit words starting at `SP`. That top word, `9005` at `8CFEh`, is the exit address TBUG pushed before starting `STEP.COM` so `RET` lands back inside TBUG. Your exact address depends on the build and resident services, so keep an eye on your own starting `SP`.
 
-You do not need to switch back to Registers to step. Tap `F8` right here in Stack and watch `PUSH HL` execute in place:
+You do not need to switch back to Registers to step. Tap `Fn+8` right here in Stack and watch `PUSH HL` execute in place:
 
 <!-- Tecos 4c555ff with TBUG 1215559, starter card 48a9309f: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 P down down S F8 Enter Esc C F8 R F5 Q Y, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after the F8 in Stack. -->
 ```text
@@ -116,18 +116,18 @@ Now hit `Enter` on that top slot to open Memory at `8CFCh`:
 
 The first two bytes read `34 12`, not `12 34`. Because the Z80 is little-endian, the low byte (`34h`) sits at the lower address (`8CFCh`) and the high byte (`12h`) sits above it (`8CFDh`). Stack pairs those bytes back into 16-bit words because `PUSH`, `POP`, `CALL` and `RET` work on words. Memory shows raw bytes in ascending address order. Both views read the exact same RAM through two different lenses.
 
-![F8 executes PUSH HL, moving SP down two bytes from 8CFEh to 8CFCh. Stack displays the word 1234 while Memory displays the bytes in address order as 34 12.](/images/tbug/stack-step.svg)
+![Fn+8 executes PUSH HL, moving SP down two bytes from 8CFEh to 8CFCh. Stack displays the word 1234 while Memory displays the bytes in address order as 34 12.](/images/tbug/stack-step.svg)
 
-Hit `Esc` to go back to Stack, then press `C` to return to Code, where `→` now sits on `0104 POP DE`. Tap `F8` to execute the pop, then press `R` to return to Registers. `DE` holds `1234`, `HL` still holds `1234` and `SP` has returned to `8CFE`. Press `F5` to let `RET` end `STEP.COM` (`PC ----`, `SP 8D00`, `EX`), then `Q` and `Y` to return to `B:WORK>`.
+Hit `Esc` to go back to Stack, then press `C` to return to Code, where `→` now sits on `0104 POP DE`. Tap `Fn+8` to execute the pop, then press `R` to return to Registers. `DE` holds `1234`, `HL` still holds `1234` and `SP` has returned to `8CFE`. Press `Fn+5` to let `RET` end `STEP.COM` (`PC ----`, `SP 8D00`, `EX`), then `Q` and `Y` to return to `B:WORK>`.
 
 ## Stepping into, over and out of calls
 
-Tapping `F8` one instruction at a time works on six bytes, not when your code calls a print helper or the BDOS. Stepping into a routine that formats a string would trap you in hundreds of instructions you already trust. TBUG places three stepping scopes side by side on `F8`, `F7` and `F6` (`Fn+8`, `Fn+7` and `Fn+6` on the TEC-1G):
+Tapping `Fn+8` one instruction at a time works on six bytes, not when your code calls a print helper or the BDOS. Stepping into a routine that formats a string would trap you in hundreds of instructions you already trust. TBUG places three stepping scopes side by side on `Fn+8`, `Fn+7` and `Fn+6` (`Fn+8`, `Fn+7` and `Fn+6` on the TEC-1G):
 
-- **`F8` (Step Into):** Executes one instruction. On a `CALL` inside your program, TBUG stops at the routine's first instruction so you can trace inside it. On `RST 08h` to `RST 28h` it steps into the restart: `PC` shows the slot's entry in page zero, with the return address on the stack. `RST 0`, `RST 30h`, which TBUG uses for breakpoints, and `RST 38h` are stepped over.
-- **`F7` (Step Over):** Runs a `CALL` or a restart at full speed until it returns and stops on the instruction right after it. On any other instruction, it acts just like `F8`.
-- **`F6` (Step Out):** Steps over nested calls until a `RET` lifts `SP` above its starting value, counting steps along the bottom row. If a routine loops for a long time before returning, any key interrupts the trace and hands control back.
+- **`Fn+8` (Step Into):** Executes one instruction. On a `CALL` inside your program, TBUG stops at the routine's first instruction so you can trace inside it. On `RST 08h` to `RST 28h` it steps into the restart: `PC` shows the slot's entry in page zero, with the return address on the stack. `RST 0`, `RST 30h`, which TBUG uses for breakpoints, and `RST 38h` are stepped over.
+- **`Fn+7` (Step Over):** Runs a `CALL` or a restart at full speed until it returns and stops on the instruction right after it. On any other instruction, it acts just like `Fn+8`.
+- **`Fn+6` (Step Out):** Steps over nested calls until a `RET` lifts `SP` above its starting value, counting steps along the bottom row. If a routine loops for a long time before returning, any key interrupts the trace and hands control back.
 
-`F5` to `F8` all wait for every key to be released before resuming the CPU. That release guard prevents a debugger keypress from leaking into a program polling the matrix keyboard.
+`Fn+5` to `Fn+8` all wait for every key to be released before resuming the CPU. That release guard prevents a debugger keypress from leaking into a program polling the matrix keyboard.
 
 _Checked against Tecos `4c555ff` with TBUG `1215559`, on the starter card in the emulated TEC-1G, 28 November 2026._

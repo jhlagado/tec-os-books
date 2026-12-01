@@ -474,10 +474,10 @@ On the matrix keyboard each is Fn with its digit:
 
 | Key | Effect |
 | --- | --- |
-| F1 | Help on the status row, ten pages in turn |
-| F3 | Opens another file, named at a prompt. Return at the prompt goes back to the previous file at its place |
-| F5 | Runs the program. An `.ASM` file is built with `TAS` first if the program is out of date. A `.BAS` file runs in `BAZ`, the interpreter |
-| F9 | Saves the file and builds it with `TAS` or `BAZC`. A failed build opens at the error |
+| Fn+1 | Help on the status row, ten pages in turn |
+| Fn+3 | Opens another file, named at a prompt. Return at the prompt goes back to the previous file at its place |
+| Fn+5 | Runs the program. An `.ASM` file is built with `TAS` first if the program is out of date. A `.BAS` file runs in `BAZ`, the interpreter |
+| Fn+9 | Saves the file and builds it with `TAS` or `BAZC`. A failed build opens at the error |
 
 Debugging is TBUG's, outside TED; the [TBUG book](../tbug/index.md)
 covers it. TED's old `^T` prefix is retired: `^T` only rings the bell.
@@ -488,7 +488,7 @@ returns instead of TED.
 
 TED places file names and `TED.PRJ`'s `ARGS` value on the command line. It
 truncates either at a shell separator: any `!` or an `&` following a blank.
-Thus `ARGS X &Y` makes F5 run the program once with tail ` X` and nothing afterwards.
+Thus `ARGS X &Y` makes Fn+5 run the program once with tail ` X` and nothing afterwards.
 An embedded `&` in `/M:&HE000` remains literal
 (`TED b2f98bc:README.md:39-46`, `TED b2f98bc:README.md:79-84`, `b95b2a9:docs/compatibility.md:231`,
 `b95b2a9:test/ted.test.mjs:305-333`).

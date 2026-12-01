@@ -95,7 +95,7 @@ was taken on. The recipes are Tecos's own `tools/capture.mjs`, run in a
 Tecos checkout built with `npm run build && npm run media`.
 
 A recipe that presses a function key or an arrow key uses `capture.mjs`'s
-`@fn D` (Fn held with digit D, as F1 to F10 are on the matrix keyboard) and
+`@fn D` (Fn held with digit D, as Fn+1 to Fn+0 are on the matrix keyboard) and
 `@arrow` (the matrix arrows), from Tecos a738e2d on. Both need
 `--board pico` or `--board glcd`. On those boards `^C` to `^F` are typed as
 arrow keys, so a recipe that needs them uses the serial board, the default.

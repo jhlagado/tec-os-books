@@ -33,7 +33,7 @@ When the `.TBG` file is absent or stale, TBUG ignores it quietly, `SY` stays off
 
 ## Labels in Code
 
-Start `tbug fill` from `B:WORK>`, press `R` and tap `F8` (`Fn+8`) four times (`LD HL,BUF`, `LD B,4`, `LD (HL),B`, `INC HL`) so `PC` lands on `0107h`. Press `C` to jump to Code:
+Start `tbug fill` from `B:WORK>`, press `R` and tap `Fn+8` four times (`LD HL,BUF`, `LD B,4`, `LD (HL),B`, `INC HL`) so `PC` lands on `0107h`. Press `C` to jump to Code:
 
 <!-- Tecos 4c555ff with TBUG 1215559, starter card 48a9309f: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 F8 F8 F8 C L R Tab L F B Enter F X Enter Esc, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after C. -->
 ```text

@@ -11,18 +11,19 @@ All TBUG controls, screen indicators, fault messages and build commands sit here
 
 ## Keys at a glance
 
-On the TEC-1G matrix keyboard, `Fn+1` and `Fn+5` through `Fn+8` send `F1` and `F5` through `F8`.
+The TEC-1G matrix keyboard has no F-keys. TBUG's function keys are `Fn` with a digit: `Fn+1` for help, `Fn+5` through `Fn+8` to run and step, and `Fn+0` to restart.
 
 | Key | Action |
 | --- | --- |
 | `C` / `R` / `L` / `S` / `M` | Jump straight to Code, Registers, Labels, Stack or Memory. `M` opens Memory where you last left it, at `PC` the first time. |
 | `Tab` / `Shift+Tab` | Cycle forward or backward through the views: Code, Registers, Labels (with a matching `.TBG`), Stack, Memory, then back to Code. Every stop opens in Code. |
-| `F5` (`Fn+5`) | Run until exit or a breakpoint. In Code with `>` off `PC`, run once to the selected line with no breakpoint left behind. |
-| `F6` (`Fn+6`) | Step Out: trace over calls until `RET` lifts `SP` above its starting value. Row 4 counts steps and any key stops it. |
-| `F7` (`Fn+7`) | Step Over: run a `CALL` or a restart to the instruction after it as one step. |
-| `F8` (`Fn+8`) | Step Into: run one instruction, stopping at the entry of a local `CALL` or of `RST 08h` to `RST 28h`. `RST 0`, `RST 30h` and `RST 38h` are stepped over. |
+| `Fn+5` | Run until exit or a breakpoint. In Code with `>` off `PC`, run once to the selected line with no breakpoint left behind. |
+| `Fn+6` | Step Out: trace over calls until `RET` lifts `SP` above its starting value. Row 4 counts steps and any key stops it. |
+| `Fn+7` | Step Over: run a `CALL` or a restart to the instruction after it as one step. |
+| `Fn+8` | Step Into: run one instruction, stopping at the entry of a local `CALL` or of `RST 08h` to `RST 28h`. `RST 0`, `RST 30h` and `RST 38h` are stepped over. |
+| `Fn+0` | Restart, at any stop or after the program ends. TBUG asks `Restart? Y/M/N`: `Y` reloads the program from disk and stops at its entry with the breakpoints kept, `M` restarts the image already in memory with any changes you made to it, and any other key stays. |
 | `Space` | Toggle a breakpoint on the selected row in Code or Labels (up to eight inside the `.COM`). |
-| `Ctrl+Esc` (held) | Break in while running, including during `F7`, `F6` and `F5` to a line: stop before the next BDOS call at `0005h`. `F5` continues into the call. |
+| `Ctrl+Esc` (held) | Break in while running, including during `Fn+7`, `Fn+6` and `Fn+5` to a line: stop before the next BDOS call at `0005h`. `Fn+5` continues into the call. |
 | `P` | Put `PC` back: in Code, `PC` on the top row and selected; in Registers, the `PC` field; in Memory, the byte at `PC`. |
 | `A` | Open Memory at the address the selection gives: in Code, the instruction's own address; in Registers, the pair's value; in Labels, the label's address; in Stack, the slot's word; in Memory, the two bytes at the cursor, low byte first. |
 | `G` | Prompt for a hex address (`Backspace` rubs out a digit, `Esc` cancels). Jumps Memory in Memory, or Code elsewhere. |
@@ -32,9 +33,9 @@ On the TEC-1G matrix keyboard, `Fn+1` and `Fn+5` through `Fn+8` send `F1` and `F
 | `F` | In Labels, `Find:` the first label whose name starts with what you type (up to eight letters and digits). `No label` if none does. |
 | `Esc` | Cancel a prompt, an edit or the quit question first. Otherwise go back to where you were before your last jump: `Enter`, `A`, `G`, `P`, a label opened from Labels or a register key in Memory. TBUG remembers four. With nothing remembered, `Esc` does nothing. |
 | `Q` | Prompt `Quit TBUG? Y/N`. Press `Y` or `Q` to quit and return to CP/M; any other key stays. |
-| `F1` (`Fn+1`) | Help for the current view from `TBUG.HLP`. `Right`/`Left` turn pages and `F1` or `Esc` closes it. |
+| `Fn+1` | Help for the current view from `TBUG.HLP`. `Right`/`Left` turn pages and `Fn+1` or `Esc` closes it. |
 
-`F5` to `F8` all wait for every key to be released before resuming the program so the keypress never reaches the program. No key repeats: each press, arrows included, acts once however long it is held. Each view switch flashes the view's name briefly on the bottom row.
+`Fn+5` to `Fn+8` all wait for every key to be released before resuming the program so the keypress never reaches the program. No key repeats: each press, arrows included, acts once however long it is held. Each view switch flashes the view's name briefly on the bottom row.
 
 ## Arrow keys by view
 
@@ -65,16 +66,16 @@ On the TEC-1G matrix keyboard, `Fn+1` and `Fn+5` through `Fn+8` send `F1` and `F
 | Symptom | Cause and fix |
 | --- | --- |
 | Tecos prints `TBUG?` | `TBUG.SVC` is not on the current drive or on A. Put it on A, where the starter card keeps it. If it is there, free upper RAM by unloading another service. |
-| `F1` prints `No help: TBUG.HLP` | Copy `TBUG.HLP` beside `TBUG.SVC` or onto drive A. |
+| `Fn+1` prints `No help: TBUG.HLP` | Copy `TBUG.HLP` beside `TBUG.SVC` or onto drive A. |
 | `Space` prints `Select in Code first` | Press `C` (or `L`), move `>` onto an instruction or label and press `Space`. |
 | Code does not show the stopped instruction | Press `P` in Code: it brings `>` back to `PC` on the top row. |
-| `F5` stopped unexpectedly early | In Code, `F5` runs to the selected row when `>` is off `PC`. Press `P` first to run freely. |
-| `Space` prints `Not in the COM` | Breakpoints and one-shot `F5` targets must lie inside the loaded `.COM` image. |
+| `Fn+5` stopped unexpectedly early | In Code, `Fn+5` runs to the selected row when `>` is off `PC`. Press `P` first to run freely. |
+| `Space` prints `Not in the COM` | Breakpoints and one-shot `Fn+5` targets must lie inside the loaded `.COM` image. |
 | `Space` prints `BP FULL (8)` | Eight breakpoints are active. Toggle an existing one off with `Space` first. |
 | An edit in Memory prints `Not writable` or `End of range` | Only program memory (`0100h` up to the lowest resident service) can be edited. |
 | Memory stays still while a register changes | Memory never follows a register. Press the register's key (`B`, `D`, `H`, `X` or `Y`) again after the step. |
-| `F6` runs for a long time | Press any key to stop the trace. A routine with a long loop before `RET` takes many steps. |
-| `Ctrl+Esc` does not stop a running program | It breaks at the next BDOS call (`0005h`), while the program runs and during `F7`, `F6` or `F5` to a line. A tight loop that never calls the OS needs a breakpoint. During a line read, finish the line with `Enter`, then hold `Ctrl+Esc`, and TBUG stops at the next BDOS call. |
+| `Fn+6` runs for a long time | Press any key to stop the trace. A routine with a long loop before `RET` takes many steps. |
+| `Ctrl+Esc` does not stop a running program | It breaks at the next BDOS call (`0005h`), while the program runs and during `Fn+7`, `Fn+6` or `Fn+5` to a line. A tight loop that never calls the OS needs a breakpoint. During a line read, finish the line with `Enter`, then hold `Ctrl+Esc`, and TBUG stops at the next BDOS call. |
 | `SY` is absent and Code shows no labels | Reassemble with `TAS` so `NAME.TBG` matches `NAME.COM` and sits beside it on the same drive. |
 | After `tbug name`, the LCD shows `TBUG needs ABI 5.3` | The ROM lacks `COMVEC`, the word that hands a launch to TBUG. Update to Tecos ABI 5.3 or later. |
 | `Esc` does nothing | Nothing is left to go back to. Press `Q` to quit. |
@@ -86,7 +87,7 @@ On the TEC-1G matrix keyboard, `Fn+1` and `Fn+5` through `Fn+8` send `F1` and `F
 TBUG lives in its own repository, [`jhlagado/tbug`](https://github.com/jhlagado/tbug). Clone it beside `tas` (`jhlagado/tas`), `ted` (`jhlagado/ted`) and `tec-os`, run `npm ci` in `tas`, then run `npm run build` in `tbug`. The build writes two files:
 
 - `build/TBUG.SVC`: the resident LCD debugger with built-in symbol support
-- `build/TBUG.HLP`: the context-sensitive help pages opened by `F1`
+- `build/TBUG.HLP`: the context-sensitive help pages opened by `Fn+1`
 
 Copy both files to drive A of your Tecos card. TBUG needs Tecos ABI 5.3 or later, whose `COMVEC` word hands each launch to TBUG.
 

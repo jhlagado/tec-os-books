@@ -156,20 +156,20 @@ type selects the tools:
 
 | Key | `.ASM` file | `.BAS` file |
 | --- | --- | --- |
-| F9 | Saves and builds with `TAS` | Saves and compiles with `BAZC` |
-| F5 | Builds with `TAS` if the program is out of date, then runs it | Saves and runs the source in `BAZ`, the interpreter |
+| Fn+9 | Saves and builds with `TAS` | Saves and compiles with `BAZC` |
+| Fn+5 | Builds with `TAS` if the program is out of date, then runs it | Saves and runs the source in `BAZ`, the interpreter |
 
-F9 saves TIMES.BAS and runs `A:BAZC TIMES.BAS`. The A prefix is the
+Fn+9 saves TIMES.BAS and runs `A:BAZC TIMES.BAS`. The A prefix is the
 drive that supplied TED. The console displays this command and
 `COM written` before TED reopens the source at your previous position.
 After the first successful build, `TED.PRJ: TIMES.BAS` appears on the
 status row. TED has recorded TIMES.BAS as the build source in its project
 file.
 
-F5 runs `A:BAZ TIMES.BAS`. BAZ reads the source and runs it straight
-away, with no compile, so F5 is the quick way to try a change. TED waits
+Fn+5 runs `A:BAZ TIMES.BAS`. BAZ reads the source and runs it straight
+away, with no compile, so Fn+5 is the quick way to try a change. TED waits
 at `Press a key` after the program ends, leaving its output visible. A
-keypress restores the source at the same position. F5 never runs the
+keypress restores the source at the same position. Fn+5 never runs the
 compiled TIMES.COM: quit TED and type `TIMES` for that.
 
 The same build works with a source file on B. From `B:WORK>`, TED and
@@ -195,9 +195,9 @@ and both quotes:
 40 PRINT "HELLO FROM MY FIRST BASIC."
 ```
 
-`^S` saves the change. F5 runs it in BAZ with the new greeting. Answering
+`^S` saves the change. Fn+5 runs it in BAZ with the new greeting. Answering
 the questions completes the program and a further key returns to TED.
-F9 then compiles it with A's BAZC, writing TIMES.COM on B.
+Fn+9 then compiles it with A's BAZC, writing TIMES.COM on B.
 
 `^Q` quits TED and returns to `B:WORK>`. Wait for that prompt before a
 reset or power-off. Its read attempts pending writes, but a prompt after
@@ -210,7 +210,7 @@ reset or power-off. Its read attempts pending writes, but a prompt after
 A syntax error stops compilation and returns TED to the faulty line.
 Inserting `95 PRINT (` before file line 10 places it between BASIC lines
 90 and 100. Its number is in order but its expression is unfinished. Here
-the broken copy is on B. After F9 saved the file, BAZC printed this message
+the broken copy is on B. After Fn+9 saved the file, BAZC printed this message
 over the last progress mark:
 
 <!-- Tecos 8c12c9f, ROM 04ab62be, BAZC from Baza 3f31488: node tools/capture.mjs --card times-broken.img --board pico --screen B: '@start TED TIMES.BAS' '@fn 9' '@run 600', where times-broken.img holds TIMES.BAS with 95 PRINT ( as file line 10 on B. Console excerpt, the spinner's marks taken out. -->

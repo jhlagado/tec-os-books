@@ -395,10 +395,10 @@ Fn with a digit key gives a function key, with the bytes xterm sends:
 
 | Keys | Key | Bytes |
 | --- | --- | --- |
-| Fn+1 to Fn+4 | F1 to F4 | `ESC O P` to `ESC O S` |
-| Fn+5 | F5 | `ESC [ 1 5 ~` |
-| Fn+6 to Fn+9 | F6 to F9 | `ESC [ 1 7 ~` to `ESC [ 2 0 ~` |
-| Fn+0 | F10 | `ESC [ 2 1 ~` |
+| Fn+1 to Fn+4 | Fn+1 to Fn+4 | `ESC O P` to `ESC O S` |
+| Fn+5 | Fn+5 | `ESC [ 1 5 ~` |
+| Fn+6 to Fn+9 | Fn+6 to Fn+9 | `ESC [ 1 7 ~` to `ESC [ 2 0 ~` |
+| Fn+0 | Fn+0 | `ESC [ 2 1 ~` |
 
 Fn with any other key gives that key's plain character. For an arrow or a
 function key the keyboard puts ESC in RXCHAR, the address of the rest of the

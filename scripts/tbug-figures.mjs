@@ -313,8 +313,8 @@ add(
    ============================================================ */
 add(
   'views',
-  'Switching views and stepping with F6 to F8',
-  'C, R, L, S and M jump straight to Code, Registers, Labels, Stack and Memory, and Tab cycles through them in that order. Every stop opens in Code. A opens Memory at the selection\'s address, Enter follows a branch or opens a stack slot, Esc goes back and Q quits. F8 steps into, F7 steps over and F6 steps out (Fn+8, Fn+7 and Fn+6 on the TEC-1G).',
+  'Switching views and stepping with Fn+6 to Fn+8',
+  'C, R, L, S and M jump straight to Code, Registers, Labels, Stack and Memory, and Tab cycles through them in that order. Every stop opens in Code. A opens Memory at the selection\'s address, Enter follows a branch or opens a stack slot, Esc goes back and Q quits. Fn+8 steps into, Fn+7 steps over and Fn+6 steps out.',
   434,
   [
     eyebrow(40, 30, 'Five views · press key to jump or Tab / Shift+Tab to cycle'),
@@ -371,7 +371,7 @@ add(
 
     hrule(264),
 
-    eyebrow(40, 290, 'Stepping keys · F8, F7 and F6 (Fn+8, Fn+7, Fn+6 on TEC-1G)'),
+    eyebrow(40, 290, 'Stepping keys · Fn+8, Fn+7 and Fn+6'),
 
     // Stepping row: 3 spacious cards (w=198, gap=23)
     card({
@@ -379,7 +379,7 @@ add(
       y: 308,
       w: 198,
       h: 86,
-      key: 'F8',
+      key: 'Fn+8',
       title: 'Step into',
       lines: ['One instruction', 'Enters a local CALL'],
     }),
@@ -388,7 +388,7 @@ add(
       y: 308,
       w: 198,
       h: 86,
-      key: 'F7',
+      key: 'Fn+7',
       title: 'Step over',
       lines: ['Runs a CALL whole', 'Stops after return'],
     }),
@@ -397,7 +397,7 @@ add(
       y: 308,
       w: 198,
       h: 86,
-      key: 'F6',
+      key: 'Fn+6',
       title: 'Step out',
       lines: ['Runs until SP rises', 'Any key interrupts'],
     }),
@@ -515,7 +515,7 @@ add(
 add(
   'breakpoint',
   'Software breakpoint patch and restore using RST 30h',
-  'Pressing Space in Code registers a breakpoint at 0104h (POP DE, opcode D1h). While the program runs under F5, TBUG patches 0104h with F7h (RST 30h) and saves D1h. When the CPU hits F7h, TBUG restores D1h, stops at PC 0104 with BP and keeps the breakpoint registered.',
+  'Pressing Space in Code registers a breakpoint at 0104h (POP DE, opcode D1h). While the program runs under Fn+5, TBUG patches 0104h with F7h (RST 30h) and saves D1h. When the CPU hits F7h, TBUG restores D1h, stops at PC 0104 with BP and keeps the breakpoint registered.',
   316,
   [
     eyebrow(40, 30, 'Software breakpoint lifecycle · RST 30h'),
@@ -540,7 +540,7 @@ add(
       w: 190,
       h: 96,
       step: 2,
-      title: 'Patch on F5',
+      title: 'Patch on Fn+5',
       lines: [
         { text: '0104h ← F7h', mono: true },
         'CPU runs at full speed',
@@ -603,7 +603,7 @@ add(
 add(
   'stop-paths',
   'Three ways to stop a program at full speed',
-  'Comparison of three stop methods: F5 in Code with selection off PC runs once with no breakpoint left behind; Space sets a persistent RST 30h breakpoint; holding Ctrl+Esc breaks at the next BDOS call (0005h).',
+  'Comparison of three stop methods: Fn+5 in Code with selection off PC runs once with no breakpoint left behind; Space sets a persistent RST 30h breakpoint; holding Ctrl+Esc breaks at the next BDOS call (0005h).',
   316,
   [
     eyebrow(40, 30, 'Three ways to stop a running program'),
@@ -614,7 +614,7 @@ add(
       y: 48,
       w: 306,
       h: 104,
-      key: 'F5 off PC',
+      key: 'Fn+5 off PC',
       tag: 'One-shot',
       title: 'Run to selection',
       lines: ['Temporary stop at the cursor row', 'Leaves no □ breakpoint behind'],
@@ -645,7 +645,7 @@ add(
       'dimn',
       40,
       302,
-      'Every stop lands in the same TBUG inspection loop, where you can step, inspect or press F5.',
+      'Every stop lands in the same TBUG inspection loop, where you can step, inspect or press Fn+5.',
     ),
   ],
 );
