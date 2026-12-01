@@ -48,7 +48,7 @@ writes but run no SDINIT and authorise no replay onto an inserted stranger
 
 The starter card's file has two lines:
 
-<!-- Tecos fe23fa7, ROM 04ab62be, starter card e42afd4a: node tools/capture.mjs 'TYPE STARTUP.CMD'. Complete captured console transcript. -->
+<!-- Tecos dce32c7, ROM ef07d734, starter card 00983ede: node tools/capture.mjs 'TYPE STARTUP.CMD'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM

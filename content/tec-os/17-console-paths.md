@@ -125,7 +125,7 @@ PICO run the banner, startup, first CON reply and typed `CON TTY` went to
 PICO. The serial capture begins with the changed console's reply and contains
 later input:
 
-<!-- Tecos fe23fa7, ROM 04ab62be, starter card e42afd4a: node tools/capture.mjs --board pico --serial CON 'CON TTY' CON. Complete serial transcript. -->
+<!-- Tecos dce32c7, ROM ef07d734, starter card 00983ede: node tools/capture.mjs --board pico --serial CON 'CON TTY' CON. Complete serial transcript. -->
 ```text
 CON: TTY:
 A:SYSTEM>CON

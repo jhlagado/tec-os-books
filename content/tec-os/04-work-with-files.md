@@ -59,7 +59,7 @@ contains the two automatic startup commands from Chapter 1. This serial
 terminal run is separate from both your BANNER session and the later
 40-column capture:
 
-<!-- Tecos fe23fa7, ROM 04ab62be, starter card e42afd4a: node tools/capture.mjs 'TYPE STARTUP.CMD'. Complete captured console transcript. -->
+<!-- Tecos dce32c7, ROM ef07d734, starter card 00983ede: node tools/capture.mjs 'TYPE STARTUP.CMD'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -178,7 +178,7 @@ This capture uses a fresh starter card with B empty. It is separate
 from the BANNER session. The command writes only B:SAMPLE.ASM, whose
 name differs from the BANNER files on your working card:
 
-<!-- Tecos fe23fa7, ROM 04ab62be, starter card e42afd4a: node tools/capture.mjs --board pico --screen 'COPY A:SAMPLE.ASM B:SAMPLE.ASM'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos dce32c7, ROM ef07d734, starter card 00983ede: node tools/capture.mjs --board pico --screen 'COPY A:SAMPLE.ASM B:SAMPLE.ASM'. Full screen; trailing empty rows omitted. -->
 ```text
 
 Tecos 0.1 for TEC-1G
