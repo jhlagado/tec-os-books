@@ -16,7 +16,9 @@
 //           BackTab, Esc, Enter or Space
 //
 // The LCD shows the arrow, the hollow box and the solid block as 7Eh, DBh and
-// FFh; they print as →, □ and █.
+// FFh; they print as →, □ and █. TBUG's own CGRAM marks in Code print as ■
+// (a breakpoint, 02h), → (PC, 04h) and ◍ (both, 06h); A5h, the LCD's middle
+// dot, as •.
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -36,7 +38,7 @@ const image = new Uint8Array(readFileSync(card));
 const m = boot(image, { tms: true, matrix: true, width: 40 });
 
 const run = (n) => { const t = m.cycles + n; m.runUntil(() => m.cycles >= t, n + 100_000, "time"); };
-const glyph = (c) => ({ 0x7e: "→", 0xdb: "□", 0xff: "█" })[c.charCodeAt(0)] ?? c;
+const glyph = (c) => ({ 0x02: "■", 0x04: "→", 0x06: "◍", 0x7e: "→", 0xa5: "•", 0xdb: "□", 0xff: "█" })[c.charCodeAt(0)] ?? c;
 const lcd = () => lcdRows(m).map((r) => [...r].map(glyph).join("").trimEnd());
 let mark = 0;
 const consoleSince = () => { const t = m.text(mark).replace(/\r/g, ""); mark = m.output.length; return t; };

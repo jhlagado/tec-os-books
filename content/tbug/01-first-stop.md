@@ -43,7 +43,7 @@ Save with `^S`. Once `Saved` appears on the status row, quit with `^Q` to return
 
 Assemble `HELLO.ASM` into a `.COM` executable:
 
-<!-- Tecos 4c555ff with TBUG 1215559, starter card 48a9309f: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas hello' '>hello' '!tbug hello' r F8 F8 F5 q y '>services', where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. Console text; TAS's progress mark is overwritten. -->
+<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas hello' '>hello' '!tbug hello' r F8 F8 F5 q y '>services', where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. Console text; TAS's progress mark is overwritten. -->
 ```text
 B:WORK>tas hello
 HELLO.COM written
@@ -53,7 +53,7 @@ Beside `HELLO.COM`, `TAS` also writes `HELLO.TBG` containing your labels. TBUG l
 
 Run the program normally first so you have a baseline:
 
-<!-- Tecos 4c555ff with TBUG 1215559, starter card 48a9309f: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas hello' '>hello', where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. Console text. -->
+<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas hello' '>hello', where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. Console text. -->
 ```text
 B:WORK>hello
 Hello from Tecos
@@ -83,61 +83,61 @@ B:WORK>tbug hello
 
 `tbug hello` loads TBUG from drive A, if it is not resident already, and hands `hello` back to the command processor. That loads `HELLO.COM` at `0100h` itself, and TBUG catches the launch before the first instruction runs. On the console the command processor echoes the line it runs, `B:WORK>HELLO`, and no greeting follows. On the LCD, TBUG opens the stop in Code, its disassembly view, with `TBUG Tab Fn+1 Help` on the bottom row for a moment:
 
-<!-- Tecos 4c555ff with TBUG 1215559, starter card 48a9309f: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas hello' '>hello' '!tbug hello' r F8 F8 F5 q y '>services', where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD's four rows at the first stop. -->
+<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas hello' '>hello' '!tbug hello' r F8 F8 F5 q y '>services', where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD's four rows at the first stop. -->
 ```text
-START:
->→0100 LD DE,0109
-  0103 LD C,09
-  TBUG Tab F1 Help
+START:             .
+→0100>LD DE,MSG    .
+ 0103 LD C,09      .
+ TBUG Tab Fn+1 Help
 ```
 
 The hint then gives way to the next instruction, `0105 CALL 0005`. `Fn+1` opens help for the view you are in at any stop: `Right` and `Left` turn its pages, and `Fn+1` or `Esc` closes it. `→` marks `PC`, the instruction about to run, and `>` marks the row you have selected. `START:` is a label from `HELLO.TBG`, which sits beside `HELLO.COM`. Chapter 2 tours Code properly.
 
 Press `R` to open Registers, the CPU's state:
 
-<!-- Tecos 2d1e7054 with TBUG 1215559, starter card 48a9309f: node tools/capture.mjs --card tbug.img --board pico --lcd -- 'b:' 'tas hello' '@start tbug hello' '@run 20' '@press r' '@run 2'. The LCD after r. -->
+<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas hello' '>hello' '!tbug hello' r F8 F8 F5 q y '>services', where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after r. -->
 ```text
->PC 0100  SP 8CFE ST
- AF 0000  BC 0000 SY
- DE 0000  HL 0000 ..
- IX 0000  IY 0000 ..
+ PC>0100  SP 89FB  .
+ AF 0000  BC 0000  .
+ DE 0000  HL 0000  .
+ IX 0000  IY 0000  .
 ```
 
-Every number on the LCD is hexadecimal. Your `SP` value depends on what sits above the TPA, and `SY` appears on row 2 because `HELLO.TBG` sits beside `HELLO.COM`.
+Every number on the LCD is hexadecimal. Your `SP` value depends on what sits above the TPA.
 
 ## Reading eighty characters of CPU state
 
 A 20 × 4 LCD gives you eighty character cells, so every column earns its keep:
 
-- **Top row:** `PC` is the address of the next instruction (`0100` at entry) and `SP` is the top of the stack. Flush against the right edge sits a two-letter stop code: `ST` for an initial stop or step, `BP` for a breakpoint and `EX` once the program exits.
-- **Rows 2 to 4:** The six 16-bit pairs `AF`, `BC`, `DE`, `HL`, `IX` and `IY` sit in two columns, with `>` marking the selected pair.
-- **Right edge of rows 2 to 4:** Row 2 shows `SY` when a matching `.TBG` symbol file is loaded and stays blank otherwise. Rows 3 and 4 hold four Z80 flags as letters when set and `.` when clear: `Z` (zero) and `C` (carry) on row 3, `S` (sign) and `P` (parity/overflow) on row 4.
+- **Top row:** `PC` is the address of the next instruction (`0100` at entry) and `SP` is the top of the stack.
+- **Rows 2 to 4:** The six 16-bit pairs `AF`, `BC`, `DE`, `HL`, `IX` and `IY` sit in two columns. `>` follows the name of the selected register: `PC>` here.
+- **Right edge:** the four Z80 flags, one a row, each as its letter when set and `.` when clear: `Z` (zero), `C` (carry), `S` (sign) and `P` (parity/overflow), from the top. Code shows the same column.
 
 ## Step `HELLO.COM` by hand
 
-On the TEC-1G matrix keyboard, `Fn+5` through `Fn+8` send the function keys `Fn+5` through `Fn+8`. Here `Fn+8` steps one instruction into the program and `Fn+5` runs at full speed.
+The TEC-1G has no F-keys: TBUG's run keys are `Fn` with a digit. `Fn+8` steps one instruction into the program and `Fn+5` runs at full speed.
 
 Tap `Fn+8` once and let it go. The Z80 executes `LD DE,MSG` at `0100h` and halts again before `0103h`. On the LCD, `PC` advances to `0103` and `DE` becomes `0109`, the address of `"Hello from Tecos"`. Over on the console, nothing has moved.
 
 Tap `Fn+8` a second time. `LD C,9` runs, moving `PC` to `0105` and setting the low byte of `BC` to `09`:
 
-<!-- Tecos 4c555ff with TBUG 1215559, starter card 48a9309f: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas hello' '>hello' '!tbug hello' r F8 F8 F5 q y '>services', where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after the second F8. -->
+<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas hello' '>hello' '!tbug hello' r F8 F8 F5 q y '>services', where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after the second F8. -->
 ```text
->PC 0105  SP 8CFE ST
- AF 0000  BC 0009 SY
- DE 0109  HL 0000 ..
- IX 0000  IY 0000 ..
+ PC>0105  SP 89FB  .
+ AF 0000  BC 0009  .
+ DE 0109  HL 0000  .
+ IX 0000  IY 0000  .
 ```
 
 Both arguments for BDOS function 9 are now sitting in the CPU, with `CALL $0005` lined up next at `0105h`.
 
-Now press `Fn+5` to let the program finish at full speed. `CALL $0005` prints `Hello from Tecos` onto the console just as it did in your standalone run. Then `RET` pops TBUG's exit return address off the stack, raising `SP` from `8CFE` to `8D00`. Instead of vanishing back to CP/M, TBUG catches the exit and shows `>PC ----  SP 8D00 EX` on row 1.
+Now press `Fn+5` to let the program finish at full speed. `CALL $0005` prints `Hello from Tecos` onto the console just as it did in your standalone run. Then `RET` pops TBUG's exit return address off the stack, raising `SP` from `89FB` to `89FD`. Instead of vanishing back to CP/M, TBUG catches the exit and shows `Program ended`, with `Fn+0 restarts` and `Q quit` below it. `Fn+0` asks `Restart? Y/M/N`: `Y` loads `HELLO.COM` again and stops at its entry, `M` starts the copy already in memory, and any other key stays.
 
-Press `Q` to leave TBUG. The LCD displays `Quit TBUG? Y/N`. Press `Y` or `Q` to confirm (any other key keeps you inside TBUG). Your `B:WORK>` prompt returns on the console, and TBUG stays resident at the top of RAM for the next run: `services` now lists `TBUG 33` above `SHELL 9`. When you want the memory back, `unload tbug` removes it.
+Press `Q` to leave TBUG. The LCD displays `Quit TBUG? Y/N`. Press `Y` or `Q` to confirm (any other key keeps you inside TBUG). Your `B:WORK>` prompt returns on the console, and TBUG stays resident at the top of RAM for the next run: `services` now lists `TBUG 39` above `SHELL 8`. When you want the memory back, `unload tbug` removes it.
 
 Typing `tbug` alone shows how to start a program and loads nothing:
 
-<!-- Tecos 4c555ff with TBUG 1215559, starter card 48a9309f: node tools/capture.mjs --board pico --lcd tbug services. The LCD's four rows; services then lists SHELL 9 alone. -->
+<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: node tools/capture.mjs --board pico --lcd tbug services. The LCD's four rows; services then lists SHELL 8 alone. -->
 ```text
 TBUG 0.3 ready
 tbug name debugs
@@ -145,4 +145,4 @@ NAME.COM
 unload tbug removes
 ```
 
-_The Registers screen was checked against Tecos `2d1e7054` with TBUG `1215559` on 29 November 2026. The other captures were checked against Tecos `4c555ff` with the same TBUG on 28 November 2026._
+_Checked against Tecos `dce32c7` with TBUG `04ceb4c` on 1 December 2026._

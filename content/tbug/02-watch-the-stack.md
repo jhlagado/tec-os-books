@@ -49,28 +49,29 @@ You can also jump from a selection straight to the memory it points at. In any v
 
 ## Reading disassembled code
 
-From the entry stop of `STEP`, still in Code, tap `Fn+8` once. `LD HL,$1234` runs and `PC` moves to `0103`. Code keeps its window while `PC` stays inside it, so `>→` simply moves down a row:
+From the entry stop of `STEP`, still in Code, tap `Fn+8` once. `LD HL,$1234` runs and `PC` moves to `0103`. Code keeps its window while `PC` stays inside it, so `→` and the selection simply move down a row:
 
+<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 P down down S F8 M G 8 9 F 9 Enter Esc C F8 R F5 Q Y, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after the first F8. -->
 ```text
-START:
-  0100 LD HL,1234
->→0103 PUSH HL
-  0104 POP DE
+START:             .
+ 0100 LD HL,1234   .
+→0103>PUSH HL      .
+ 0104 POP DE       .
 ```
 
 `STEP.TBG` also names `0104` as `TAKE:`, but a label row never takes the bottom row, so it waits until the window scrolls. Press `P`. It puts `PC` on Code's top row and selects it, and `TAKE:` appears right above `0104`:
 
-<!-- Tecos 4c555ff with TBUG 1215559, starter card 48a9309f: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 P down down S F8 Enter Esc C F8 R F5 Q Y, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after F8 and P. -->
+<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 P down down S F8 M G 8 9 F 9 Enter Esc C F8 R F5 Q Y, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after F8 and P. -->
 ```text
->→0103 PUSH HL
-TAKE:
-  0104 POP DE
-  0105 RET
+→0103>PUSH HL      .
+TAKE:              .
+ 0104 POP DE       .
+ 0105 RET          .
 ```
 
 Press `Down` twice and `>` moves on to `0105` while `→` stays on `0103`, because browsing never moves `PC`.
 
-Without a `.TBG` file, `0104 POP DE` sits directly below `0103 PUSH HL`. Numbers in Code are hexadecimal with no `$` prefix. Two dedicated marker columns keep selection and execution separate so neither ever hides the other: `>` in column 1 marks the row you are browsing, and `→` in column 2 marks `PC`. On `0103`, both sit together as `>→0103 PUSH HL`.
+Without a `.TBG` file, `0104 POP DE` sits directly below `0103 PUSH HL`. Numbers in Code are hexadecimal with no `$` prefix. Two markers keep selection and execution separate so neither ever hides the other: `→` in the first column marks `PC`, and `>` after the address marks the row you are browsing. On `0103`, both sit together as `→0103>PUSH HL`. The column of dots at the right edge is the four flags, as in Registers.
 
 `Up` and `Down` move `>` through decoded instructions and scroll freely before or after `PC` without changing where the program stopped. Near `PC`, stepping backwards lands cleanly on instruction starts. Farther back, TBUG works out instruction boundaries from the preceding bytes. Whenever you have scrolled away and want to snap straight back to `PC`, press `P`: it brings `>` back to `PC` and puts `PC` on the top row.
 
@@ -82,47 +83,47 @@ Scroll one row past `0105 RET` and you will see `0106 NOP`. A Z80 keeps code and
 
 With `PUSH HL` lined up at `0103h`, press `S` to open Stack:
 
-<!-- Tecos 4c555ff with TBUG 1215559, starter card 48a9309f: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 P down down S F8 Enter Esc C F8 R F5 Q Y, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after S. -->
+<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 P down down S F8 M G 8 9 F 9 Enter Esc C F8 R F5 Q Y, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after S. -->
 ```text
->SP 8CFE  9005
-    8D00  36C3
-    8D02  01E6
-    8D04  0042
+SP 89FB>8D5C       .
+   89FD F8C3       .
+   89FF C38C       .
+   8A01 E685       .
 ```
 
-Stack displays four 16-bit words starting at `SP`. That top word, `9005` at `8CFEh`, is the exit address TBUG pushed before starting `STEP.COM` so `RET` lands back inside TBUG. Your exact address depends on the build and resident services, so keep an eye on your own starting `SP`.
+Stack displays four 16-bit words starting at `SP`, with `>` after the selected slot's address. That top word, `8D5C` at `89FBh`, is the exit address TBUG pushed before starting `STEP.COM` so `RET` lands back inside TBUG. Your exact address depends on the build and resident services, so keep an eye on your own starting `SP`.
 
 You do not need to switch back to Registers to step. Tap `Fn+8` right here in Stack and watch `PUSH HL` execute in place:
 
-<!-- Tecos 4c555ff with TBUG 1215559, starter card 48a9309f: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 P down down S F8 Enter Esc C F8 R F5 Q Y, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after the F8 in Stack. -->
+<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 P down down S F8 M G 8 9 F 9 Enter Esc C F8 R F5 Q Y, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after the F8 in Stack. -->
 ```text
->SP 8CFC  1234
-    8CFE  9005
-    8D00  36C3
-    8D02  01E6
+SP 89F9>1234       .
+   89FB 8D5C       .
+   89FD F8C3       .
+   89FF C38C       .
 ```
 
-On a Z80, the stack grows downwards. Pushing a 16-bit pair subtracts two from `SP` and stores the value at the new lower address. `SP` dropped from `8CFE` to `8CFC`, `1234` appeared on row 1 and TBUG's return address `9005` slid down to row 2. Whenever `SP` moves, Stack resets `>` to the top slot so pushes and pops jump out at you.
+On a Z80, the stack grows downwards. Pushing a 16-bit pair subtracts two from `SP` and stores the value at the new lower address. `SP` dropped from `89FB` to `89F9`, `1234` appeared on row 1 and TBUG's return address `8D5C` slid down to row 2. Whenever `SP` moves, Stack resets `>` to the top slot so pushes and pops jump out at you.
 
-Now hit `Enter` on that top slot to open Memory at `8CFCh`:
+In Stack, `Enter` would edit the selected word and `A` would open Memory at the address the word holds. To see the slot's own bytes, press `M` for Memory, then `G`, type `89F9` and press `Enter`:
 
-<!-- Tecos 4c555ff with TBUG 1215559, starter card 48a9309f: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 P down down S F8 Enter Esc C F8 R F5 Q Y, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after Enter. -->
+<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' F8 P down down S F8 M G 8 9 F 9 Enter Esc C F8 R F5 Q Y, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after Enter, Memory at 89F9. -->
 ```text
-8CFC>34 12 05 90 FIX
-8D00 C3 36 E6 01
-8D04 42 00 4F BB
-8D08 AE 00 FE 03
+ 89EC 00 00 00 00  .
+ 89F0 00 00 00 00  .
+ 89F4 00 00 00 00  .
+ 89F8 00>34 12 5C  .
 ```
 
-The first two bytes read `34 12`, not `12 34`. Because the Z80 is little-endian, the low byte (`34h`) sits at the lower address (`8CFCh`) and the high byte (`12h`) sits above it (`8CFDh`). Stack pairs those bytes back into 16-bit words because `PUSH`, `POP`, `CALL` and `RET` work on words. Memory shows raw bytes in ascending address order. Both views read the exact same RAM through two different lenses.
+The first two bytes read `34 12`, not `12 34`. Because the Z80 is little-endian, the low byte (`34h`) sits at the lower address (`89F9h`) and the high byte (`12h`) sits above it (`89FAh`). Memory shows four bytes a row from an address divisible by four, so `89F9h` is the second byte of the `89F8` row, with `>` before it. Stack pairs those bytes back into 16-bit words because `PUSH`, `POP`, `CALL` and `RET` work on words. Memory shows raw bytes in ascending address order. Both views read the exact same RAM through two different lenses.
 
-![Fn+8 executes PUSH HL, moving SP down two bytes from 8CFEh to 8CFCh. Stack displays the word 1234 while Memory displays the bytes in address order as 34 12.](/images/tbug/stack-step.svg)
+![Fn+8 executes PUSH HL, moving SP down two bytes from 89FBh to 89F9h. Stack displays the word 1234 while Memory displays the bytes in address order as 34 12.](/images/tbug/stack-step.svg)
 
-Hit `Esc` to go back to Stack, then press `C` to return to Code, where `→` now sits on `0104 POP DE`. Tap `Fn+8` to execute the pop, then press `R` to return to Registers. `DE` holds `1234`, `HL` still holds `1234` and `SP` has returned to `8CFE`. Press `Fn+5` to let `RET` end `STEP.COM` (`PC ----`, `SP 8D00`, `EX`), then `Q` and `Y` to return to `B:WORK>`.
+Press `C` to return to Code, where `→` now sits on `0104 POP DE`. Tap `Fn+8` to execute the pop, then press `R` to return to Registers. `DE` holds `1234`, `HL` still holds `1234` and `SP` has returned to `89FB`. Press `Fn+5` to let `RET` end `STEP.COM` (`Program ended`), then `Q` and `Y` to return to `B:WORK>`.
 
 ## Stepping into, over and out of calls
 
-Tapping `Fn+8` one instruction at a time works on six bytes, not when your code calls a print helper or the BDOS. Stepping into a routine that formats a string would trap you in hundreds of instructions you already trust. TBUG places three stepping scopes side by side on `Fn+8`, `Fn+7` and `Fn+6` (`Fn+8`, `Fn+7` and `Fn+6` on the TEC-1G):
+Tapping `Fn+8` one instruction at a time works on six bytes, not when your code calls a print helper or the BDOS. Stepping into a routine that formats a string would trap you in hundreds of instructions you already trust. TBUG places three stepping scopes side by side on `Fn+8`, `Fn+7` and `Fn+6`:
 
 - **`Fn+8` (Step Into):** Executes one instruction. On a `CALL` inside your program, TBUG stops at the routine's first instruction so you can trace inside it. On `RST 08h` to `RST 28h` it steps into the restart: `PC` shows the slot's entry in page zero, with the return address on the stack. `RST 0`, `RST 30h`, which TBUG uses for breakpoints, and `RST 38h` are stepped over.
 - **`Fn+7` (Step Over):** Runs a `CALL` or a restart at full speed until it returns and stops on the instruction right after it. On any other instruction, it acts just like `Fn+8`.
@@ -130,4 +131,4 @@ Tapping `Fn+8` one instruction at a time works on six bytes, not when your code 
 
 `Fn+5` to `Fn+8` all wait for every key to be released before resuming the CPU. That release guard prevents a debugger keypress from leaking into a program polling the matrix keyboard.
 
-_Checked against Tecos `4c555ff` with TBUG `1215559`, on the starter card in the emulated TEC-1G, 28 November 2026._
+_Checked against Tecos `dce32c7` with TBUG `04ceb4c`, on the starter card in the emulated TEC-1G, 1 December 2026._

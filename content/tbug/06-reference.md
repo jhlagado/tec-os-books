@@ -27,8 +27,8 @@ The TEC-1G matrix keyboard has no F-keys. TBUG's function keys are `Fn` with a d
 | `P` | Put `PC` back: in Code, `PC` on the top row and selected; in Registers, the `PC` field; in Memory, the byte at `PC`. |
 | `A` | Open Memory at the address the selection gives: in Code, the instruction's own address; in Registers, the pair's value; in Labels, the label's address; in Stack, the slot's word; in Memory, the two bytes at the cursor, low byte first. |
 | `G` | Prompt for a hex address (`Backspace` rubs out a digit, `Esc` cancels). Jumps Memory in Memory, or Code elsewhere. |
-| `E` / `Enter` | Edit, in Registers and Memory. In Registers, `Set HL:` (for `HL`) asks for a new hex value. In Memory, each pair of hex digits writes a byte at once and advances; `Enter` or `Esc` leaves edit mode. |
-| `Enter` | Elsewhere, follow or open: in Code, follows a jump or call target; in Stack, opens Memory at the slot; in Labels, opens Code at the label. |
+| `E` / `Enter` | Edit, in Registers, Stack and Memory. In Stack, `Enter` edits the selected slot's word. In Registers, `Set HL:` (for `HL`) asks for a new hex value. In Memory, each pair of hex digits writes a byte at once and advances; `Enter` or `Esc` leaves edit mode. |
+| `Enter` | Elsewhere, follow or open: in Code, follows a jump or call target; in Labels, opens Code at the label. |
 | `B` / `D` / `H` / `X` / `Y` | In Memory, jump to the byte at the saved `BC`, `DE`, `HL`, `IX` or `IY`. Press again to jump to the register's new value. |
 | `F` | In Labels, `Find:` the first label whose name starts with what you type (up to eight letters and digits). `No label` if none does. |
 | `Esc` | Cancel a prompt, an edit or the quit question first. Otherwise go back to where you were before your last jump: `Enter`, `A`, `G`, `P`, a label opened from Labels or a register key in Memory. TBUG remembers four. With nothing remembered, `Esc` does nothing. |
@@ -49,15 +49,16 @@ The TEC-1G matrix keyboard has no F-keys. TBUG's function keys are `Fn` with a d
 
 ## LCD indicators and commands
 
-- **Stop codes (Registers row 1, right):** `ST` for an initial stop or step, `BP` for a breakpoint and `EX` for exit (`PC` reads `----`).
-- **Labels badge (Registers row 2, right):** `SY` when TBUG matched `NAME.TBG` beside the `.COM`.
-- **Flags (Registers rows 3–4, right):** Row 3 holds `Z` and `C`. Row 4 holds `S` and `P`. Clear flags appear as `.`.
-- **Code column 2:** `→` marks `PC`, `□` marks a user breakpoint and `█` marks `PC` stopped on a breakpoint.
-- **Memory tag (row 1, right):** `FIX`, since Memory always sits at an address of its own, or `EDT` in byte edit mode (`3_` shows a pending first digit).
+- **Flags (right edge of Code and Registers):** `Z`, `C`, `S` and `P`, one a row from the top, each `.` when clear.
+- **Code's first column:** `→` marks `PC`, `■` a user breakpoint and `◍` `PC` stopped on a breakpoint. `>` after the address marks the selected row.
+- **Registers and Stack:** `>` follows the selected register's name or slot's address.
+- **Memory:** four bytes a row from an address divisible by four, with `>` just before the selected byte.
+- **After exit:** `Program ended`, `Fn+0 restarts` and `Q quit`.
 
 | Command | Effect |
 | --- | --- |
 | `tbug name [tail]` | Load TBUG if it is not resident, then hand `name [tail]` back to the command processor, which loads `NAME.COM` at `0100h`. TBUG stops it before its first instruction. Tecos finds `TBUG.SVC` on the current drive or on A, as it finds a `.COM`. |
+| `tbug /s name n` | Debug entry `n` (decimal) of the resident service registered as `name`. TBUG finds it through Tecos's registry and stops before the entry's first instruction, on the program's stack with a return into TBUG, so the routine's final `RET` ends the run. Set the registers and any parameter block first. Breakpoints and steps reach all RAM below the ROM except TBUG itself; `Fn+0` restarts the entry from memory. |
 | `tbug` | Show `TBUG 0.3 ready` and how to start a program. Loads nothing. |
 | `unload tbug` | Remove the resident TBUG service and free its upper RAM. |
 
@@ -76,7 +77,7 @@ The TEC-1G matrix keyboard has no F-keys. TBUG's function keys are `Fn` with a d
 | Memory stays still while a register changes | Memory never follows a register. Press the register's key (`B`, `D`, `H`, `X` or `Y`) again after the step. |
 | `Fn+6` runs for a long time | Press any key to stop the trace. A routine with a long loop before `RET` takes many steps. |
 | `Ctrl+Esc` does not stop a running program | It breaks at the next BDOS call (`0005h`), while the program runs and during `Fn+7`, `Fn+6` or `Fn+5` to a line. A tight loop that never calls the OS needs a breakpoint. During a line read, finish the line with `Enter`, then hold `Ctrl+Esc`, and TBUG stops at the next BDOS call. |
-| `SY` is absent and Code shows no labels | Reassemble with `TAS` so `NAME.TBG` matches `NAME.COM` and sits beside it on the same drive. |
+| Code shows no labels | Reassemble with `TAS` so `NAME.TBG` matches `NAME.COM` and sits beside it on the same drive. |
 | After `tbug name`, the LCD shows `TBUG needs ABI 5.3` | The ROM lacks `COMVEC`, the word that hands a launch to TBUG. Update to Tecos ABI 5.3 or later. |
 | `Esc` does nothing | Nothing is left to go back to. Press `Q` to quit. |
 | `F` prints `No label` | No label starts with what you typed. Type only the part of a name before any underscore. |
@@ -94,4 +95,4 @@ Copy both files to drive A of your Tecos card. TBUG needs Tecos ABI 5.3 or later
 [TBUG source](https://github.com/jhlagado/tbug) ·
 [Origo P8 test evidence](https://github.com/jhlagado/origo/tree/main/studies/p8-tbg/evidence)
 
-_Checked against Tecos `4c555ff` with TBUG `1215559`, on the starter card in the emulated TEC-1G, 28 November 2026._
+_Checked against Tecos `dce32c7` with TBUG `04ceb4c`, on the starter card in the emulated TEC-1G, 1 December 2026._

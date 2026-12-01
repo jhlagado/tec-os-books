@@ -417,7 +417,7 @@ add(
 add(
   'stack-step',
   'PUSH HL in Stack view and in little-endian Memory',
-  'In STEP.COM, LD HL,$1234 loads HL, then PUSH HL moves SP down by two bytes from 8CFEh to 8CFCh and stores 34h at 8CFCh and 12h at 8CFDh. Stack view shows the word 1234 while Memory shows the bytes in address order as 34 12.',
+  'In STEP.COM, LD HL,$1234 loads HL, then PUSH HL moves SP down by two bytes from 89FBh to 89F9h and stores 34h at 89F9h and 12h at 89FAh. Stack view shows the word 1234 while Memory shows the bytes in address order as 34 12.',
   354,
   [
     eyebrow(40, 30, 'STEP.COM · three consecutive states'),
@@ -431,7 +431,7 @@ add(
       title: 'Before PUSH HL',
       lines: [
         { text: 'PC 0103 · HL 1234', mono: true },
-        { text: 'SP = 8CFEh', mono: true },
+        { text: 'SP = 89FBh', mono: true },
       ],
     }),
     line('ln', 230, 87, 261, 87, 'ar'),
@@ -443,7 +443,7 @@ add(
       h: 82,
       title: 'After PUSH HL',
       lines: [
-        { text: 'PC 0104 · SP 8CFCh', mono: true },
+        { text: 'PC 0104 · SP 89F9h', mono: true },
         { text: 'Top word = 1234', mono: true },
       ],
       hi: true,
@@ -458,7 +458,7 @@ add(
       title: 'After POP DE',
       lines: [
         { text: 'PC 0105 · DE 1234', mono: true },
-        { text: 'SP = 8CFEh', mono: true },
+        { text: 'SP = 89FBh', mono: true },
       ],
     }),
 
@@ -474,11 +474,11 @@ add(
     line('sline', 64, 234, 98, 234, 'arS'),
 
     rect('bx', 102, 254, 190, 40, 0),
-    text('dim', 120, 278, '8CFE'),
-    text('t', 274, 278.5, '9005', 'end'),
+    text('dim', 120, 278, '89FB'),
+    text('t', 274, 278.5, '8D5C', 'end'),
 
     rect('bxs', 102, 214, 190, 40, 0),
-    text('dim on-sig', 120, 238, '8CFC'),
+    text('dim on-sig', 120, 238, '89F9'),
     text('tb on-sig', 274, 238.5, '1234', 'end'),
 
     text('dimn', 102, 312, 'High byte paired with low'),
@@ -493,10 +493,10 @@ add(
       cw: 76,
       ch: 40,
       cells: [
-        { addr: '8CFC', val: '34', hi: true, sub: 'low byte' },
-        { addr: '8CFD', val: '12', hi: true, sub: 'high byte' },
-        { addr: '8CFE', val: '05', hi: false },
-        { addr: '8CFF', val: '90', hi: false },
+        { addr: '89F9', val: '34', hi: true, sub: 'low byte' },
+        { addr: '89FA', val: '12', hi: true, sub: 'high byte' },
+        { addr: '89FB', val: '05', hi: false },
+        { addr: '89FC', val: '90', hi: false },
       ],
     }),
 
@@ -515,7 +515,7 @@ add(
 add(
   'breakpoint',
   'Software breakpoint patch and restore using RST 30h',
-  'Pressing Space in Code registers a breakpoint at 0104h (POP DE, opcode D1h). While the program runs under Fn+5, TBUG patches 0104h with F7h (RST 30h) and saves D1h. When the CPU hits F7h, TBUG restores D1h, stops at PC 0104 with BP and keeps the breakpoint registered.',
+  'Pressing Space in Code registers a breakpoint at 0104h (POP DE, opcode D1h). While the program runs under Fn+5, TBUG patches 0104h with F7h (RST 30h) and saves D1h. When the CPU hits F7h, TBUG restores D1h, stops at PC 0104 and keeps the breakpoint registered.',
   316,
   [
     eyebrow(40, 30, 'Software breakpoint lifecycle · RST 30h'),
@@ -558,7 +558,7 @@ add(
       title: 'Trap & restore',
       lines: [
         { text: '0104h ← D1h', mono: true },
-        'Stops at 0104 with BP',
+        'Stops at 0104',
       ],
     }),
 
@@ -734,7 +734,7 @@ add(
 add(
   'symbols-load',
   'Automatic symbol loading from NAME.TBG inside TBUG.SVC',
-  'TAS writes NAME.TBG beside NAME.COM. When TBUG.SVC stops a program at launch, its built-in symbol loader checks NAME.TBG against the image end address and 16-bit checksum. A match lights up SY on Registers, shows labels in Code and enables the Labels view on L.',
+  'TAS writes NAME.TBG beside NAME.COM. When TBUG.SVC stops a program at launch, its built-in symbol loader checks NAME.TBG against the image end address and 16-bit checksum. A match shows labels in Code and enables the Labels view on L.',
   312,
   [
     eyebrow(40, 30, 'Automatic symbol loading · built into TBUG.SVC'),
@@ -775,7 +775,7 @@ add(
       step: 3,
       title: 'Labels active',
       lines: [
-        'SY flag · Code labels',
+        'Code labels · operands',
         'Labels view on L',
       ],
       hi: true,

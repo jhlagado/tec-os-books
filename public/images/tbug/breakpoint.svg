@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="316" viewBox="0 0 720 316" role="img" aria-labelledby="figTitle figDesc">
   <title id="figTitle">Software breakpoint patch and restore using RST 30h</title>
-  <desc id="figDesc">Pressing Space in Code registers a breakpoint at 0104h (POP DE, opcode D1h). While the program runs under Fn+5, TBUG patches 0104h with F7h (RST 30h) and saves D1h. When the CPU hits F7h, TBUG restores D1h, stops at PC 0104 with BP and keeps the breakpoint registered.</desc>
+  <desc id="figDesc">Pressing Space in Code registers a breakpoint at 0104h (POP DE, opcode D1h). While the program runs under Fn+5, TBUG patches 0104h with F7h (RST 30h) and saves D1h. When the CPU hits F7h, TBUG restores D1h, stops at PC 0104 and keeps the breakpoint registered.</desc>
   <defs>
     <style>
       :root {
@@ -81,7 +81,7 @@
   <text class="inv" x="518" y="75" text-anchor="middle" xml:space="preserve">3</text>
   <text class="nb" x="536" y="75.5" text-anchor="start" xml:space="preserve">Trap &amp; restore</text>
   <text class="t" x="508" y="100" text-anchor="start" xml:space="preserve">0104h ← D1h</text>
-  <text class="ns" x="508" y="120" text-anchor="start" xml:space="preserve">Stops at 0104 with BP</text>
+  <text class="ns" x="508" y="120" text-anchor="start" xml:space="preserve">Stops at 0104</text>
   <rect class="bxq" x="40" y="174" width="640" height="92" rx="5"/>
   <text class="cap" x="60" y="198" text-anchor="start" xml:space="preserve">CODE VIEW COLUMN MARKS</text>
   <rect class="pill" x="60" y="216" width="28" height="26" rx="3"/>

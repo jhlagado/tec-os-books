@@ -15,7 +15,7 @@ TBUG gives you three ways to catch a full-speed program, moving from the lightes
 
 From Registers, Stack, Memory or Labels, pressing `Fn+5` (`Fn+5` on the TEC-1G) lets the program run freely until exit or a breakpoint. In Code, `Fn+5` has a handy twist that saves you from setting and clearing throwaway breakpoints.
 
-When `>` sits on the same row as `→` (`PC`), `Fn+5` runs freely. Scroll `>` off `PC` onto another instruction and press `Fn+5` instead, and TBUG places an invisible temporary stop on that row and runs to it. Once the CPU halts there, the temporary stop vanishes with no `□` mark left behind. Any persistent breakpoint sitting along the way still fires first.
+When `>` sits on the same row as `→` (`PC`), `Fn+5` runs freely. Scroll `>` off `PC` onto another instruction and press `Fn+5` instead, and TBUG places an invisible temporary stop on that row and runs to it. Once the CPU halts there, the temporary stop vanishes with no breakpoint mark left behind. Any persistent breakpoint sitting along the way still fires first.
 
 That single habit makes jumping past a loop effortless: scroll `>` to the instruction right after `DJNZ`, hit `Fn+5` and land there in one move. Watch the flip side too. If `Fn+5` in Code stops sooner than you expected, check whether `>` had been scrolled away from `→`. `P` puts `>` back on `PC` so `Fn+5` runs freely again.
 
@@ -25,45 +25,53 @@ When you want to stop at the same line on every pass through a loop or every cal
 
 Start `tbug step` from `B:WORK>`. The stop opens in Code, with `>` and `→` together on `0100 LD HL,1234`. Move `>` down twice to `0104 POP DE`, leaving `→` back at `0100`:
 
-<!-- Tecos 4c555ff with TBUG 1215559, starter card 48a9309f: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' down down Space R F5 C, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after the second down. -->
+<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' down down Space R F5 C, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after the second down. -->
 ```text
-START:
- →0100 LD HL,1234
-  0103 PUSH HL
-> 0104 POP DE
+START:             .
+→0100 LD HL,1234   .
+ 0103 PUSH HL      .
+ 0104>POP DE       .
 ```
 
-Press `Space`. A hollow box `□` appears in column 2 beside `0104`, and the top row reports `BP SET 0104` in place of the label:
+Press `Space`. A block `■` appears in the first column beside `0104`, and the top row reports `BP SET 0104` in place of the label:
 
-<!-- Tecos 4c555ff with TBUG 1215559, starter card 48a9309f: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' down down Space R F5 C, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after Space. -->
+<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' down down Space R F5 C, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after Space. -->
 ```text
 BP SET 0104
- →0100 LD HL,1234
-  0103 PUSH HL
->□0104 POP DE
+→0100 LD HL,1234   .
+ 0103 PUSH HL      .
+■0104>POP DE       .
 ```
 
 `Space` toggles breakpoints in Code and in Labels. Elsewhere, TBUG prints `Select in Code first`. Pressing `Space` a second time on a marked row clears the breakpoint and prints `BP REMOVED 0104`.
 
 Jump back to Registers with `R` and press `Fn+5`. The Z80 runs `LD HL,$1234` and `PUSH HL` at full speed and halts right before `POP DE`:
 
-<!-- Tecos 4c555ff with TBUG 1215559, starter card 48a9309f: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' down down Space R F5 C, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after F5. -->
+<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' down down Space R F5 C, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after F5. -->
 ```text
->PC 0104  SP 8CFC BP
- AF 0000  BC 0000 SY
- DE 0000  HL 1234 ..
- IX 0000  IY 0000 ..
+ PC>0104  SP 89F9  .
+ AF 0000  BC 0000  .
+ DE 0000  HL 1234  .
+ IX 0000  IY 0000  .
 ```
 
-`BP` on row 1 confirms a breakpoint hit. `HL` already holds `1234` and `SP` has already dropped to `8CFC`, proving `PUSH HL` ran while `POP DE` is still waiting. Press `C` to view Code and column 2 on `0104` now shows a solid block `█`, meaning `PC` is stopped on a user breakpoint.
+`PC` stopped at `0104`, the breakpoint. `HL` already holds `1234` and `SP` has already dropped to `89F9`, proving `PUSH HL` ran while `POP DE` is still waiting. Press `C` to view Code: the first column on `0104` now shows the block at the left end of the `PC` arrow, `◍`, meaning `PC` is stopped on a user breakpoint:
+
+<!-- Tecos dce32c7 with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas step' '!tbug step' down down Space R F5 C, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after C. -->
+```text
+START:             .
+ 0100 LD HL,1234   .
+ 0103 PUSH HL      .
+◍0104>POP DE       .
+```
 
 ## Patching and restoring with `RST 30h`
 
 A Z80 has no hardware breakpoint registers, so TBUG patches RAM while the program runs. Pressing `Space` at `0104h` records the address and saves its original opcode byte (`D1h` for `POP DE`). While stopped, RAM stays completely untouched so Code and Memory show the real bytes.
 
-When you press `Fn+5`, TBUG writes `F7h` (`RST 30h`, also called `RST 6`) over the first byte at `0104h` and starts the CPU. When execution hits `0104h`, `RST 30h` jumps straight into TBUG's trap handler. TBUG saves every register, writes the original `D1h` byte back into `0104h`, leaves the breakpoint registered in its table and draws the LCD with `BP`.
+When you press `Fn+5`, TBUG writes `F7h` (`RST 30h`, also called `RST 6`) over the first byte at `0104h` and starts the CPU. When execution hits `0104h`, `RST 30h` jumps straight into TBUG's trap handler. TBUG saves every register, writes the original `D1h` byte back into `0104h`, leaves the breakpoint registered in its table and draws the stop.
 
-![Pressing Space registers 0104h and saves D1h. While running under Fn+5, TBUG patches 0104h with F7h (RST 30h). On trap, TBUG restores D1h and stops with BP.](/images/tbug/breakpoint.svg)
+![Pressing Space registers 0104h and saves D1h. While running under Fn+5, TBUG patches 0104h with F7h (RST 30h). On trap, TBUG restores D1h and stops at 0104.](/images/tbug/breakpoint.svg)
 
 That mechanism explains two limits you will run into:
 
@@ -85,4 +93,4 @@ Two boundaries limit `Ctrl+Esc`:
 
 ![Three ways to stop a running program: one-shot Fn+5 off PC, persistent Space breakpoints and Ctrl+Esc at the next BDOS call.](/images/tbug/stop-paths.svg)
 
-_Checked against Tecos `4c555ff` with TBUG `1215559`, on the starter card in the emulated TEC-1G, 28 November 2026._
+_Checked against Tecos `dce32c7` with TBUG `04ceb4c`, on the starter card in the emulated TEC-1G, 1 December 2026._
