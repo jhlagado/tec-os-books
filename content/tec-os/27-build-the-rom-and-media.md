@@ -332,18 +332,18 @@ start with `placement check failed:` (`b95b2a9:tools/build.mjs:194-202`):
   51-byte BIOS table. Upper state ends by `C000h` and the BIOS stack ends
   no higher than the CCP workspace (`b95b2a9:tools/build.mjs:245-249`).
 - The starter transient program area (TPA) has at least 45,830 bytes
-  (`b95b2a9:tools/build.mjs:271-273`).
+  (`c8683f8:tools/build.mjs:277`).
 
 The TPA check calculates layout without booting. `cardLayout` packs
 vectors downward from `WSBASE`, using `floor(DSM / 8) + 1` bytes each,
 then reserves the three-byte BDOS stub. Reference DSM values 511 and
 2047 require 64 and 256 bytes, 320 total (`b95b2a9:tools/build.mjs:204-213`).
-That two-volume entry at `B985h` leaves 47,237 bytes from `0100h`, the
-build line's reported TPA. Starter's four 256-byte slots instead give
-entry `B6C5h` and 46,533 bytes. Without SAVE's three workspace bytes the
-build line reports `$0100-$B987 (47240 bytes)`, and the starter entry is
-`B6C8h` with 46,536 bytes. Memory map and media manifest describe
-starter layout. A different build needs its own census and ceiling.
+In `c8683f8` that two-volume entry is `B8F0h`, leaving 47,088 bytes from
+`0100h`, the build line's reported TPA. The starter card's four drives, all
+G2M, take 64-byte slots instead and give entry `B930h` and 47,152 bytes. An
+earlier build, with four 256-byte slots and SAVE's three workspace bytes,
+gave the starter entry `B6C5h` and 46,533 bytes. Memory map and media
+manifest describe starter layout. A different build needs its own census and ceiling.
 
 ## Matching the ROM and media
 
@@ -417,9 +417,9 @@ with the Matrix switch enabled starts at 40 columns. Explicit 80, 40 and
 
 The final build line reports the reference TPA as well as ROM use:
 
-<!-- Tecos 57a8c38: Host-tool output; exact raw receipts in Origo book-recovery-host. -->
+<!-- Tecos c8683f8, ROM 7a3727a2: host-tool output, the last line of npm run -s build. -->
 ```text
-tecos: ROM 15312/16384 bytes, TPA $0100-$B984 (47237 bytes), sha256 ac86ad233696d22a
+tecos: ROM 16136/16384 bytes, TPA $0100-$B8EF (47088 bytes), sha256 7a3727a2252c5d74
 ```
 
 The displayed hash is a sixteen-digit prefix of full SHA-256

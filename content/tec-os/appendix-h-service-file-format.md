@@ -192,14 +192,13 @@ writeFileSync("GAPZERO.SVC", out);
 node tools/tecvol.mjs put svc.img B GAPZERO.SVC
 ```
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs --card svc.img B: GAPZERO.SVC SERVICES. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card svc.img B: GAPZERO.SVC SERVICES. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -207,38 +206,38 @@ A:SYSTEM>B:
 B:WORK>GAPZERO.SVC
 
 B:WORK>SERVICES
-COUNTD 1
-SHELL 17
+COUNTP 1
+SHELL 8
 B:WORK>
 ```
 
-In this run the service loaded at page `A4h`, below the shell. The inserted
-zero gap changed header byte 24 from a space, `20h`, to `C4h`. The shell's
-`PUTTRIM` masks bit 7 (`57a8c38:drivers/shellio.asm:264-283`) so the name prints with
-a `D`.
+In this run the service loaded at page `B0h`, below the shell. The inserted
+zero gap relocated header byte 24, adding that page to a space, `20h`, to
+give `D0h`. The shell's `PUTTRIM` masks bit 7
+(`57a8c38:drivers/shellio.asm:264-283`) so the name prints with a `P`.
 
 ## GLCD.SVC
 
 This dump is of the starter card's graphics LCD driver. The first command prints its header and initial image bytes. The second
-starts at its relocation data, offset 767.
+starts at its relocation data, offset 777.
 
 ```sh
 od -A x -t x1 -N 48 dist/files/GLCD.SVC
-od -A x -t x1 -j 767 dist/files/GLCD.SVC
+od -A x -t x1 -j 777 dist/files/GLCD.SVC
 ```
 
-<!-- Tecos 57a8c38: Host-tool output; exact raw receipts in Origo book-recovery-host. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: host-tool output of the command above. -->
 ```text
-000000 44 04 00 01 4e 00 ff 02 00 00 45 00 02 00 06 2b
-000010 00 47 4c 43 44 20 20 20 20 f2 00 4d 01 52 01 c9
-000020 00 a7 00 b6 00 00 00 15 08 00 00 0e 0f cd 08 c0
+000000 44 04 00 01 59 00 09 03 00 00 44 00 02 00 06 2b
+000010 00 47 4c 43 44 20 20 20 20 fd 00 1c 01 21 01 d4
+000020 00 b2 00 c1 00 00 00 15 08 00 00 3a 06 c0 fe 06
 000030
-0002ff 02 02 02 02 02 02 0f 03 09 09 08 29 08 04 0a 03
-00030f 03 07 03 03 09 04 0c 04 09 03 04 06 0d 13 08 04
-00031f 22 06 05 03 04 04 05 09 08 09 10 03 07 06 04 03
-00032f 04 04 03 0a 08 0f 03 06 03 04 11 0a 07 0a 06 06
-00033f 18 05 17 07 05
-000344
+000309 02 02 02 02 02 02 14 09 09 09 08 29 08 04 0a 03
+000319 03 07 03 03 09 04 0c 04 09 03 04 06 0d 13 1e 09
+000329 13 03 04 04 04 03 06 03 06 08 04 0c 04 05 03 04
+000339 04 03 09 04 03 08 04 08 0f 03 06 03 0c 0a 06 05
+000349 10 06 18 05
+00034d
 ```
 
 The header's fields are:
@@ -248,23 +247,23 @@ The header's fields are:
 | 0 | `44 04` | `D` and format 4 |
 | 2 | `00` | No dependencies |
 | 3 | `01` | Removable, no restart vector claimed |
-| 4 | `4e 00` | `REMOVE` at offset `004Eh` |
-| 6 | `ff 02` | Header and image, `02FFh` or 767 bytes |
+| 4 | `59 00` | `REMOVE` at offset `0059h` |
+| 6 | `09 03` | Header and image, `0309h` or 777 bytes |
 | 8 | `00 00` | No extra memory |
-| 10 | `45 00` | Relocation data, `0045h` or 69 bytes |
+| 10 | `44 00` | Relocation data, `0044h` or 68 bytes |
 | 12 | `02 00 06` | Stack bytes over the base: 2 on the BDOS's, none on the BIOS's, 6 on the CCP's |
 | 15 | `2b 00` | `INIT` at offset `002Bh` |
 | 17 | `47 4c 43 44 20 20 20 20` | The name, `GLCD` |
 
 GLCD.SVC has no dependencies, so the relocation data begins immediately
-after the image at offset 767, `2FFh`. The image itself begins at offset
+after the image at offset 777, `309h`. The image itself begins at offset
 25, `19h`, with the word table passed to service 12. Its entries include
-`00F2h`, `014Dh` and `0152h`, the addresses assembled for page 0.
+`00FDh`, `011Ch` and `0121h`, the addresses assembled for page 0.
 
-The first gap, 2, advances from offset 24 to 26, the high byte of `00F2h`. Each
-of the next five 2s reaches the next word's high byte. None of the 69 gaps is
-255 so all 69 mark fixups. The last reaches file offset 563. A bitmap with one
-bit for each of the 742 image bytes would take 93 bytes.
+The first gap, 2, advances from offset 24 to 26, the high byte of `00FDh`. Each
+of the next five 2s reaches the next word's high byte. None of the 68 gaps is
+255 so all 68 mark fixups. The last reaches file offset 541. A bitmap with one
+bit for each of the 752 image bytes would take 94 bytes.
 
 The driver contains no font. It takes each character's rows from the ROM
 through service 17, `GLYPH`, and its `INIT` checks for that service first

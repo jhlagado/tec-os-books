@@ -17,7 +17,8 @@ whose first line is `; NAME:`, `; NAME.ASM:` or `; NAME.SVC:`, saved as name.asm
 after such a block uses the card it made. A block whose comment says it is
 host-tool output is compared with what the sh block just above it printed,
 standard error after standard output; sh blocks that only read a card with
-tecvol (dir, info, verify, get) are run for that. A chapter in PRELUDE first runs
+tecvol (dir, info, verify, get) or od, sha256sum, wc, cat or cmp are run
+for that. A chapter in PRELUDE first runs
 another chapter's section, for a card made there. Each block is reported as:
 
   identical      the output is the block, byte for byte
@@ -66,7 +67,7 @@ LISTING = re.compile(r'^```asm\n; ([A-Z][A-Z0-9]*)(?:\.(?:SVC|ASM))?(?: [A-Z]+)?
 SETUP = re.compile(r'dist/starter\.img|tecvol\.mjs (create|put|era)|^printf .*>|node --input-type|^cp ', re.M)
 # A chapter that uses a card another chapter's section makes: its sh blocks run first.
 READER_CARDS = ('saved-banner-card.img',)
-READS = re.compile(r'tecvol\.mjs (dir|info|verify|get)')
+READS = re.compile(r'tecvol\.mjs (dir|info|verify|get)|^(od|sha256sum|wc|cat|cmp) ', re.M)
 HOST = re.compile(r'^<!--\s*(.*?)[:,]\s*[Hh]ost-tool output\b.*-->\s*$')
 PRELUDE = {  # a heading of None runs the whole chapter's setup
     '10-read-and-write-a-file.md': ('27-build-the-rom-and-media.md', '## HELLO through TED and TAS'),

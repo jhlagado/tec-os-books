@@ -478,9 +478,9 @@ for (const n of process.argv.slice(1)) {
 
 It prints:
 
-<!-- Tecos 84518ef, ROM 35893cab: host-tool output of the lookup above. -->
+<!-- Tecos c8683f8, ROM 7a3727a2: host-tool output of the lookup above. -->
 ```text
-CMDTXT BD23h
+CMDTXT BC93h
 PRGCODE BF54h
 CHPOS BF66h
 ```
