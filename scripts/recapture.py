@@ -2,12 +2,17 @@
 """Rerun the Tecos book's capture recipes and report which blocks still match.
 
   python3 scripts/recapture.py --tecos DIR --cards DIR [--pin TEXT] [--apply]
-                               [--force FILE:LINE,...] [BOOKDIR]
+                               [--force FILE:LINE,...] [--only FILE,...] [BOOKDIR]
 
 Every block whose comment holds a `node tools/capture.mjs ...` recipe is run in
 the built Tecos checkout DIR (npm run build && npm run media), and its output is
 compared with the block. A recipe's `--card NAME.img` is read from the cards
-folder, which scripts/cards.py builds. Each block is reported as:
+folder, which scripts/cards.py builds, unless the chapter makes it: each
+chapter's `sh` blocks that write a card (cp dist/starter.img, tecvol create or
+put) are run in order, as the reader types them, in a scratch folder holding
+the Tecos checkout's tools, dist and programs and every listing in the book
+whose first line is `; NAME:`, `; NAME.ASM:` or `; NAME.SVC:`, saved as name.asm. A capture
+after such a block uses the card it made. Each block is reported as:
 
   identical      the output is the block, byte for byte
   prompt-banner  only the prompt (A> or A:SYSTEM>), the power-on drive list or
@@ -27,7 +32,9 @@ import argparse
 import glob
 import os
 import re
+import shutil
 import subprocess
+import tempfile
 from collections import Counter
 
 RECIPE = re.compile(r'^(<!--\s*)(.*?)(:\s*)(node tools/capture\.mjs.*?)(\.\s+[A-Z][^>]*?)?(\s*-->)\s*$')
@@ -47,8 +54,48 @@ def norm(lines):
     return out
 
 
-def capture(cmd, tecos, cards):
-    cmd = re.sub(r'--card (\S+?\.img)', lambda m: '--card ' + os.path.join(cards, os.path.basename(m.group(1))), cmd)
+LISTING = re.compile(r'^```asm\n; ([A-Z][A-Z0-9]*)(?:\.(?:SVC|ASM))?(?: [A-Z]+)?:', re.M)
+SETUP = re.compile(r'dist/starter\.img|tecvol\.mjs (create|put|era)')
+NEVER = re.compile(r'\binstall\b|/dev/|\bnpm\b|\bgit\b|\brm\b')
+
+
+def listings(book):
+    """Every `; NAME:` listing in the book, as {'name.asm': text}."""
+    found = {}
+    for path in sorted(glob.glob(os.path.join(book, '*.md'))):
+        text = open(path).read()
+        for m in LISTING.finditer(text):
+            body = text[m.start() + len('```asm\n'):text.index('\n```', m.end()) + 1]
+            found.setdefault(m.group(1).lower() + '.asm', body)
+    return found
+
+
+def workdir(tecos, files):
+    work = tempfile.mkdtemp(prefix='recapture-')
+    for name in ('tools', 'dist', 'programs'):
+        os.symlink(os.path.join(tecos, name), os.path.join(work, name))
+    os.mkdir(os.path.join(work, 'build'))
+    for name, text in files.items():
+        open(os.path.join(work, name), 'w').write(text)
+    return work
+
+
+def setup(block, work):
+    """Run a chapter's card-making sh block; None, or the error."""
+    text = '\n'.join(block)
+    if not SETUP.search(text) or NEVER.search(text):
+        return None
+    p = subprocess.run(['bash', '-ec', text], cwd=work, capture_output=True, text=True, timeout=300)
+    return None if p.returncode == 0 else (p.stderr.strip().split('\n') or [''])[-1][:200]
+
+
+def card(name, work, cards):
+    made = os.path.join(work, name)
+    return made if os.path.exists(made) else os.path.join(cards, os.path.basename(name))
+
+
+def capture(cmd, tecos, cards, work):
+    cmd = re.sub(r'--card (\S+?\.img)', lambda m: '--card ' + card(m.group(1), work, cards), cmd)
     p = subprocess.run(['bash', '-c', cmd], cwd=tecos, capture_output=True, text=True, timeout=300)
     if p.returncode:
         return None, p.stderr.strip().split('\n')[-1][:200]
@@ -81,17 +128,30 @@ def main():
     ap.add_argument('--pin', default='')
     ap.add_argument('--apply', action='store_true')
     ap.add_argument('--force', default='')
+    ap.add_argument('--only', default='')
     ap.add_argument('book', nargs='?', default='content/tec-os')
     a = ap.parse_args()
     force = set(filter(None, a.force.split(',')))
+    only = set(filter(None, a.only.split(',')))
+    files = listings(a.book)
     if a.apply and not a.pin:
         ap.error('--apply needs --pin, the commit the new captures are taken on')
     report = []
     for path in sorted(glob.glob(os.path.join(a.book, '*.md'))):
         lines = open(path).read().split('\n')
         name = os.path.basename(path)
+        if only and name not in only:
+            continue
+        work = workdir(a.tecos, files)
         i, changed = 0, False
         while i < len(lines):
+            if lines[i] == '```sh':
+                j = lines.index('```', i + 1)
+                err = setup(lines[i + 1:j], work)
+                if err:
+                    report.append(('error', f'{name}:{i + 1}', 'setup: ' + err))
+                i = j + 1
+                continue
             m = RECIPE.match(lines[i])
             if not (m and i + 1 < len(lines) and lines[i + 1].startswith('```')):
                 i += 1
@@ -104,7 +164,7 @@ def main():
                 report.append(('excerpt', where, m.group(4)))
                 i = j + 1
                 continue
-            new, err = capture(m.group(4), a.tecos, a.cards)
+            new, err = capture(m.group(4), a.tecos, a.cards, work)
             if new is None:
                 report.append(('error', where, err))
                 i = j + 1
@@ -118,6 +178,7 @@ def main():
                 j = i + 2 + len(new)
                 changed = True
             i = j + 1
+        shutil.rmtree(work)
         if changed:
             open(path, 'w').write('\n'.join(lines))
     print(dict(Counter(r[0] for r in report)))
