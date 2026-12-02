@@ -11,7 +11,8 @@ compared with the block. A recipe's `--card NAME.img` is read from the cards
 folder, which scripts/cards.py builds, unless the chapter makes it: each
 chapter's `sh` blocks that make a card or its inputs (cp, printf to a file,
 node --input-type, tecvol create, put or era) are run in order, as the reader types them, in a scratch folder holding
-the Tecos checkout's tools, dist and programs and every listing in the book
+the Tecos checkout's tools, dist and programs (inside its build folder) and
+every listing in the book
 whose first line is `; NAME:`, `; NAME.ASM:` or `; NAME.SVC:`, saved as name.asm. A capture
 after such a block uses the card it made. A chapter in PRELUDE first runs
 another chapter's section, for a card made there. Each block is reported as:
@@ -78,7 +79,11 @@ def listings(book):
 
 
 def workdir(tecos, files):
-    work = tempfile.mkdtemp(prefix='recapture-')
+    # Inside the checkout's ignored build folder: tools that resolve includes
+    # against the repository root, as makeSvc does, then see the chapter's
+    # files as the reader's, who runs them from that root.
+    os.makedirs(os.path.join(tecos, 'build'), exist_ok=True)
+    work = tempfile.mkdtemp(prefix='recapture-', dir=os.path.join(tecos, 'build'))
     for name in ('tools', 'dist', 'programs'):
         os.symlink(os.path.join(tecos, name), os.path.join(work, name))
     os.mkdir(os.path.join(work, 'build'))

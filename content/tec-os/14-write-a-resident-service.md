@@ -200,7 +200,7 @@ data. Other types produce a flat image except `.DBG` and types beginning with
 `$`, which are rejected. Thus `TAS COUNT COUNT.SVC` replaces any existing
 COUNT.SVC on the drive.
 
-Startup installs SHELL.SVC first so SERVICES lists `SHELL 17` beneath newer
+Startup installs SHELL.SVC first so SERVICES lists `SHELL 8` beneath newer
 services and UNLOAD reaches it only after removing them
 ([Chapter 5](05-drives-and-user-areas.md)).
 
@@ -226,14 +226,13 @@ node tools/tecvol.mjs put svc.img B chars.asm --text
 The run builds AREA and CHARS, writes COUNT.SVC, then measures installation,
 use and removal:
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs --card svc.img B: 'TAS AREA' 'TAS CHARS' 'TAS COUNT COUNT.SVC' AREA COUNT.SVC SERVICES AREA CHARS CHARS UNLOAD SERVICES AREA CHARS. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card svc.img B: 'TAS AREA' 'TAS CHARS' 'TAS COUNT COUNT.SVC' AREA COUNT.SVC SERVICES AREA CHARS CHARS UNLOAD SERVICES AREA CHARS. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -248,28 +247,28 @@ B:WORK>TAS COUNT COUNT.SVC
 COUNT.SVC written
 
 B:WORK>AREA
-41984 bytes
+45056 bytes
 
 B:WORK>COUNT.SVC
 
 B:WORK>SERVICES
 COUNT 1
-SHELL 17
+SHELL 8
 B:WORK>AREA
-41728 bytes
+44800 bytes
 
 B:WORK>CHARS
-count 0053
+count 0052
 
 B:WORK>CHARS
-count 0070
+count 006F
 
 B:WORK>UNLOAD
 
 B:WORK>SERVICES
-SHELL 17
+SHELL 8
 B:WORK>AREA
-41984 bytes
+45056 bytes
 
 B:WORK>CHARS
 no COUNT record
@@ -288,7 +287,7 @@ consumed the first-service alignment gap below the BDOS stub. [Chapter
 explains that allocation. These sizes describe this card rather than a fixed
 program ceiling.
 
-The CHARS readings increase from `0053` to `0070`, a difference of `1Dh`,
+The CHARS readings increase from `0052` to `006F`, a difference of `1Dh`,
 counting 29 intervening output characters. The hook remains active through
 each program's warm boot.
 
@@ -382,14 +381,20 @@ The following 40-column PICO run has the Matrix switch enabled. A separate
 starter-card copy holds fail.asm, Chapter 11's area.asm and matching abi.inc
 on B. AREA needs no HWLIB. Startup has installed only the shell:
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs --board pico --card svc2.img B: 'TAS AREA' 'TAS FAIL FAIL.SVC' AREA SERVICES FAIL.SVC AREA. Complete captured console transcript. -->
+```sh
+cp dist/starter.img svc2.img
+node tools/tecvol.mjs put svc2.img B dist/abi.inc --text
+node tools/tecvol.mjs put svc2.img B area.asm --text
+node tools/tecvol.mjs put svc2.img B fail.asm --text
+```
+
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --card svc2.img B: 'TAS AREA' 'TAS FAIL FAIL.SVC' AREA SERVICES FAIL.SVC AREA. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -401,28 +406,28 @@ B:WORK>TAS FAIL FAIL.SVC
 FAIL.SVC written
 
 B:WORK>AREA
-41984 bytes
+45056 bytes
 
 B:WORK>SERVICES
-SHELL 17
+SHELL 8
 B:WORK>FAIL.SVC
 FAIL.SVC?
 
 B:WORK>AREA
-41984 bytes
+45056 bytes
 
 B:WORK>
 ```
 
-The question mark reports rejection and the identical 41,984-byte AREA results
+The question mark reports rejection and the identical 45,056-byte AREA results
 show no retained allocation. Workflow attempt04 on ROM `fa63989b` also checked
 state directly. INIT returned carry set once and REMOVE never ran. After the
 BIOS scan the complete baseline was restored. Services with real hardware or
 hooks must perform their own rollback before that failed return.
 
-GLCD uses carry set with `A = 2`, TNENODV, for an absent display. Registration
-returns TNEBAD, status 1, if Matrix is disabled or a GLCD table already
-exists. A startup CRT request instead gives TNENODV. Startup suppresses that
+GLCD uses carry set with `A = 2`, TN_ENODV, for an absent display. Registration
+returns TN_EBAD, status 1, if Matrix is disabled or a GLCD table already
+exists. A startup CRT request instead gives TN_ENODV. Startup suppresses that
 failure only when cleanup releases the pages, leaving a success result for a
 following `&`. Retained-page failures, invalid files and rejected records
 receive no quiet exception. Another absent-device driver may use the same
@@ -465,10 +470,13 @@ handler at `0038h` runs only after a program or service enables them with EI.
 
 ### The ROM's addresses
 
-ROM access uses the fixed `C003h` interface and abi.inc names because internal
-addresses can move. Format 4 already requires ABI major 5, removing the
-transient client's major-check requirement. Calls added in a later minor
-version still need their results checked. GLCD checks FONT, introduced in 5.1.
+ROM access uses the fixed `C003h` table, the `TEC_SVC` entry and abi.inc names
+because internal addresses can move. Format 4 dates from ABI 5, and ABI 6
+moved the entry from `C008h` to `TEC_SVC`, so an ABI 5 ROM could load a
+format-4 service whose calls it cannot answer. A service that calls the ROM
+therefore checks major 6 at INIT, as a transient client does. Calls added in a
+later minor version still need their results checked. GLCD needs GLYPH, added
+at ABI 5.2.
 
 makeSvc rejects source ROM literals from `$C000–$FFFF` and `0C000h–0FFFFh`
 after excluding comments. Decimal, binary and other expressions can evade this
@@ -490,17 +498,23 @@ allowance of 6 so adding COUNT fails. On a GLCD-only board startup installs
 GLCD and COUNT reports `COUNT.SVC?`. The console prerequisite above avoids
 this conflict in the captured workflows.
 
-CHEAT changes COUNT's BDOS declaration to 9, which exceeds 8 even alone. The
-capture includes the build and rejected load:
+CHEAT changes COUNT's BDOS declaration to 9, which exceeds 8 even alone.
+These host commands make it from COUNT's source and put it on the card:
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs --card svc.img B: 'TAS CHEAT CHEAT.SVC' CHEAT.SVC SERVICES. Complete captured console transcript. -->
+```sh
+sed 's/DB\t2,2,2\t/DB\t9,2,2\t/' count.asm > cheat.asm
+node tools/tecvol.mjs put svc.img B cheat.asm --text
+```
+
+The capture includes the build and rejected load:
+
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card svc.img B: 'TAS CHEAT CHEAT.SVC' CHEAT.SVC SERVICES. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -512,7 +526,7 @@ B:WORK>CHEAT.SVC
 CHEAT.SVC?
 
 B:WORK>SERVICES
-SHELL 17
+SHELL 8
 B:WORK>
 ```
 
@@ -567,7 +581,7 @@ minimum, so changing an existing entry's meaning would break clients that
 still pass the version check.
 
 A *client* is a program or service calling a published routine. FIND takes
-`C = TNFIND`, service 13, DE pointing to the eight-byte padded name and B
+`C = TN_FIND`, service 13, DE pointing to the eight-byte padded name and B
 holding the minimum version. Carry clear returns the table in HL and registry
 generation in A. Carry set means no match. CHARS uses that lookup with
 HWLIB.ASM's helpers:
@@ -578,12 +592,12 @@ BDOS	EQU	$0005
 %INCLUDE "ABI.INC"
 
 	ORG	$0100
-	CALL	CHKHW		; the numbers below hold only on ABI 5
+	CALL	CHKHW		; the numbers below hold only on ABI 6
 	JP	NZ,NOTHW	; prints and ends the program
 	LD	DE,NAME		; the record's eight-byte name
 	LD	B,1		; the least interface version
-	LD	C,TNFIND	; the registry's find
-	CALL	ABICALL
+	LD	C,TN_FIND	; the registry's find
+	CALL	TEC_SVC
 	LD	DE,NONE
 	JP	C,SAY		; carry: no such record, so print and end
 	CALL	CALLHL		; offset 0 of the table: HL = the count
@@ -615,10 +629,10 @@ existing return address still on the stack. GETCNT's RET therefore resumes
 after `CALL CALLHL`.
 
 Before lookup CHKHW validates the signature and major version. A COM file may
-be running on another system where `C008h` is unrelated code. After COUNT is
+be running on another system where `BF40h` is unrelated memory. After COUNT is
 unloaded the captured CHARS run reports `no COUNT record`.
 
-LIST, `TNLIST` or service 14, returns a record address in HL for index B and
+LIST, `TN_LIST` or service 14, returns a record address in HL for index B and
 its generation in A. Carry set means the index is past the end. New services
 precede older records while retaining their own linked order. RECS prints each
 name, version and table address:
@@ -630,12 +644,12 @@ BDOS	EQU	$0005
 %INCLUDE "ABI.INC"
 
 	ORG	$0100
-	CALL	CHKHW		; the numbers below hold only on ABI 5
+	CALL	CHKHW		; the numbers below hold only on ABI 6
 	JP	NZ,NOTHW
 NEXT:	LD	A,(INDEX)	; the next record's number
 	LD	B,A		; B = that number
-	LD	C,TNLIST	; the registry's enumerate
-	CALL	ABICALL
+	LD	C,TN_LIST	; the registry's enumerate
+	CALL	TEC_SVC
 	RET	C		; carry: past the last record
 	LD	A,(INDEX)	; the next one, for the next round
 	INC	A
@@ -679,19 +693,23 @@ CRLF:	DB	13,10,"$"
 %INCLUDE "HWLIB.ASM"
 ```
 
-Save RECS as `recs.asm` and copy it to B with the same `--text` operation.
+Save RECS as `recs.asm` and copy it to B with the same `--text` operation:
+
+```sh
+node tools/tecvol.mjs put svc.img B recs.asm --text
+```
+
 This PICO-model run leaves GLCD uninstalled during startup, preserving stack
 room for COUNT. After TAS builds COUNT.SVC, RECS lists two records at the
 addresses shown:
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs --card svc.img --board pico B: 'TAS COUNT COUNT.SVC' 'TAS RECS' COUNT.SVC RECS. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card svc.img --board pico B: 'TAS COUNT COUNT.SVC' 'TAS RECS' COUNT.SVC RECS. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -705,8 +723,8 @@ RECS.COM written
 B:WORK>COUNT.SVC
 
 B:WORK>RECS
-COUNT    version 01 table A45F
-PICO     version 04 table BBC4
+COUNT    version 01 table B05F
+PICO     version 04 table BB32
 
 B:WORK>
 ```
@@ -769,8 +787,8 @@ HDR:	DB	'D',SVCFMT,0,1	; the tool writes the dependency count
 ; Changes AF, BC and DE.
 INIT:	LD	DE,NAME		; the same name and version as the dependency
 	LD	B,1
-	LD	C,TNFIND	; the registry's find
-	CALL	ABICALL
+	LD	C,TN_FIND	; the registry's find
+	CALL	TEC_SVC
 	RET	C		; the loader has checked this already
 	LD	(TABLE),HL	; safe to keep: COUNT can't leave first
 	LD	HL,0		; no record of its own
@@ -786,19 +804,24 @@ TABLE:	DW	0		; the table, once found
 DEPS:	DB	1,"COUNT   "	; the least version, then the record's name
 ```
 
+These host commands put NEEDS's source on the card beside COUNT's:
+
+```sh
+node tools/tecvol.mjs put svc.img B needs.asm --text
+```
+
 Dependencies are checked before relocation or INIT. NEEDS uses the same name
 and version for its declaration and FIND call so the record is already
 available at entry. Without COUNT the loader rejects it before INIT. The run
 shows that failure followed by valid installation and removal order:
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs --card svc.img B: 'TAS COUNT COUNT.SVC' 'TAS NEEDS NEEDS.SVC' NEEDS.SVC COUNT.SVC NEEDS.SVC SERVICES UNLOAD UNLOAD SERVICES. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card svc.img B: 'TAS COUNT COUNT.SVC' 'TAS NEEDS NEEDS.SVC' NEEDS.SVC COUNT.SVC NEEDS.SVC SERVICES UNLOAD UNLOAD SERVICES. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -819,13 +842,13 @@ B:WORK>NEEDS.SVC
 B:WORK>SERVICES
 NEEDS 1
 COUNT 1
-SHELL 17
+SHELL 8
 B:WORK>UNLOAD
 
 B:WORK>UNLOAD
 
 B:WORK>SERVICES
-SHELL 17
+SHELL 8
 B:WORK>
 ```
 
