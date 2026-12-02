@@ -138,48 +138,46 @@ node tools/tecvol.mjs put mem.img B top.com
 
 On the serial-only host model TOP produced:
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs --card mem.img B:TOP. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card mem.img B:TOP. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
 A:SYSTEM>B:TOP
-A500h
+B100h
 
 A:SYSTEM>
 ```
 
-The value `A500h` is the base of the shell's seventeen installed pages. In the
+The value `B100h` is the base of the shell's eight installed pages. In the
 dual-display configuration the PICO console code occupies ROM and startup's
 `GLCD.SVC` installs nothing. A later `CON UC1` loads GLCD below the shell and
 lowers the boundary. In this run the first TOP result and `CON UC1` echo went
 to PICO9918. The reply and second result went to the graphics LCD. The capture
 is from the host model, not a browser or physical board:
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs --board pico --card mem.img B:TOP 'CON UC1' B:TOP. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --card mem.img B:TOP 'CON UC1' B:TOP. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
 A:SYSTEM>B:TOP
-A500h
+B100h
 
 A:SYSTEM>CON UC1
 CON: UC1:
 A:SYSTEM>B:TOP
-A200h
+AD00h
 
 A:SYSTEM>
 ```
@@ -191,46 +189,44 @@ limits:
 | Addresses | What is there |
 | --- | --- |
 | `0000h–00FFh` | Page zero, with the CP/M jumps and buffers |
-| `0100h–B6C7h` | Your program, up to 46,536 bytes on the starter card |
-| `B6C8h–BFFFh` | Tecos's working memory |
+| `0100h–B92Fh` | Your program, up to 47,152 bytes on the starter card |
+| `B930h–BFFFh` | Tecos's working memory |
 | `C000h–FFFFh` | The ROM, which holds Tecos itself |
 
-The card and services give the boundaries below. The first two rows use the
-starter card without startup and the next two include it. The four-drive
-example has four G8M volumes created with `tecvol create`. A holds `TOP.COM`,
-`GLCD.SVC` and `SHELL.SVC` with no startup file:
+The card and services give the boundaries below, measured with TOP on the
+GLCD board. The starter card's rows use startup files that load the named
+services, or none. The last two rows use a card of four G8M volumes created
+with `tecvol create`. Its A holds `TOP.COM`, `GLCD.SVC` and `SHELL.SVC` with
+no startup file:
 
 | Card | Services | Word at `0006h` | TPA in bytes | Largest `.COM` that loads |
 | --- | --- | --- | ---: | ---: |
-| starter card | none | `B6C8h` | 46,536 | 46,336 |
-| starter card | `GLCD.SVC` | `B300h` | 45,568 | 45,568 |
-| starter card | `SHELL.SVC` | `A500h` | 41,984 | 41,984 |
-| starter card | `SHELL.SVC`, `GLCD.SVC` | `A200h` | 41,216 | 41,216 |
-| four G8M volumes | none | `B6C8h` | 46,536 | 46,336 |
-| four G8M volumes | `GLCD.SVC`, `SHELL.SVC` | `A200h` | 41,216 | 41,216 |
+| starter card | none | `B930h` | 47,152 | 47,104 |
+| starter card | `GLCD.SVC` | `B500h` | 46,080 | 46,080 |
+| starter card | `SHELL.SVC` | `B100h` | 45,056 | 45,056 |
+| starter card | `SHELL.SVC`, `GLCD.SVC` | `AD00h` | 44,032 | 44,032 |
+| four G8M volumes | none | `B630h` | 46,384 | 46,336 |
+| four G8M volumes | `GLCD.SVC`, `SHELL.SVC` | `AA00h` | 43,264 | 43,264 |
+
+On the serial board, with no GLCD, `GLCD.SVC` installs nothing and leaves the
+boundary where it was.
 
 An allocation vector reserves a bit per allocation block so the BDOS can find
 free storage without rereading the directory. A set bit marks a block already
-in use. G1M needs 64 bytes and G8M needs 256. These vectors occupy RAM below
+in use. G1M and G2M need 64 bytes and G8M needs 256. These vectors occupy RAM below
 the workspace and above the BDOS stub. Their reservation reduces TPA space.
 Chapter 18 explains how the card's drive count sets the reservation.
 
 Services allocate whole 256-byte pages below the preceding boundary's page.
 Each installs a BDOS jump at its base and the jump at `0005h` points there. On
-the bare starter card GLCD.SVC occupies `B300h–B5FFh`. Its 768 bytes also
-exclude the alignment gap at `B600h–B6C7h`, reducing the TPA by 968 bytes.
-Later services allocate below the first. Startup's seventeen-page `SHELL.SVC`
-leaves `A500h`, or 41,984 bytes. Adding GLCD leaves 41,216
-(`Tecos 02c98077b680e789e5c9d6e5f8bc4cc1e09f6fe5:docs/memory-map.md:12-22`, `Tecos 02c98077b680e789e5c9d6e5f8bc4cc1e09f6fe5:docs/shell.md:23-31`,
-`Tecos 02c98077b680e789e5c9d6e5f8bc4cc1e09f6fe5:docs/compatibility.md:3-16`). MON3.SVC uses 19 pages. Alone it lowers
-`B6C8h` to `A300h`, leaving 41,472 bytes, or 40,704 after GLCD. After the
-shell it leaves `9200h` and 37,120 bytes. Adding GLCD lowers it
-to `8F00h` with 36,352 bytes, in any order of installing the three
-(`Tecos 1cded94eed6a077bd0cddea4554c2a2245c40a5a:docs/mon3.md:47-58`).
-The cited revisions give `B6C5h` and 46,533 bytes for the bare starter card.
-The ROM has since lost its SAVE command and the three workspace bytes SAVE
-used, so the bare boundary and TPA are three bytes higher. A service's
-page-aligned boundary is unchanged.
+the bare starter card GLCD.SVC occupies `B500h–B8FFh`. Its 1,024 bytes also
+exclude the alignment gap at `B900h–B92Fh`, reducing the TPA by 1,072 bytes.
+Later services allocate below the first. Startup's eight-page `SHELL.SVC`
+leaves `B100h`, or 45,056 bytes. Adding GLCD leaves 44,032. MON3.SVC uses 12
+pages. Alone it lowers `B930h` to `AD00h`, leaving 44,032 bytes, or 43,008
+after GLCD. After the shell it leaves `A500h` and 41,984 bytes. Adding GLCD
+lowers it to `A100h` with 40,960 bytes, in any order of installing the
+three. These are TOP's results on Tecos c8683f8.
 
 AREA subtracts the program start, `0100h`, from the boundary to print the
 available byte count:
@@ -294,19 +290,18 @@ writeFileSync(out, (await assembleProgram(src)).bytes);
 node tools/tecvol.mjs put mem.img B area.com
 ```
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs --card mem.img B:AREA. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card mem.img B:AREA. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
 A:SYSTEM>B:AREA
-41984 bytes
+45056 bytes
 
 A:SYSTEM>
 ```
@@ -319,8 +314,8 @@ containing the TPA boundary. Its end-of-file probe uses the CCP's `LOADBUF`
 instead of loading another record across that ceiling. An oversized file fails
 with the same name and question mark as a missing program.
 
-On the bare starter card the last loaded record ends at `B5FFh`. The largest
-COM is therefore 46,336 bytes, 200 below the 46,536-byte TPA. A page-aligned
+On the bare starter card the last loaded record ends at `B8FFh`. The largest
+COM is therefore 47,104 bytes, 48 below the 47,152-byte TPA. A page-aligned
 service boundary has no such gap. This loading limit includes record padding.
 Storage allocated after entry may extend to the byte below the word at
 `0006h`.
@@ -543,14 +538,13 @@ node tools/tecvol.mjs put con.img B key.com
 
 The serial capture supplies `a`, `Z`, `^C`, Esc and Return:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card con.img '@start B:KEY' $'@key aZ\x03\x1b\x0d'. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card con.img '@start B:KEY' $'@key aZ\x03\x1b\x0d'. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
