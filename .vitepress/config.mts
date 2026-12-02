@@ -30,7 +30,6 @@ export default defineConfig({
     nav: [{ text: 'Library', link: '/' }, ...books.map(book => ({ text: book.label, link: book.link })), { text: 'Tools', link: '/tools/' }],
     sidebar: Object.fromEntries(books.map(book => [book.link, book.sidebar])),
     search: { provider: 'local' },
-    socialLinks: [{ icon: 'github', link: 'https://github.com/jhlagado/tecos' }],
     outline: { level: [2, 3] },
     footer: { message: 'Tecos and its tools' }
   },
