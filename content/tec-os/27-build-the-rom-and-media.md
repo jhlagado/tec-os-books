@@ -457,11 +457,11 @@ node tools/tecvol.mjs put work.img B hello.asm --text
 
 At `A:SYSTEM>`, `CON PICO 80` selects 80 columns. `B:` changes the
 working drive and `TED HELLO.ASM 7` positions the editor at CALL BDOS.
-Inserting `1` at the line start creates an assembly error. `^T B` saves
+Inserting `1` at the line start creates an assembly error. Fn+9 saves
 and supplies the shell chain `A:TAS HELLO.ASM` followed by `A:TED`.
 The PICO9918 displays the resulting diagnostic:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card work.img --board pico --screen 'CON PICO 80' B: '@start TED HELLO.ASM 7' '@press 1' $'@press \x14B' '@run 400'. Console excerpt; terminal controls and editor redraw outside the selected span omitted. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card work.img --board pico --screen 'CON PICO 80' B: '@start TED HELLO.ASM 7' '@press 1' '@fn 9' '@run 400'. Console excerpt; terminal controls and editor redraw outside the selected span omitted. -->
 ```text
 B:WORK>A:TAS HELLO.ASM
 HELLO.ASM:7:1: expected a label, instruction or directive
@@ -473,7 +473,7 @@ The diagnostic identifies filename, line and column. TED reopens there
 with the message on its status row. This screen retains the intervening
 blank rows so that source and status positions can be compared:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card work.img --board pico --screen 'CON PICO 80' B: '@start TED HELLO.ASM 7' '@press 1' $'@press \x14B' '@run 400'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card work.img --board pico --screen 'CON PICO 80' B: '@start TED HELLO.ASM 7' '@press 1' '@fn 9' '@run 400'. Full screen; trailing empty rows omitted. -->
 ```text
 ; HELLO: print a line and return to the CCP.
 BDOS    EQU     $0005
@@ -482,7 +482,7 @@ BDOS    EQU     $0005
         LD      DE,MESSAGE      ; the string, ended by $
         LD      C,9             ; BDOS function 9: print a string
 1        CALL    BDOS
-        RET                     ; back to TEC-OS
+        RET                     ; back to Tecos
 MESSAGE:DB      "Hello from the TEC-1G",13,10,"$"
 
 
@@ -498,14 +498,14 @@ MESSAGE:DB      "Hello from the TEC-1G",13,10,"$"
 
 
 
-TED  HELLO.ASM    expected a label, instruction or directive  ^S Save  ^Q Quit
+TED  HELLO.ASM    expected a label, instruction or directive  F1 Help  ^Q Quit
 ```
 
 The repair uses backspace because the matrix keyboard has no Delete key.
-Right moves beyond `1` and `^H` removes it. `^T R` saves, assembles and
+Right moves beyond `1` and `^H` removes it. Fn+5 saves, assembles and
 runs corrected HELLO. TED then waits for a key before redrawing:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card work.img --board pico --screen 'CON PICO 80' B: '@start TED HELLO.ASM 7' '@press 1' $'@press \x14B' '@run 400' $'@press \x1b[C' $'@press \x08' $'@press \x14R' '@run 600'. Console excerpt; terminal controls and editor redraw outside the selected span omitted. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card work.img --board pico --screen 'CON PICO 80' B: '@start TED HELLO.ASM 7' '@press 1' '@fn 9' '@run 400' $'@press \x1b[C' $'@press \x08' '@fn 5' '@run 600'. Console excerpt; terminal controls and editor redraw outside the selected span omitted. -->
 ```text
 B:WORK>A:TAS HELLO.ASM
 HELLO.COM written
@@ -520,7 +520,7 @@ Press a key
 ```
 
 A key restores TED at line 7 and `^Q` exits. DIR lists five B files.
-TAS has written `HELLO.COM` and `HELLO.DBG` beside the source. After the
+TAS has written `HELLO.COM` and TBUG's symbol file `HELLO.TBG` beside the source. After the
 first successful build, `TED.PRJ` supplies the source for build keys.
 `TED.SES` retains the work file and editing position. These are program
 editing artifacts, separate from the ROM D8 map.
@@ -559,14 +559,13 @@ Physical-board use requires installing `work.img` to the card through
 Chapter 6's `tecvol install` procedure. This host-model capture instead
 boots the image and enters `B:`, DIR and HELLO:
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs --card work.img B: DIR HELLO. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card work.img B: DIR HELLO. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -575,7 +574,7 @@ B:WORK>DIR
 
 HELLO.COM        128
 1 file, 128 bytes
-8368128 free on B:WORK
+2076672 free on B:WORK
 B:WORK>HELLO
 Hello from the TEC-1G
 

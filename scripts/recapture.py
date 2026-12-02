@@ -2,17 +2,19 @@
 """Rerun the Tecos book's capture recipes and report which blocks still match.
 
   python3 scripts/recapture.py --tecos DIR --cards DIR [--pin TEXT] [--apply]
-                               [--force FILE:LINE,...] [--only FILE,...] [BOOKDIR]
+                               [--force FILE:LINE,...] [--only FILE,...] [--diff]
+                               [BOOKDIR]
 
 Every block whose comment holds a `node tools/capture.mjs ...` recipe is run in
 the built Tecos checkout DIR (npm run build && npm run media), and its output is
 compared with the block. A recipe's `--card NAME.img` is read from the cards
 folder, which scripts/cards.py builds, unless the chapter makes it: each
-chapter's `sh` blocks that write a card (cp dist/starter.img, tecvol create or
-put) are run in order, as the reader types them, in a scratch folder holding
+chapter's `sh` blocks that make a card or its inputs (cp, printf to a file,
+node --input-type, tecvol create, put or era) are run in order, as the reader types them, in a scratch folder holding
 the Tecos checkout's tools, dist and programs and every listing in the book
 whose first line is `; NAME:`, `; NAME.ASM:` or `; NAME.SVC:`, saved as name.asm. A capture
-after such a block uses the card it made. Each block is reported as:
+after such a block uses the card it made. A chapter in PRELUDE first runs
+another chapter's section, for a card made there. Each block is reported as:
 
   identical      the output is the block, byte for byte
   prompt-banner  only the prompt (A> or A:SYSTEM>), the power-on drive list or
@@ -29,6 +31,7 @@ the machine's output: never edit one by hand, run its recipe.
 """
 
 import argparse
+import difflib
 import glob
 import os
 import re
@@ -55,7 +58,11 @@ def norm(lines):
 
 
 LISTING = re.compile(r'^```asm\n; ([A-Z][A-Z0-9]*)(?:\.(?:SVC|ASM))?(?: [A-Z]+)?:', re.M)
-SETUP = re.compile(r'dist/starter\.img|tecvol\.mjs (create|put|era)')
+SETUP = re.compile(r'dist/starter\.img|tecvol\.mjs (create|put|era)|^printf .*>|node --input-type|^cp ', re.M)
+# A chapter that uses a card another chapter's section makes: its sh blocks run first.
+PRELUDE = {
+    '10-read-and-write-a-file.md': ('27-build-the-rom-and-media.md', '## HELLO through TED and TAS'),
+}
 NEVER = re.compile(r'\binstall\b|/dev/|\bnpm\b|\bgit\b|\brm\b')
 
 
@@ -85,8 +92,17 @@ def setup(block, work):
     text = '\n'.join(block)
     if not SETUP.search(text) or NEVER.search(text):
         return None
-    p = subprocess.run(['bash', '-ec', text], cwd=work, capture_output=True, text=True, timeout=300)
-    return None if p.returncode == 0 else (p.stderr.strip().split('\n') or [''])[-1][:200]
+    p = subprocess.run(['bash', '-c', text], cwd=work, capture_output=True, text=True, timeout=300)
+    return None if p.returncode == 0 else why(p.stderr)
+
+
+def why(stderr):
+    """The line of a failed command's stderr that says what went wrong."""
+    lines = [line.strip() for line in stderr.strip().split('\n') if line.strip()]
+    for line in lines:
+        if re.search(r'Error\b|error:|^tecvol:|^capture:', line):
+            return line[:200]
+    return (lines or [''])[-1][:200]
 
 
 def card(name, work, cards):
@@ -94,13 +110,15 @@ def card(name, work, cards):
     return made if os.path.exists(made) else os.path.join(cards, os.path.basename(name))
 
 
-def capture(cmd, tecos, cards, work):
+def capture(cmd, tecos, cards, work, whole=False):
     cmd = re.sub(r'--card (\S+?\.img)', lambda m: '--card ' + card(m.group(1), work, cards), cmd)
     p = subprocess.run(['bash', '-c', cmd], cwd=tecos, capture_output=True, text=True, timeout=300)
     if p.returncode:
-        return None, p.stderr.strip().split('\n')[-1][:200]
+        return None, why(p.stderr)
     out = p.stdout
-    if '--lcd' in cmd:
+    if whole:  # the block shows the console and then the LCD or screen
+        pass
+    elif '--lcd' in cmd:
         out = out.split('--- LCD\n', 1)[1]
     elif '--screen' in cmd:
         out = out.split('--- screen\n', 1)[1]
@@ -129,6 +147,7 @@ def main():
     ap.add_argument('--apply', action='store_true')
     ap.add_argument('--force', default='')
     ap.add_argument('--only', default='')
+    ap.add_argument('--diff', action='store_true', help='print each changed block against its new output')
     ap.add_argument('book', nargs='?', default='content/tec-os')
     a = ap.parse_args()
     force = set(filter(None, a.force.split(',')))
@@ -143,13 +162,22 @@ def main():
         if only and name not in only:
             continue
         work = workdir(a.tecos, files)
-        i, changed = 0, False
+        if name in PRELUDE:
+            other, heading = PRELUDE[name]
+            text = open(os.path.join(a.book, other)).read()
+            section = text[text.index(heading + '\n'):]
+            section = section[:section.find('\n## ', 1) % (len(section) + 1)]
+            for block in re.findall(r'^```sh\n(.*?)^```$', section, re.S | re.M):
+                err = setup(block.rstrip('\n').split('\n'), work)
+                if err:
+                    report.append(('error', f'{name}:0', f'{other} setup: ' + err))
+        i, changed, shift = 0, False, 0  # shift: lines added above, so `where` is the file's own line
         while i < len(lines):
             if lines[i] == '```sh':
                 j = lines.index('```', i + 1)
                 err = setup(lines[i + 1:j], work)
                 if err:
-                    report.append(('error', f'{name}:{i + 1}', 'setup: ' + err))
+                    report.append(('error', f'{name}:{i + 1 - shift}', 'setup: ' + err))
                 i = j + 1
                 continue
             m = RECIPE.match(lines[i])
@@ -159,22 +187,27 @@ def main():
             j = i + 2
             while j < len(lines) and not lines[j].startswith('```'):
                 j += 1
-            where = f'{name}:{i + 1}'
+            where = f'{name}:{i + 1 - shift}'
             if 'excerpt' in lines[i].lower() and where not in force:
                 report.append(('excerpt', where, m.group(4)))
                 i = j + 1
                 continue
-            new, err = capture(m.group(4), a.tecos, a.cards, work)
+            old = lines[i + 2:j]
+            whole = any(line in ('--- LCD', '--- screen') for line in old)
+            new, err = capture(m.group(4), a.tecos, a.cards, work, whole)
             if new is None:
                 report.append(('error', where, err))
                 i = j + 1
                 continue
-            old = lines[i + 2:j]
             state = 'identical' if old == new else 'prompt-banner' if norm(old) == norm(new) else 'changed'
             report.append((state, where, m.group(4)))
+            if a.diff and state == 'changed':
+                print(f'--- {where}')
+                print('\n'.join(difflib.unified_diff(old, new, 'book', 'now', n=1, lineterm='')))
             if a.apply and (state in ('identical', 'prompt-banner') or where in force):
                 lines[i] = m.group(1) + a.pin + m.group(3) + m.group(4) + (m.group(5) or '') + m.group(6)
                 lines[i + 2:j] = new
+                shift += len(new) - (j - i - 2)
                 j = i + 2 + len(new)
                 changed = True
             i = j + 1

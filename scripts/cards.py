@@ -13,6 +13,7 @@ chapters, so a card always holds what the reader is told to type:
   times-broken.img    the card's TIMES.BAS with 95 PRINT ( as file line 10
   tbug.img            the TBUG book's HELLO.ASM, STEP.ASM and FILL.ASM
   step.img            the TBUG book's STEP.ASM
+  area.img            NOTES.TXT in user area 3 of WORK, for chapter 5
 
 The cards older recipes in the Tecos book name (hw.img, svc.img and the rest)
 are not built yet: they are P11's LBD-3.
@@ -39,14 +40,14 @@ def listing(chapter, marker=None):
     return m.group(1)
 
 
-def build(tecos, out, name, files):
+def build(tecos, out, name, files, user=0):
     image = os.path.join(out, name)
     shutil.copy(os.path.join(tecos, 'dist', 'starter.img'), image)
     with tempfile.TemporaryDirectory() as work:
         for fname, text in files.items():
             with open(os.path.join(work, fname), 'w') as f:
                 f.write(text)
-            subprocess.run(['node', os.path.join(tecos, 'tools', 'tecvol.mjs'), 'put', image, 'B', fname, '--text'],
+            subprocess.run(['node', os.path.join(tecos, 'tools', 'tecvol.mjs'), 'put', image, 'B', fname, '--text', '--user', str(user)],
                            cwd=work, check=True, stdout=subprocess.DEVNULL)
     print(name)
 
@@ -72,6 +73,7 @@ def main():
     }
     build(a.tecos, a.out, 'tbug.img', tbug)
     build(a.tecos, a.out, 'step.img', {'STEP.ASM': tbug['STEP.ASM']})
+    build(a.tecos, a.out, 'area.img', {'NOTES.TXT': 'A note in user area 3.\n'}, user=3)
 
 
 if __name__ == '__main__':

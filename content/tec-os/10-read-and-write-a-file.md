@@ -230,14 +230,13 @@ node tools/tecvol.mjs put work.img B hello.asm --text
 
 The capture runs SHOW once with that source file and once with a missing name:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card work.img B: 'SHOW HELLO.ASM' 'SHOW NOSUCH.TXT'. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card work.img B: 'SHOW HELLO.ASM' 'SHOW NOSUCH.TXT'. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -250,7 +249,7 @@ BDOS    EQU     $0005
         LD      DE,MESSAGE      ; the string, ended by $
         LD      C,9             ; BDOS function 9: print a string
         CALL    BDOS
-        RET                     ; back to TEC-OS
+        RET                     ; back to Tecos
 MESSAGE:DB      "Hello from the TEC-1G",13,10,"$"
 
 B:WORK>SHOW NOSUCH.TXT

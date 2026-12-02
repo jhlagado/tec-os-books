@@ -48,7 +48,7 @@ writes but run no SDINIT and authorise no replay onto an inserted stranger
 
 The starter card's file has two lines:
 
-<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'TYPE STARTUP.CMD'. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'TYPE STARTUP.CMD'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -91,21 +91,21 @@ cp dist/starter.img lines.img
 node tools/tecvol.mjs put lines.img A startup.cmd --text
 ```
 
-<!-- Tecos 84518ef, ROM 35893cab: node tools/capture.mjs --card lines.img. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card lines.img. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>B:
 B:WORK>cd
 B:WORK
 B:WORK>DIR
-NO FILE
 
+0 files, 0 bytes
+2080768 free on B:WORK
 B:WORK>NOSUCH
 NOSUCH?
 
@@ -131,15 +131,14 @@ cp dist/starter.img bare.img
 node tools/tecvol.mjs put bare.img A startup.cmd --text
 ```
 
-<!-- Tecos 84518ef, ROM 35893cab: node tools/capture.mjs --card bare.img. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card bare.img. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>B:
-B>
+A:SYSTEM>B:
+B:WORK>
 ```
 
 Only `B:` ran. With no shell installed, the remaining lines were
@@ -175,7 +174,7 @@ The host-model configurations give these startup results:
 With both displays configured, startup leaves no resident GLCD driver.
 `SERVICES` lists only the shell and `CON` reports CRT:
 
-<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico SERVICES CON. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico SERVICES CON. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -211,30 +210,30 @@ node tools/tecvol.mjs put w32.img A startup.cmd --text
 The banner and volumes first appeared at 40 columns. Selecting 32
 cleared the screen before the reply. A later DIR produced this display:
 
-<!-- Tecos with the sized DIR (ROM 41c87b73, starter card 7c5c6202): node tools/capture.mjs --card w32.img --board pico --screen DIR. Full screen; trailing empty rows omitted. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card w32.img --board pico --screen DIR. Full screen; trailing empty rows omitted. -->
 ```text
 CON: CRT:
 A:SYSTEM>GLCD.SVC
 
 A:SYSTEM>DIR
 
-SHELL.SVC       4224
-GLCD.SVC         896
 STARTUP.CMD      128
-TED.COM        12416
-SAMPLE.ASM      4608
+SHELL.SVC       3456
+GLCD.SVC         896
+TED.COM        16256
+TBUG.SVC       11136
+TBUG.HLP        4224
+TAS.COM        11264
+BAZC.COM       13824
+BAZC.RTL       13568
+MON3.SVC        3200
+MRUN.COM         640
+SAMPLE.ASM      4480
+DIGTONE.INC     1024
 TIMES.BAS        640
-TAS.COM        11136
-BAZC.COM       13440
-BAZC.RTL       13056
-BOUNCE.BAS      5376
-CAVERNS.TXT     4864
-DEMO.ASM       15360
-MON3.SVC        5248
-HELLO3.ASM      2176
-CAVERNS.BAS    27264
-15 files, 120832 bytes
-899072 free on A:SYSTEM
+BAZ.COM        22272
+15 files, 107008 bytes
+1937408 free on A:SYSTEM
 A:SYSTEM>
 ```
 
@@ -246,14 +245,13 @@ not start. The typed equivalent would print the width followed by `?`,
 such as `32?`. This serial-only run of the same card printed each
 startup command without an error:
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs --card w32.img. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card w32.img. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>CON PICO 32
 
@@ -318,16 +316,15 @@ cp dist/starter.img cut.img
 node tools/tecvol.mjs put cut.img A startup.cmd --text
 ```
 
-<!-- Tecos 84518ef, ROM 35893cab: node tools/capture.mjs --card cut.img. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card cut.img. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>DIR *.CM
-NO FILE
-A>
+A:SYSTEM>DIR *.CM
+0 files, 1892K free
+A:SYSTEM>
 ```
 
 The shortened command, `DIR *.CM`, runs and `CD ?` is never read.
@@ -343,27 +340,27 @@ cp dist/starter.img long.img
 node tools/tecvol.mjs put long.img A startup.cmd --text
 ```
 
-<!-- Tecos 84518ef, ROM 35893cab: node tools/capture.mjs --card long.img. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card long.img. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>DIR *.CMD
 
 STARTUP.CMD      256
 1 file, 256 bytes
-909312 free on A:SYSTEM
+1937408 free on A:SYSTEM
 A:SYSTEM>CD ?
 
 SYSTEM      A:
 WORK        B:
-PROJECTS    C:
+ASM
+BASIC
+MON3
 GAMES
-SPARE
 A:SYSTEM>
 ```
 
@@ -388,14 +385,13 @@ cp dist/starter.img semi.img
 node tools/tecvol.mjs put semi.img A startup.cmd --text
 ```
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card semi.img. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card semi.img. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>B:
 B:WORK>
@@ -447,13 +443,13 @@ printf 'DIR\n' > startup.cmd
 node tools/tecvol.mjs put spare.img SPARE startup.cmd --text
 ```
 
-<!-- Tecos 84518ef, ROM 35893cab: node tools/capture.mjs --card spare.img 'CD A:SPARE' @reset. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card spare.img 'CD A:SPARE' @reset. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>CD ?
 
@@ -463,14 +459,14 @@ SPARE
 A:SYSTEM>CD A:SPARE
 A:SPARE
 A:SPARE>
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SPARE
 B: WORK
 
-A>DIR
+A:SPARE>DIR
 STARTUP.CMD
 1 file, 1014K free
-A>
+A:SPARE>
 ```
 
 The reset has kept SPARE on A, so its `DIR` lists SPARE's one file and the
@@ -512,18 +508,17 @@ cp dist/starter.img nostart.img
 node tools/tecvol.mjs era nostart.img A STARTUP.CMD
 ```
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card nostart.img --lcd 'CON UC1'. Complete captured console transcript and LCD rows. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card nostart.img --lcd 'CON UC1'. Complete captured console transcript and LCD rows. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>CON UC1
+A:SYSTEM>CON UC1
 CON: TTY:
-A>
+A:SYSTEM>
 --- LCD
-TEC-OS 0.1  TEC-1G
+Tecos 0.1  TEC-1G
 A: SYSTEM
 B: WORK
 GLCD?
@@ -540,22 +535,21 @@ node tools/tecvol.mjs put gname.img A dist/files/GLCD.SVC G.SVC
 node tools/tecvol.mjs era gname.img A GLCD.SVC
 ```
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card gname.img --board glcd --lcd 'CON UC1' G.SVC CON. Complete captured console transcript and LCD rows. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card gname.img --board glcd --lcd 'CON UC1' G.SVC CON. Complete captured console transcript and LCD rows. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>CON UC1
+A:SYSTEM>CON UC1
 CON: TTY:
-A>G.SVC
+A:SYSTEM>G.SVC
 
-A>CON
+A:SYSTEM>CON
 CON: UC1:
-A>
+A:SYSTEM>
 --- LCD
-TEC-OS 0.1  TEC-1G
+Tecos 0.1  TEC-1G
 A: SYSTEM
 B: WORK
 ```
