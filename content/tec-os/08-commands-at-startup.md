@@ -48,7 +48,7 @@ writes but run no SDINIT and authorise no replay onto an inserted stranger
 
 The starter card's file has two lines:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs 'TYPE STARTUP.CMD'. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'TYPE STARTUP.CMD'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -175,7 +175,7 @@ The host-model configurations give these startup results:
 With both displays configured, startup leaves no resident GLCD driver.
 `SERVICES` lists only the shell and `CON` reports CRT:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico SERVICES CON. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico SERVICES CON. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM

@@ -87,7 +87,7 @@ to the serial terminal. The command appears on the old display. Its
 reply and next prompt appear on the new one. Only serial output is
 included in this capture:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --serial 'CON TTY'. Complete serial transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --serial 'CON TTY'. Complete serial transcript. -->
 ```text
 CON: TTY:
 A:SYSTEM>
@@ -104,7 +104,7 @@ until its claim ends, as Chapter 12 explains. Bare `CON CRT` and
 `CON PICO` retain the width and any active claim. Returning to the
 PICO9918 produces only this reply and prompt:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --screen 'CON TTY' 'CON CRT'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen 'CON TTY' 'CON CRT'. Full screen; trailing empty rows omitted. -->
 ```text
 CON: CRT:
 A:SYSTEM>
@@ -113,7 +113,7 @@ A:SYSTEM>
 An invalid console name is printed with a question mark. The selection
 remains unchanged, as this separate capture shows:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs 'CON XYZ'. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'CON XYZ'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -142,7 +142,7 @@ and the Matrix switch is enabled. A warm boot keeps the selected width. Reset
 restores 40 before any startup width command runs. This capture selects 32
 columns, runs `TAS` with no name and then lists files across the row:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --screen 'CON PICO 32' TAS 'DIR /W'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen 'CON PICO 32' TAS 'DIR /W'. Full screen; trailing empty rows omitted. -->
 ```text
 CON: CRT:
 A:SYSTEM>TAS
@@ -169,7 +169,7 @@ files therefore occupy eight rows.
 An unsupported width, a width after another device name or a number joined to
 `CRT` without a space produces a question mark. The console remains as it was:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico 'CON CRT80' 'CON TTY 40' 'CON PICO 50'. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico 'CON CRT80' 'CON TTY 40' 'CON PICO 50'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -210,7 +210,7 @@ explains the memory boundary.
 leaves the console where it was and shows `GLCD?` on the 20 × 4 LCD. Here both
 display selections leave a serial-only board on the terminal:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs CON 'CON CRT' 'CON UC1' CON. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs CON 'CON CRT' 'CON UC1' CON. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -236,7 +236,7 @@ startup `GLCD.SVC` line installs nothing. `CON UC1` then loads the
 driver and selects the graphics LCD. This host-model text capture used
 both displays and the matrix keyboard:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --screen 'CON UC1' CON. Full screen; trailing empty rows omitted. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen 'CON UC1' CON. Full screen; trailing empty rows omitted. -->
 ```text
 CON: UC1:
 A:SYSTEM>CON
@@ -249,22 +249,21 @@ PICO9918 if its ROM console started. Otherwise output returns to serial.
 This separate run used both displays. It selected UC1, listed the
 services, removed the driver and reported the resulting console:
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs --board pico 'CON UC1' SERVICES UNLOAD CON. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico 'CON UC1' SERVICES UNLOAD CON. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
 A:SYSTEM>CON UC1
 CON: UC1:
 A:SYSTEM>SERVICES
-GLCD 3
-SHELL 17
+GLCD 4
+SHELL 8
 A:SYSTEM>UNLOAD
 
 A:SYSTEM>CON
@@ -290,7 +289,7 @@ but commands typed on the serial terminal still run.
 matrix keyboard is not the input device in `BAT:`. In this run `DIR`
 ran between the two `CON` commands but printed nothing on the terminal:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --serial '@start CON BAT' '@start DIR' 'CON TTY'. Complete serial transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --serial '@start CON BAT' '@start DIR' 'CON TTY'. Complete serial transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM

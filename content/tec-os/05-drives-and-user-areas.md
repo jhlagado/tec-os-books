@@ -31,7 +31,7 @@ drive. The prompt `A:SYSTEM>` identifies both the drive and its volume.
 `CD ?` lists the card's volumes, in the card's order, each with the drive it
 is on:
 
-<!-- Tecos a23d809, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'CD ?'. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'CD ?'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -68,7 +68,7 @@ Selecting a drive with no volume, or a letter past the card's drives, or
 naming a file there, gives `Select`. This starter-card run selects B and
 then uses E, past its four drives:
 
-<!-- Tecos a23d809, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs B: '@start E:' '@key x' '@start DIR E:' '@key x'. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs B: '@start E:' '@key x' '@start DIR E:' '@key x'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -160,7 +160,7 @@ only. Loading from A also leaves the current drive unchanged. In this
 capture, both `A:TAS` and plain `TAS` run
 A's program and print its usage line. The prompt remains on B:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs B: A:TAS TAS STARTUP.CMD. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs B: A:TAS TAS STARTUP.CMD. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -224,7 +224,7 @@ the same size, so any of them fits any of its four drives.
 This run assigns GAMES to D, displays that assignment and attempts to
 put WORK on C before listing all volumes:
 
-<!-- Tecos a23d809, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'CD D:GAMES' 'CD D:' 'CD C:WORK' 'CD ?'. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'CD D:GAMES' 'CD D:' 'CD C:WORK' 'CD ?'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -282,7 +282,7 @@ reset keeps the drives' selection, so a reset after `CD A:ASM` starts from
 ASM, whose own `STARTUP.CMD` loads the shell as SYSTEM's does. `CD
 A:SYSTEM` brings SYSTEM back:
 
-<!-- Tecos a23d809, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'CD A:ASM' 'DIR /W' @reset 'CD ?' 'CD A:SYSTEM'. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'CD A:ASM' 'DIR /W' @reset 'CD ?' 'CD A:SYSTEM'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -365,7 +365,7 @@ in location, size, geometry and flags and fit the drive's slot.
 This run assigns GAMES to D and then resets. The boot banner and volume
 listing show that D still holds GAMES:
 
-<!-- Tecos a23d809, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'CD D:GAMES' @reset 'CD ?'. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'CD D:GAMES' @reset 'CD ?'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -440,35 +440,34 @@ with PICO9918 selected. Startup installed the shell but its `GLCD.SVC`
 line installed no driver. Typing `GLCD.SVC` at the prompt then installed
 the driver while leaving the PICO9918 selected:
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs --board pico GLCD.SVC SERVICES UNLOAD SERVICES UNLOAD SERVICES UNLOAD. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico GLCD.SVC SERVICES UNLOAD SERVICES UNLOAD SERVICES UNLOAD. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
 A:SYSTEM>GLCD.SVC
 
 A:SYSTEM>SERVICES
-GLCD 3
-SHELL 17
+GLCD 4
+SHELL 8
 A:SYSTEM>UNLOAD
 
 A:SYSTEM>SERVICES
-SHELL 17
+SHELL 8
 A:SYSTEM>UNLOAD
 
-A>SERVICES
+A:SYSTEM>SERVICES
 SERVICES?
 
-A>UNLOAD
+A:SYSTEM>UNLOAD
 UNLOAD?
 
-A>
+A:SYSTEM>
 ```
 
 The driver occupies three pages and the shell seventeen. The first `UNLOAD`
@@ -494,14 +493,13 @@ instead ends the command with the BDOS's `Bad Sector` message.
 A second graphics LCD driver cannot install over the first. In this
 GLCD-console run, startup had already installed the shell and the driver:
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs --board glcd GLCD.SVC SERVICES. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board glcd GLCD.SVC SERVICES. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -509,8 +507,8 @@ A:SYSTEM>GLCD.SVC
 GLCD.SVC?
 
 A:SYSTEM>SERVICES
-GLCD 3
-SHELL 17
+GLCD 4
+SHELL 8
 A:SYSTEM>
 ```
 

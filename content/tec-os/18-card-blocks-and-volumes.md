@@ -548,14 +548,13 @@ capture, service 11 supplies the descriptor list for `CD ?`. Service 9
 mounts GAMES on the empty D for `CD D:GAMES`. `CD C:WORK` fails because WORK
 is already mounted on B (`57a8c38:drivers/shellcd.asm:99-117`):
 
-<!-- Tecos 57a8c38: node tools/capture.mjs 'CD ?' 'CD D:GAMES' 'CD C:WORK'. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'CD ?' 'CD D:GAMES' 'CD C:WORK'. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -563,9 +562,10 @@ A:SYSTEM>CD ?
 
 SYSTEM      A:
 WORK        B:
-PROJECTS    C:
+ASM
+BASIC
+MON3
 GAMES
-SPARE
 A:SYSTEM>CD D:GAMES
 D:GAMES
 A:SYSTEM>CD C:WORK

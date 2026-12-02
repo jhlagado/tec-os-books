@@ -205,7 +205,7 @@ An explicit drive suppresses that drive-A fallback. In this starter-card
 capture, plain TAS finds A's tool and prints its usage line. `B:TAS`
 searches B alone:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs B: TAS B:TAS. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs B: TAS B:TAS. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -542,7 +542,7 @@ path passes quietly. A separated width becomes the error word while a joined
 form names the whole token (`57a8c38:src/cpm/ccpcmd.asm:105-180`). This PICO capture
 shows both:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico 'CON PICO 40' 'CON CRT80' 'CON PICO 50' 'CON TTY 80' 'CON CRT: 32'. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico 'CON PICO 40' 'CON CRT80' 'CON PICO 50' 'CON TTY 80' 'CON CRT: 32'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM

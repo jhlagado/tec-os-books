@@ -219,27 +219,25 @@ empty even if the card assigns it a volume by default
 Here `CD D:GAMES` assigns GAMES to an empty D. After reset the descriptors
 still match so the boot list includes D:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs 'CD D:GAMES' @reset. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'CD D:GAMES' @reset. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
 A:SYSTEM>CD D:GAMES
 D:GAMES
 A:SYSTEM>
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 D: GAMES
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -303,7 +301,7 @@ before cancellation (`b95b2a9:src/cpm/bdos.asm:103-105`, `b95b2a9:src/cpm/bdos.a
 Prompt input uses function 10 through either the shell's LINE entry or the
 bare CCP. An empty-prompt `^C` therefore takes the same exit:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs '^C'. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs '^C'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM

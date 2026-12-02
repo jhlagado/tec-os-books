@@ -42,7 +42,7 @@ with this configuration. Unused blank rows are omitted from the excerpts.
 Power-on starts Tecos and displays the system name. The two names below
 it identify the card volumes on the drives:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --screen. The PICO9918's 40-column screen; right-hand blanks and empty bottom rows omitted. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen. The PICO9918's 40-column screen; right-hand blanks and empty bottom rows omitted. -->
 ```text
 
 Tecos 0.1 for TEC-1G
@@ -73,7 +73,7 @@ graphics LCD. In this session it leaves the PICO9918 selected as the
 after the prompt and press Return. The prompt is already on screen, so it
 is not part of the command you enter. The same session produced:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --screen DIR. The PICO9918's 40-column screen after DIR; right-hand blanks and empty bottom rows omitted. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen DIR. The PICO9918's 40-column screen after DIR; right-hand blanks and empty bottom rows omitted. -->
 ```text
 A:SYSTEM>SHELL.SVC
 
@@ -87,7 +87,7 @@ GLCD.SVC         896
 TED.COM        16256
 TBUG.SVC       11136
 TBUG.HLP        4224
-TAS.COM        11136
+TAS.COM        11264
 BAZC.COM       13824
 BAZC.RTL       13568
 MON3.SVC        3200
@@ -96,7 +96,7 @@ SAMPLE.ASM      4480
 DIGTONE.INC     1024
 TIMES.BAS        640
 BAZ.COM        22272
-15 files, 106880 bytes
+15 files, 107008 bytes
 1937408 free on A:SYSTEM
 A:SYSTEM>
 ```
@@ -157,7 +157,7 @@ A drive letter followed by a colon changes the current drive. `B:` selects
 WORK and `A:` returns to SYSTEM. This screen follows the listing above
 with both drive commands:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --screen DIR B: A:. Full screen; trailing empty rows omitted. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen DIR B: A:. Full screen; trailing empty rows omitted. -->
 ```text
 A:SYSTEM>GLCD.SVC
 
@@ -169,7 +169,7 @@ GLCD.SVC         896
 TED.COM        16256
 TBUG.SVC       11136
 TBUG.HLP        4224
-TAS.COM        11136
+TAS.COM        11264
 BAZC.COM       13824
 BAZC.RTL       13568
 MON3.SVC        3200
@@ -178,7 +178,7 @@ SAMPLE.ASM      4480
 DIGTONE.INC     1024
 TIMES.BAS        640
 BAZ.COM        22272
-15 files, 106880 bytes
+15 files, 107008 bytes
 1937408 free on A:SYSTEM
 A:SYSTEM>B:
 B:WORK>A:
@@ -195,7 +195,7 @@ SAMPLE and the assembler for the next command.
 The command needs only SAMPLE because TAS supplies the file types.
 A completed assembly produces this message:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --screen 'TAS SAMPLE'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen 'TAS SAMPLE'. Full screen; trailing empty rows omitted. -->
 ```text
 
 Tecos 0.1 for TEC-1G
@@ -219,7 +219,7 @@ only after you assemble it again.
 The command `SAMPLE` loads and starts `SAMPLE.COM`. Its greeting and screen
 size appear before it returns to the prompt:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board pico --screen 'TAS SAMPLE' SAMPLE. Full screen; trailing empty rows omitted. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen 'TAS SAMPLE' SAMPLE. Full screen; trailing empty rows omitted. -->
 ```text
 
 Tecos 0.1 for TEC-1G
@@ -303,7 +303,7 @@ and returns to the prompt, and `MRUN HELLO3.BIN` loads the binary you built
 at 4000h and runs it under the service. HELLO3 prints four lines on the
 20 × 4 LCD through MON-3's calls, then beeps:
 
-<!-- Tecos a23d809, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --lcd 'CD A:MON3' 'TAS HELLO3 HELLO3.BIN' 'MON3.SVC' '@start MRUN HELLO3.BIN' '@run 100'. The LCD's four rows, trailing spaces removed. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --lcd 'CD A:MON3' 'TAS HELLO3 HELLO3.BIN' 'MON3.SVC' '@start MRUN HELLO3.BIN' '@run 100'. The LCD's four rows, trailing spaces removed. -->
 ```text
 MON-3 ON TECOS
 LCD BY RST 10H

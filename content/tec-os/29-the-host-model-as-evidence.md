@@ -116,7 +116,7 @@ The distinction is visible when output switches to GLCD. These captures
 use matrix input and graphics LCD without PICO9918. Console bytes include
 boot and later CON output after GLCD selection:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board glcd CON. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board glcd CON. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -133,7 +133,7 @@ A:SYSTEM>
 
 Serial bytes stop at the console switch, before the later command:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board glcd --serial CON. Complete serial transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board glcd --serial CON. Complete serial transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -147,7 +147,7 @@ A:SYSTEM>GLCD.SVC
 The decoded GLCD screen instead contains only the later command. Driver
 startup cleared the earlier display contents:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs --board glcd --screen CON. Full screen; trailing empty rows omitted. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board glcd --screen CON. Full screen; trailing empty rows omitted. -->
 ```text
 
 A:SYSTEM>CON

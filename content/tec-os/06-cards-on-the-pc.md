@@ -7,16 +7,10 @@ nav_group: "Using the machine"
 
 # 6. Cards on the PC
 
-<!-- Checked against Tecos 57a8c38b7f341433285e39c4bec14ecc486ffe26 (retained recovery baseline),
-     ROM SHA-256 ac86ad233696d22a46b4f98a4119c53b718bfe89881952a08e9f92223f3fa1c3.
-     Unprefixed source citations use this revision. Explicit historical
-     prefixes retain their stated revisions. Host-model capture recipes and
-     raw output/hash receipts are retained in Origo
-     studies/p3-tec-os/evidence/book-recovery-core/ and
-     studies/p3-tec-os/evidence/book-recovery-host/.
-     The tool inputs are the pinned TAS host 3d16b30 and TED 02b63d8;
-     Baza is the qualified 5f6b58d payload. Source-derived excerpts are
-     labelled separately from console captures. -->
+<!-- Checked against Tecos a6417c9, ROM 7a3727a2, starter card 9d223325.
+     Console captures use node tools/capture.mjs; host-tool output is from
+     node tools/tecvol.mjs on the cards named beside each block.
+     Source-derived excerpts are labelled separately from console captures. -->
 
 A card image keeps a copy of your work on the PC. You can extract source
 from it, add files or prepare another card while keeping the original
@@ -124,14 +118,15 @@ node tools/tecvol.mjs verify card.img
 
 The verified copy has this layout and directory summary:
 
-<!-- Source-derived worked-card summary: starter payload from ROM 41c87b73, card 7c5c6202; TED project/session rows retained from the historical worked card. -->
+<!-- Tecos a6417c9: host-tool output on a card made from the starter card with chapter 2's edited BANNER.ASM on B and TAS BANNER run there. -->
 ```text
-container: format 1.1, 26624 blocks (13631488 bytes), 5 volume(s), 4 drive(s) wanted
-  A: SYSTEM      id 1 G1M start 2048 rw 17 file(s), 892928 bytes free
-  B: WORK        id 2 G8M start 4096 rw 3 file(s), 8359936 bytes free
-  C: PROJECTS    id 3 G1M start 20480 rw 0 file(s), 1040384 bytes free
-  -: GAMES       id 4 G1M start 22528 rw 0 file(s), 1040384 bytes free
-  -: SPARE       id 5 G1M start 24576 rw 0 file(s), 1040384 bytes free
+container: format 1.1, 26624 blocks (13631488 bytes), 6 volume(s), 4 drive(s) wanted
+  A: SYSTEM      id 1 G2M start 2048 rw 15 file(s), 1937408 bytes free
+  B: WORK        id 2 G2M start 6144 rw 3 file(s), 2068480 bytes free
+  -: ASM         id 3 G2M start 10240 rw 13 file(s), 1978368 bytes free
+  -: BASIC       id 4 G2M start 14336 rw 14 file(s), 1912832 bytes free
+  -: MON3        id 5 G2M start 18432 rw 13 file(s), 1896448 bytes free
+  -: GAMES       id 6 G2M start 22528 rw 13 file(s), 1933312 bytes free
 ```
 
 The first command lists A by default. The second selects B, which
@@ -142,37 +137,35 @@ node tools/tecvol.mjs dir card.img
 node tools/tecvol.mjs dir card.img B
 ```
 
-A's complete listing contains the fifteen starter files plus TED's
-project and session files:
+A's complete listing contains SYSTEM's fifteen starter files. A TED session
+also leaves its project and session files there:
 
-<!-- Source-derived worked-card summary: starter payload from ROM 41c87b73, card 7c5c6202; TED project/session rows retained from the historical worked card. -->
+<!-- Tecos a6417c9: host-tool output on a card made from the starter card with chapter 2's edited BANNER.ASM on B and TAS BANNER run there. -->
 ```text
- 0 BAZC.COM        13440
- 0 BAZC.RTL        13056
- 0 BOUNCE.BAS       5376
- 0 CAVERNS.BAS     27264
- 0 CAVERNS.TXT      4864
- 0 DEMO.ASM        15360
+ 0 BAZ.COM         22272
+ 0 BAZC.COM        13824
+ 0 BAZC.RTL        13568
+ 0 DIGTONE.INC      1024
  0 GLCD.SVC          896
- 0 HELLO3.ASM       2176
- 0 MON3.SVC         5248
- 0 SAMPLE.ASM       4608
- 0 SHELL.SVC        4224
+ 0 MON3.SVC         3200
+ 0 MRUN.COM          640
+ 0 SAMPLE.ASM       4480
+ 0 SHELL.SVC        3456
  0 STARTUP.CMD       128
- 0 TAS.COM         11136
- 0 TED.COM         12416
- 0 TED.PRJ          128
- 0 TED.SES          128
+ 0 TAS.COM         11264
+ 0 TBUG.HLP         4224
+ 0 TBUG.SVC        11136
+ 0 TED.COM         16256
  0 TIMES.BAS         640
 ```
 
-B's listing contains the source, executable and debug file:
+B's listing contains the source, the executable and TBUG's symbol file:
 
-<!-- Tecos 57a8c38: Host-tool output; exact raw receipts in Origo book-recovery-host. -->
+<!-- Tecos a6417c9: host-tool output on a card made from the starter card with chapter 2's edited BANNER.ASM on B and TAS BANNER run there. -->
 ```text
  0 BANNER.ASM        384
  0 BANNER.COM        128
- 0 BANNER.DBG        384
+ 0 BANNER.TBG        256
 ```
 
 These commands explicitly select user area 0 on B. They save that
@@ -189,17 +182,17 @@ wc -c recovered/BANNER.REC recovered/BANNER.ASM
 The filtered listing contains the same three B entries. `wc` reports
 the extracted file sizes:
 
-<!-- Tecos 57a8c38: Host-tool output; exact raw receipts in Origo book-recovery-host. -->
+<!-- Tecos a6417c9: host-tool output on the saved banner card. -->
 ```text
 384 recovered/BANNER.REC
-273 recovered/BANNER.ASM
-657 total
+272 recovered/BANNER.ASM
+656 total
 ```
 
 `BANNER.REC` is a PC file containing the three raw records from B.
-They hold 286 bytes of source with CRLF endings, then 98 bytes of `1Ah`
+They hold 285 bytes of source with CRLF endings, then 99 bytes of `1Ah`
 padding. Text extraction stops at the first `1Ah` and converts 13 CRLF
-pairs to LF. This produces 273 bytes of editable source:
+pairs to LF. This produces 272 bytes of editable source:
 
 ```sh
 cat recovered/BANNER.ASM
@@ -232,7 +225,7 @@ printf 'missing get exit: %s\n' "$missing_status"
 cat recovered/missing.stderr
 ```
 
-<!-- Tecos 57a8c38: Host-tool output; exact raw receipts in Origo book-recovery-host. -->
+<!-- Tecos a6417c9: host-tool output on the saved banner card. -->
 ```text
 missing get exit: 1
 tecvol: 0/MISSING.ASM not found
@@ -272,7 +265,7 @@ prepared starter image this command produces:
 node tools/tecvol.mjs info dist/starter.img
 ```
 
-<!-- Tecos a23d809, ROM 7a3727a2, starter card 9d223325: host-tool output of the command above. -->
+<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: host-tool output of the command above. -->
 ```text
 container: format 1.1, 26624 blocks (13631488 bytes), 6 volume(s), 4 drive(s) wanted
   A: SYSTEM      id 1 G2M start 2048 rw 15 file(s), 1937408 bytes free
@@ -402,18 +395,18 @@ node tools/tecvol.mjs put my.img SPARE hello.txt --text
 node tools/tecvol.mjs dir my.img
 ```
 
-<!-- Tecos with the sized DIR (SHELL.SVC 2697cc8d): host-tool output of the command above. -->
+<!-- Tecos a6417c9: host-tool output of the command above. -->
 ```text
- 0 SHELL.SVC        4224
+ 0 SHELL.SVC        3456
  0 STARTUP.CMD       128
 ```
 
 After those puts, `node tools/tecvol.mjs info my.img` prints this:
 
-<!-- Tecos with the sized DIR (SHELL.SVC 2697cc8d): host-tool output of the command above. -->
+<!-- Tecos a6417c9: host-tool output of the command above. -->
 ```text
 container: format 1.1, 38912 blocks (19922944 bytes), 4 volume(s), 4 drive(s) wanted
-  A: SYSTEM      id 1 G1M start 2048 rw 2 file(s), 1032192 bytes free
+  A: SYSTEM      id 1 G1M start 2048 rw 2 file(s), 1034240 bytes free
   B: WORK        id 2 G8M start 4096 rw 0 file(s), 8372224 bytes free
   -: GAMES       id 3 G8M start 20480 rw 1 file(s), 8359936 bytes free
   -: SPARE       id 4 G1M start 36864 rw 1 file(s), 1038336 bytes free
@@ -461,7 +454,7 @@ volume that lists it.
 A file inside a component's `files` list has an entry such as this shell
 entry:
 
-<!-- Tecos a23d809: the SHELL.SVC object of the generated dist/starter.recipe.json. -->
+<!-- Tecos a6417c9: the SHELL.SVC object of the generated dist/starter.recipe.json. -->
 ```json
 {
   "name": "SHELL.SVC",
@@ -483,11 +476,11 @@ to all its files independently of their attributes.
 
 The browser's New starter card uses `starter.recipe.json` too. The
 page's card and `dist/starter.img` therefore have the same inputs and
-checks. This historical recipe revision 14 places thirteen files on A, including
-SHELL.SVC, DEMO.ASM and BOUNCE.BAS. It also includes MON3.SVC and
-the source-only HELLO3.ASM example. `TAS DEMO` builds DEMO.COM on the card.
+checks. Its revision 27 places fifteen files on SYSTEM, including
+SHELL.SVC, MON3.SVC, MRUN.COM, SAMPLE.ASM and TIMES.BAS, and the same
+core set on ASM, BASIC, MON3 and GAMES with each volume's own programs.
 Media preparation writes no separate page recipe
-(`9ade2fe:tools/media.mjs`, `9ade2fe:web/build.mjs`). The browser checks
+(`a6417c9:tools/media.mjs`, `a6417c9:web/build.mjs`). The browser checks
 the same sizes and SHA-256 hashes.
 
 ## A protection example
@@ -503,14 +496,14 @@ node tools/tecvol.mjs put build/errs.img A dist/files/SHELL.SVC
 node tools/tecvol.mjs put build/errs.img B dist/files/STARTUP.CMD --ro
 ```
 
-<!-- Tecos 84518ef, ROM 35893cab: node tools/capture.mjs --card build/errs.img SHELL.SVC '@start COPY B:STARTUP.CMD C:' '@key x' '@start ERA B:STARTUP.CMD' '@key x' 'DIR B:'. Complete captured console transcript. -->
+<!-- Tecos a6417c9, ROM 7a3727a2: node tools/capture.mjs --card build/errs.img SHELL.SVC '@start COPY B:STARTUP.CMD C:' '@key x' '@start ERA B:STARTUP.CMD' '@key x' 'DIR B:'. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
 C: ARCHIVE     (read-only)
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>COPY B:STARTUP.CMD C:
 
@@ -551,22 +544,21 @@ back in the board.
 
 Tecos does not read the card's capacity. A valid header can therefore
 describe blocks beyond a smaller card's end. The short-card
-example cuts the starter image to 4,110 blocks, 14 blocks into WORK and
+example cuts the starter image to 6,158 blocks, 14 blocks into WORK and
 inside its directory:
 
 ```sh
 cp dist/starter.img short.img
-truncate -s 2104320 short.img
+truncate -s 3152896 short.img
 ```
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card short.img '@start DIR B:' '@key x'. Complete captured console transcript. -->
+<!-- Tecos a6417c9: node tools/capture.mjs --card short.img '@start DIR B:' '@key x'. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
