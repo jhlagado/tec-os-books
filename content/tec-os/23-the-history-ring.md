@@ -7,15 +7,10 @@ nav_group: "Inside Tecos"
 
 # 23. The history ring
 
-<!-- Checked against Tecos 57a8c38b7f341433285e39c4bec14ecc486ffe26 (retained recovery baseline),
-     ROM SHA-256 ac86ad233696d22a46b4f98a4119c53b718bfe89881952a08e9f92223f3fa1c3.
-     Unprefixed source citations use this revision. Explicit historical
-     prefixes retain their stated revisions. Host-model capture recipes and
-     raw output/hash receipts are retained in Origo
-     studies/p3-tec-os/evidence/book-recovery-core/ and
-     studies/p3-tec-os/evidence/book-recovery-host/.
-     The tool inputs are the pinned TAS host 3d16b30 and TED 02b63d8;
-     Baza is the qualified 5f6b58d payload. Source-derived excerpts are
+<!-- Captures rerun on Tecos c8683f8 (ROM 7a3727a2, starter card 9d223325)
+     with scripts/recapture.py, each beside its recipe. Unprefixed source
+     citations use Tecos 57a8c38 (the retained recovery baseline); explicit
+     prefixes retain their stated revisions. Source-derived excerpts are
      labelled separately from console captures. -->
 
 Command recall remains useful only if an old entry is complete. The
@@ -90,7 +85,7 @@ returns. The shell folds command pieces afterwards (`57a8c38:src/cpm/bdos.asm:65
 `57a8c38:drivers/shell.asm:426-429`, `57a8c38:drivers/shell.asm:498-518`). Recalling `con`
 in this PICO9918 capture therefore retains lowercase text:
 
-<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen con $'@start \x17'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen con $'@start \x17'. Full screen; trailing empty rows omitted. -->
 ```text
 
 Tecos 0.1 for TEC-1G
@@ -127,7 +122,7 @@ differences. A duplicate requires `C = 0` and a final offset equal to
 keeps the existing entry. After two CON commands and `DIR *.CMD`, three
 `^W` presses therefore reach CON then stop: only two entries exist.
 
-<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen CON CON 'DIR *.CMD' $'@start \x17\x17\x17'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen CON CON 'DIR *.CMD' $'@start \x17\x17\x17'. Full screen; trailing empty rows omitted. -->
 ```text
 
 Tecos 0.1 for TEC-1G
@@ -218,7 +213,7 @@ text, advancing pointer and count until zero or capacity
 After two typed commands, two `^W` presses and Return select CON in this
 capture:
 
-<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen CON 'TYPE STARTUP.CMD' $'@start \x17\x17'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen CON 'TYPE STARTUP.CMD' $'@start \x17\x17'. Full screen; trailing empty rows omitted. -->
 ```text
 
 Tecos 0.1 for TEC-1G
@@ -257,7 +252,7 @@ Normal exit, function 0 and `^C` at an empty prompt all use warm boot
 (`57a8c38:src/cpm/bdos.asm:216-221`, `57a8c38:src/cpm/bdos.asm:521-533`). Here, `^W` after
 `^C` still recalls CON:
 
-<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs CON '^C' $'@start \x17'. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs CON '^C' $'@start \x17'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -282,7 +277,7 @@ establishing the empty boundary preserved by insertion. Recognised reset
 retains only drive selection, so history is still lost. In this capture,
 `^W` and Return after reset produce empty input:
 
-<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs CON @reset $'@start \x17'. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs CON @reset $'@start \x17'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM

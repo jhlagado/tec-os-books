@@ -7,16 +7,10 @@ nav_group: "Using the machine"
 
 # 1. First session
 
-<!-- Checked against Tecos 57a8c38b7f341433285e39c4bec14ecc486ffe26 (retained recovery baseline),
-     ROM SHA-256 ac86ad233696d22a46b4f98a4119c53b718bfe89881952a08e9f92223f3fa1c3.
-     Unprefixed source citations use this revision. Explicit historical
-     prefixes retain their stated revisions. Host-model capture recipes and
-     raw output/hash receipts are retained in Origo
-     studies/p3-tec-os/evidence/book-recovery-core/ and
-     studies/p3-tec-os/evidence/book-recovery-host/.
-     The tool inputs are the pinned TAS host 3d16b30 and TED 02b63d8;
-     Baza is the eee4ee6 payload; integration qualification is recorded
-     separately. Source-derived excerpts are
+<!-- Captures rerun on Tecos c8683f8 (ROM 7a3727a2, starter card 9d223325)
+     with scripts/recapture.py, each beside its recipe. Unprefixed source
+     citations use Tecos 57a8c38 (the retained recovery baseline); explicit
+     prefixes retain their stated revisions. Source-derived excerpts are
      labelled separately from console captures. -->
 
 The starter card contains programs you can use and source files you can
@@ -42,7 +36,7 @@ with this configuration. Unused blank rows are omitted from the excerpts.
 Power-on starts Tecos and displays the system name. The two names below
 it identify the card volumes on the drives:
 
-<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen. The PICO9918's 40-column screen; right-hand blanks and empty bottom rows omitted. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen. The PICO9918's 40-column screen; right-hand blanks and empty bottom rows omitted. -->
 ```text
 
 Tecos 0.1 for TEC-1G
@@ -73,7 +67,7 @@ graphics LCD. In this session it leaves the PICO9918 selected as the
 after the prompt and press Return. The prompt is already on screen, so it
 is not part of the command you enter. The same session produced:
 
-<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen DIR. The PICO9918's 40-column screen after DIR; right-hand blanks and empty bottom rows omitted. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen DIR. The PICO9918's 40-column screen after DIR; right-hand blanks and empty bottom rows omitted. -->
 ```text
 A:SYSTEM>SHELL.SVC
 
@@ -157,7 +151,7 @@ A drive letter followed by a colon changes the current drive. `B:` selects
 WORK and `A:` returns to SYSTEM. This screen follows the listing above
 with both drive commands:
 
-<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen DIR B: A:. Full screen; trailing empty rows omitted. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen DIR B: A:. Full screen; trailing empty rows omitted. -->
 ```text
 A:SYSTEM>GLCD.SVC
 
@@ -195,7 +189,7 @@ SAMPLE and the assembler for the next command.
 The command needs only SAMPLE because TAS supplies the file types.
 A completed assembly produces this message:
 
-<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen 'TAS SAMPLE'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen 'TAS SAMPLE'. Full screen; trailing empty rows omitted. -->
 ```text
 
 Tecos 0.1 for TEC-1G
@@ -219,7 +213,7 @@ only after you assemble it again.
 The command `SAMPLE` loads and starts `SAMPLE.COM`. Its greeting and screen
 size appear before it returns to the prompt:
 
-<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen 'TAS SAMPLE' SAMPLE. Full screen; trailing empty rows omitted. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen 'TAS SAMPLE' SAMPLE. Full screen; trailing empty rows omitted. -->
 ```text
 
 Tecos 0.1 for TEC-1G
@@ -303,7 +297,7 @@ and returns to the prompt, and `MRUN HELLO3.BIN` loads the binary you built
 at 4000h and runs it under the service. HELLO3 prints four lines on the
 20 × 4 LCD through MON-3's calls, then beeps:
 
-<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --lcd 'CD A:MON3' 'TAS HELLO3 HELLO3.BIN' 'MON3.SVC' '@start MRUN HELLO3.BIN' '@run 100'. The LCD's four rows, trailing spaces removed. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --lcd 'CD A:MON3' 'TAS HELLO3 HELLO3.BIN' 'MON3.SVC' '@start MRUN HELLO3.BIN' '@run 100'. The LCD's four rows, trailing spaces removed. -->
 ```text
 MON-3 ON TECOS
 LCD BY RST 10H

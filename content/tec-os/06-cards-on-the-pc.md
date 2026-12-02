@@ -7,7 +7,8 @@ nav_group: "Using the machine"
 
 # 6. Cards on the PC
 
-<!-- Checked against Tecos a6417c9, ROM 7a3727a2, starter card 9d223325.
+<!-- Checked against Tecos a6417c9, ROM 7a3727a2, starter card 9d223325;
+     captures and host-tool output rerun on Tecos c8683f8.
      Console captures use node tools/capture.mjs; host-tool output is from
      node tools/tecvol.mjs on the cards named beside each block.
      Source-derived excerpts are labelled separately from console captures. -->

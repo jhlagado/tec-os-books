@@ -25,8 +25,10 @@ another chapter's section, for a card made there. Each block is reported as:
   prompt-banner  only the prompt (A> or A:SYSTEM>), the power-on drive list or
                  the banner's name differ
   changed        the output differs in substance: check the prose, then --force
-  excerpt        the comment says the block is an excerpt: it is skipped, since
-                 only part of the output is shown; recapture it by hand
+  excerpt        the comment says the block is an excerpt, and its lines appear
+                 together in the run's output, escape sequences removed;
+                 --apply updates its pin
+  excerpt-missing  they do not: recapture it by hand
   error          the recipe does not run (a missing card, or a changed card)
   historical     the pin says `historical`: an older firmware's evidence, kept
 
@@ -134,7 +136,7 @@ def card(name, work, cards):
     return made if os.path.exists(made) else os.path.join(cards, os.path.basename(name))
 
 
-def capture(cmd, tecos, cards, work, whole=False, console=False):
+def capture(cmd, tecos, cards, work, whole=False, console=False, loose=False):
     cmd = re.sub(r'--card (\S+?\.img)', lambda m: '--card ' + card(m.group(1), work, cards), cmd)
     p = subprocess.run(['bash', '-c', cmd], cwd=tecos, capture_output=True, text=True, timeout=300)
     if p.returncode:
@@ -160,6 +162,9 @@ def capture(cmd, tecos, cards, work, whole=False, console=False):
         lines.append(''.join(cells).rstrip())
     while lines and lines[-1] == '':
         lines.pop()
+    if loose:  # an excerpt: drop the terminal's escape sequences and controls
+        return [re.sub(r'[\x00-\x08\x0b-\x1f]', '', re.sub(r'\x1b\[[0-9;?]*[A-Za-z@]', '', line)).rstrip()
+                for line in lines], None
     if any(re.search(r'[\x00-\x08\x0b-\x1f]', line) for line in lines):
         return None, 'control characters in the output'
     return lines, None
@@ -203,7 +208,8 @@ def main():
             if lines[i] == '```sh':
                 j = lines.index('```', i + 1)
                 err, printed = setup(lines[i + 1:j], work)
-                if err:
+                after = next((line for line in lines[j + 1:] if line.strip()), '')
+                if err and not HOST.match(after):  # a failure the book shows is not an error
                     report.append(('error', f'{name}:{i + 1 - shift}', 'setup: ' + err))
                 i = j + 1
                 continue
@@ -242,7 +248,21 @@ def main():
                 i = j + 1
                 continue
             if 'excerpt' in lines[i].lower() and where not in force:
-                report.append(('excerpt', where, m.group(4)))
+                # An excerpt matches when its lines appear together in the run.
+                old = lines[i + 2:j]
+                console = 'console excerpt' in lines[i].lower()
+                new, err = capture(m.group(4), a.tecos, a.cards, work, False, console, loose=True)
+                if new is None:
+                    report.append(('error', where, err))
+                else:
+                    found = any(new[k:k + len(old)] == old for k in range(len(new) - len(old) + 1))
+                    report.append(('excerpt' if found else 'excerpt-missing', where, m.group(4)))
+                    if a.diff and not found:
+                        print(f'--- {where} (excerpt not found in)')
+                        print('\n'.join(new))
+                    if found and a.apply:
+                        lines[i] = m.group(1) + a.pin + m.group(3) + m.group(4) + (m.group(5) or '') + m.group(6)
+                        changed = True
                 i = j + 1
                 continue
             old = lines[i + 2:j]
@@ -270,7 +290,7 @@ def main():
             open(path, 'w').write('\n'.join(lines))
     print(dict(Counter(r[0] for r in report)))
     for state, where, what in report:
-        if state in ('changed', 'error'):
+        if state in ('changed', 'error', 'excerpt-missing'):
             print(f'{state:8} {where:42} {str(what)[:110]}')
 
 

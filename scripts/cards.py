@@ -14,6 +14,7 @@ chapters, so a card always holds what the reader is told to type:
   tbug.img            the TBUG book's HELLO.ASM, STEP.ASM and FILL.ASM
   step.img            the TBUG book's STEP.ASM
   area.img            NOTES.TXT in user area 3 of WORK, for chapter 5
+  line.img            chapter 9's LINE.ASM, the listing it says to save as B:LINE.ASM
   saved-banner-card.img  banner-edited.img after TAS BANNER on B:, as chapter 6's
                       reader saves it
 
@@ -94,6 +95,9 @@ def main():
     build(a.tecos, a.out, 'tbug.img', tbug)
     build(a.tecos, a.out, 'step.img', {'STEP.ASM': tbug['STEP.ASM']})
     build(a.tecos, a.out, 'area.img', {'NOTES.TXT': 'A note in user area 3.\n'}, user=3)
+    text = open(os.path.join(ROOT, 'content', 'tec-os/09-call-tec-os.md')).read()
+    after = text[text.index('Saving it as `B:LINE.ASM`'):]
+    build(a.tecos, a.out, 'line.img', {'LINE.ASM': re.search(r'```asm\n(.*?)```', after, re.S).group(1)})
     saved(a.tecos, a.out)
 
 

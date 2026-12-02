@@ -91,7 +91,7 @@ cycles through `|`, `/`, `-` and `\` at the start of the line. Each is
 followed by a backspace. Completion prints `COM written` over the last
 mark and returns to the prompt:
 
-<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen 'BAZC TIMES'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen 'BAZC TIMES'. Full screen; trailing empty rows omitted. -->
 ```text
 
 Tecos 0.1 for TEC-1G
@@ -114,7 +114,7 @@ with or without them (`Baza 5f6b58d:README.md:26-30`).
 The command `TIMES` runs TIMES.COM. This 40-column screen answers `TEC`,
 13 and then 7. The starting `A:SYSTEM>TIMES` line is omitted:
 
-<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen 'BAZC TIMES' '@start TIMES' '@press TEC' $'@press \r' '@run 100' $'@press 13\r' '@run 100' $'@press 7\r' '@run 300'. The PICO9918's screen from the program's first line; trailing empty rows omitted. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen 'BAZC TIMES' '@start TIMES' '@press TEC' $'@press \r' '@run 100' $'@press 13\r' '@run 100' $'@press 7\r' '@run 300'. The PICO9918's screen from the program's first line; trailing empty rows omitted. -->
 ```text
 HELLO FROM BASIC ON Tecos.
 WHAT IS YOUR NAME? TEC
@@ -213,7 +213,7 @@ Inserting `95 PRINT (` before file line 10 places it between BASIC lines
 the broken copy is on B. After Fn+9 saved the file, BAZC printed this message
 over the last progress mark:
 
-<!-- Tecos 8c12c9f, ROM 04ab62be, BAZC from Baza 3f31488: node tools/capture.mjs --card times-broken.img --board pico --screen B: '@start TED TIMES.BAS' '@fn 9' '@run 600', where times-broken.img holds TIMES.BAS with 95 PRINT ( as file line 10 on B. Console excerpt, the spinner's marks taken out. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card times-broken.img --board pico --screen B: '@start TED TIMES.BAS' '@fn 9' '@run 600'. Its card, times-broken.img, holds TIMES.BAS with 95 PRINT ( as file line 10 on B. Console excerpt, the spinner's marks taken out. -->
 ```text
 B:WORK>A:BAZC TIMES.BAS
 ?SYNTAX ERROR IN 95

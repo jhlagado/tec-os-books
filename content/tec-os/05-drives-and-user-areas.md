@@ -8,9 +8,9 @@ nav_group: "Using the machine"
 # 5. Drives and user areas
 
 <!-- Checked against Tecos a23d809 (ROM 7a3727a2, starter card 9d223325)
-     on 2 December 2026 for the drives, volumes, user areas and CD. Each
-     capture block names the commit it was taken on; source citations keep
-     their stated revisions. -->
+     on 2 December 2026 for the drives, volumes, user areas and CD; captures
+     rerun on Tecos c8683f8 with scripts/recapture.py, each beside its
+     recipe. Source citations keep their stated revisions. -->
 
 You can keep separate groups of files on the same card. A volume is a
 complete disk of files, assigned to a drive letter, and `CD` chooses which
