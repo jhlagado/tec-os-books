@@ -78,7 +78,7 @@ The TEC-1G matrix keyboard has no F-keys. TBUG's function keys are `Fn` with a d
 | `Fn+6` runs for a long time | Press any key to stop the trace. A routine with a long loop before `RET` takes many steps. |
 | `Ctrl+Esc` does not stop a running program | It breaks at the next BDOS call (`0005h`), while the program runs and during `Fn+7`, `Fn+6` or `Fn+5` to a line. A tight loop that never calls the OS needs a breakpoint. During a line read, finish the line with `Enter`, then hold `Ctrl+Esc`, and TBUG stops at the next BDOS call. |
 | Code shows no labels | Reassemble with `TAS` so `NAME.TBG` matches `NAME.COM` and sits beside it on the same drive. |
-| After `tbug name`, the LCD shows `TBUG needs ABI 5.3` | The ROM lacks `COMVEC`, the word that hands a launch to TBUG. Update to Tecos ABI 5.3 or later. |
+| TBUG does not install on an older ROM | `TBUG.SVC`'s INIT refuses a ROM before Tecos ABI 6.3: it needs `COMVEC`, the word that hands a launch to TBUG, and `TN_LSAV`, which saves the LCD. Update the ROM. |
 | `Esc` does nothing | Nothing is left to go back to. Press `Q` to quit. |
 | `F` prints `No label` | No label starts with what you typed. Type only the part of a name before any underscore. |
 | The LCD's bottom row shows `TBUG: no COM NAME` | `NAME.COM` was not found. Check the program's name and drive, and that it fits the TPA. |
@@ -90,7 +90,7 @@ TBUG lives in its own repository, [`jhlagado/tbug`](https://github.com/jhlagado/
 - `build/TBUG.SVC`: the resident LCD debugger with built-in symbol support
 - `build/TBUG.HLP`: the context-sensitive help pages opened by `Fn+1`
 
-Copy both files to drive A of your Tecos card. TBUG needs Tecos ABI 5.3 or later, whose `COMVEC` word hands each launch to TBUG.
+Copy both files to drive A of your Tecos card. TBUG needs Tecos ABI 6.3 or later: its `COMVEC` word hands each launch to TBUG, and `TN_LSAV` saves and restores the LCD around a stop.
 
 [TBUG source](https://github.com/jhlagado/tbug) ·
 [Origo P8 test evidence](https://github.com/jhlagado/origo/tree/main/studies/p8-tbg/evidence)

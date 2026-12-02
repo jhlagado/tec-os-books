@@ -205,7 +205,7 @@ An explicit drive suppresses that drive-A fallback. In this starter-card
 capture, plain TAS finds A's tool and prints its usage line. `B:TAS`
 searches B alone:
 
-<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs B: TAS B:TAS. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs B: TAS B:TAS. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -248,21 +248,21 @@ prints `Bad Sector` and warm-boots before the loader can return
 (`b95b2a9:src/cpm/bdoscon.asm:47-64`).
 
 Resident services reduce this load ceiling. Without installed services,
-the starter entry at `B6C8h` gives ceiling `B600h`: 46,336 bytes from
-`0100h`, 200 below the TPA byte limit. Startup installs the shell at
-`A500h`, reducing prompt-time capacity to 41,984 bytes. Each installed
+the starter entry at `B930h` gives ceiling `B900h`: 47,104 bytes from
+`0100h`, 48 below the TPA byte limit. Startup installs the shell at
+`B100h`, reducing prompt-time capacity to 45,056 bytes. Each installed
 service moves the entry word and load ceiling to its first page
 (`b95b2a9:src/cpm/ccp.asm:683-685`, `b95b2a9:src/loader.asm:494-507`).
 
 The capacity fixture places FITS, BIG and ARGS on B. FITS and BIG contain
 RET followed by zeros. ARGS has the complete listing below and is assembled
-on the PC by TAS, as Chapter 27's HELLO is. FITS has 41,984 bytes and BIG
-has 41,985:
+on the PC by TAS, as Chapter 27's HELLO is. FITS has 45,056 bytes and BIG
+has 45,057:
 
 ```sh
 node -e 'const b = n => { const x = Buffer.alloc(n); x[0] = 0xC9; return x; };
-require("fs").writeFileSync("build/fits.com", b(41984));
-require("fs").writeFileSync("build/big.com", b(41985));'
+require("fs").writeFileSync("build/fits.com", b(45056));
+require("fs").writeFileSync("build/big.com", b(45057));'
 node --input-type=module -e '
 import { writeFileSync } from "node:fs";
 import { assembleProgram } from "./tools/lib/assemble.mjs";
@@ -278,14 +278,13 @@ node tools/tecvol.mjs put build/ccp.img B build/big.com
 TAS writes the 76-byte ARGS.COM. FITS returned to the prompt and BIG was
 rejected:
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs --card build/ccp.img B: FITS BIG. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card build/ccp.img B: FITS BIG. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -375,14 +374,13 @@ buffers. `PUT` saves BC and HL around function 2. `SHOWFCB` prints eleven
 name/type bytes and `TAIL` follows the length at `0080h`. The capture
 therefore exposes padded FCB names alongside spaces retained in the tail:
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs --card build/ccp.img B: 'args one.txt a:*.c' 'ARGS X Y ! ARGS'. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card build/ccp.img B: 'args one.txt a:*.c' 'ARGS X Y ! ARGS'. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -542,7 +540,7 @@ path passes quietly. A separated width becomes the error word while a joined
 form names the whole token (`57a8c38:src/cpm/ccpcmd.asm:105-180`). This PICO capture
 shows both:
 
-<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico 'CON PICO 40' 'CON CRT80' 'CON PICO 50' 'CON TTY 80' 'CON CRT: 32'. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico 'CON PICO 40' 'CON CRT80' 'CON PICO 50' 'CON TTY 80' 'CON CRT: 32'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM

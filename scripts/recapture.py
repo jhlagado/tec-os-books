@@ -24,6 +24,7 @@ another chapter's section, for a card made there. Each block is reported as:
   excerpt        the comment says the block is an excerpt: it is skipped, since
                  only part of the output is shown; recapture it by hand
   error          the recipe does not run (a missing card, or a changed card)
+  historical     the pin says `historical`: an older firmware's evidence, kept
 
 With --apply, identical and prompt-banner blocks, and any FILE:LINE (the
 comment's line) named by --force, are replaced by the new output, and their
@@ -84,11 +85,12 @@ def workdir(tecos, files):
     # files as the reader's, who runs them from that root.
     os.makedirs(os.path.join(tecos, 'build'), exist_ok=True)
     work = tempfile.mkdtemp(prefix='recapture-', dir=os.path.join(tecos, 'build'))
-    for name in ('tools', 'dist', 'programs'):
+    for name in ('tools', 'dist', 'programs', 'test', 'src', 'host', 'format'):
         os.symlink(os.path.join(tecos, name), os.path.join(work, name))
     os.mkdir(os.path.join(work, 'build'))
-    for name, text in files.items():
+    for name, text in files.items():  # where a recipe saves them: the root or build/
         open(os.path.join(work, name), 'w').write(text)
+        open(os.path.join(work, 'build', name), 'w').write(text)
     return work
 
 
@@ -195,6 +197,10 @@ def main():
             while j < len(lines) and not lines[j].startswith('```'):
                 j += 1
             where = f'{name}:{i + 1 - shift}'
+            if 'historical' in m.group(2).lower():  # an older firmware's evidence, kept as it was
+                report.append(('historical', where, m.group(4)))
+                i = j + 1
+                continue
             if 'excerpt' in lines[i].lower() and where not in force:
                 report.append(('excerpt', where, m.group(4)))
                 i = j + 1

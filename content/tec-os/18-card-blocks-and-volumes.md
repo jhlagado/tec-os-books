@@ -148,20 +148,24 @@ high-capacity mode. Beyond-image cases assert error 5 with no image changes.
 These describe source test cases, not newly executed results.
 
 The short-image capture demonstrates the later read failure. Its card is
-a copy of `dist/starter.img` shortened with
-`truncate -s 2105344 build/short.img`. The remaining 4,112 blocks include
-only sixteen of B's thirty-two directory blocks. Logging B in reaches the
-missing seventeenth block and reports an error. A's directory is still
-accessible afterwards:
+a copy of `dist/starter.img` shortened to 6,160 blocks:
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs --card build/short.img '@start DIR B:' '@key x' 'DIR A:*.CMD'. Complete captured console transcript. -->
+```sh
+cp dist/starter.img build/short.img
+truncate -s 3153920 build/short.img
+```
+
+WORK starts at block 6,144, so the remaining blocks include only sixteen of
+B's thirty-two directory blocks. Logging B in reaches the missing seventeenth
+block and reports an error. A's directory is still accessible afterwards:
+
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card build/short.img '@start DIR B:' '@key x' 'DIR A:*.CMD'. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -172,20 +176,25 @@ A:SYSTEM>DIR A:*.CMD
 
 STARTUP.CMD      128
 1 file, 128 bytes
-909312 free on A:SYSTEM
+1937408 free on A:SYSTEM
 A:SYSTEM>
 ```
 
 A damaged header fails earlier, before a drive is available. Cold boot
 enters its diagnostic prompt when `SDINIT` or `MOUNT` fails
 (`57a8c38:src/boot.asm:97-101`). This capture uses a starter-image copy whose first
-`T` was changed to `X` with
-`printf X | dd of=build/bad.img bs=1 seek=0 conv=notrunc`. The `H` key
-produced another diagnostic prompt:
+`T` is changed to `X`:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card build/bad.img H. Complete captured console transcript. -->
+```sh
+cp dist/starter.img build/bad.img
+printf X | dd of=build/bad.img bs=1 seek=0 conv=notrunc
+```
+
+The `H` key produced another diagnostic prompt:
+
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card build/bad.img H. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 No volume mounted, error 21
 R retry> H
 R retry>
@@ -548,7 +557,7 @@ capture, service 11 supplies the descriptor list for `CD ?`. Service 9
 mounts GAMES on the empty D for `CD D:GAMES`. `CD C:WORK` fails because WORK
 is already mounted on B (`57a8c38:drivers/shellcd.asm:99-117`):
 
-<!-- Tecos a6417c9, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'CD ?' 'CD D:GAMES' 'CD C:WORK'. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'CD ?' 'CD D:GAMES' 'CD C:WORK'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM

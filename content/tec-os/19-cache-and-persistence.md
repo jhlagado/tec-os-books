@@ -466,20 +466,25 @@ fails if a bounded pass frees no slot (`0701241:docs/recovery.md:206-222`).
 
 ### Current retained-data observation
 
-With ROM `35893cab` and its fifteen-file starter, the same shortened
-card still has a readable WORK directory, while its first data block is
-outside the backend. The capture sends `COPY STARTUP.CMD B:X.CMD`, acknowledges
-its error with one explicit `x`, then sends `DIR B:`. No further key is
-supplied.
+This copy of the starter card ends 32 card blocks into WORK. Its WORK
+directory is whole and readable, while its first data block is outside the
+backend:
 
-<!-- Tecos 84518ef, ROM 35893cab: node tools/capture.mjs --card nodata.img '@start COPY STARTUP.CMD B:X.CMD' '@key x' '@start DIR B:'. Complete captured console transcript. The cache's state after each step was read from the same host model. -->
+```sh
+cp dist/starter.img nodata.img
+truncate -s 3162112 nodata.img
+```
+
+The capture sends `COPY STARTUP.CMD B:X.CMD`, acknowledges its error with one
+explicit `x`, then sends `DIR B:`. No further key is supplied.
+
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card nodata.img '@start COPY STARTUP.CMD B:X.CMD' '@key x' '@start DIR B:'. Complete captured console transcript. The cache's state after each step was read from the same host model. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -489,18 +494,18 @@ Write pending
 
 Bdos Err On B: Bad Sector
 A:SYSTEM>DIR B:
-
-Bdos Err On B: Bad Sector
+Bdos Err On A: Bad Sector
 ```
 
 The `x` acknowledges COPY's disk error. Warm boot retains the
 failed block and successfully rebuilds the disk state, so the normal shell
 can read the next command. That prompt does not certify that the write reached
 the card. `DIR B:` then runs. It encounters another Bad Sector and waits for an
-acknowledgement. The capture ends there, not at a successful listing or a
-repaired card.
+acknowledgement. The message names A:, the current drive, although the only
+block that cannot be written is B's retained one; an earlier ROM named B:
+here. The capture ends there, not at a successful listing or a repaired card.
 
-The same dirty entry still owns block 4128 and the same 512 data bytes after
+The same dirty entry still owns block 6176 and the same 512 data bytes after
 DIR. This model observation demonstrates retained acknowledged data across
 the error and warm boot. It does not complete an unclosed file, demonstrate
 original-backend repair or qualify physical-card durability. Separately,
@@ -532,7 +537,7 @@ cp dist/starter.img nodata.img
 truncate -s 2113536 nodata.img
 ```
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card nodata.img '@start SAVE 1 B:X.COM' '@key x' 'DIR B:'. Complete captured console transcript. -->
+<!-- Tecos 57a8c38, historical: node tools/capture.mjs --card nodata.img '@start SAVE 1 B:X.COM' '@key x' 'DIR B:'. Complete captured console transcript. -->
 ```text
 TEC-OS 0.1 for TEC-1G
 A: SYSTEM
