@@ -7,22 +7,17 @@ nav_group: "Writing programs"
 
 # 12. Use the board's devices
 
-<!-- Checked against Tecos 57a8c38b7f341433285e39c4bec14ecc486ffe26 (retained recovery baseline),
-     ROM SHA-256 ac86ad233696d22a46b4f98a4119c53b718bfe89881952a08e9f92223f3fa1c3.
-     Unprefixed source citations use this revision. Explicit historical
-     prefixes retain their stated revisions. Host-model capture recipes and
-     raw output/hash receipts are retained in Origo
-     studies/p3-tec-os/evidence/book-recovery-core/ and
-     studies/p3-tec-os/evidence/book-recovery-host/.
-     The tool inputs are the pinned TAS host 3d16b30 and TED 02b63d8;
-     Baza is the qualified 5f6b58d payload. Source-derived excerpts are
-     labelled separately from console captures. -->
+<!-- Checked against Tecos c8683f8, ROM 7a3727a2, starter card 9d223325, ABI 6.4.
+     Console captures use node tools/capture.mjs on the card this chapter's
+     host commands make. Source-derived excerpts are labelled separately
+     from console captures. -->
 
 A program may need to show a number on the digits, sound a note or draw
 graphics while its console remains usable. The BDOS covers text and files.
-Tecos adds numbered ROM calls for the board's devices. Checking their
-signature and version first lets a program exit safely on a CP/M system
-without that interface.
+Tecos adds numbered ROM calls for the devices the operating system shares
+with programs, and include files for the rest. Checking the ROM's signature
+and version first lets a program exit safely on a CP/M system without that
+interface.
 
 ## Numbered calls and shared ports
 
@@ -33,109 +28,126 @@ already in use by Tecos.
 Port `01h` combines three uses: bits 0–5 select digits, bit 7 drives the
 speaker and bit 6 transmits serial data. A digit scan or tone that leaves bit
 6 low sends noise to a possible console. PICO9918 graphics share another
-device with console output. The ROM calls hold the serial line idle during
-digit and tone output and record a display claim before graphics access.
+device with console output. The digit and tone routines hold the serial line
+idle, and the ROM records a display claim before graphics access.
 
-These routines are *numbered services* already in ROM. A resident service such
-as `GLCD.SVC` is instead a file installed in RAM. Both kinds can participate
-in the same program. A resident service can call a numbered routine through
-its entry address. Chapter 14 explains resident code.
+The ROM's routines are *numbered services*. A resident service such as
+`GLCD.SVC` is instead a file installed in RAM. Both kinds can participate in
+the same program. A resident service can call a numbered routine through the
+same entry. Chapter 14 explains resident code.
+
+Not every device has a numbered service. Since ABI 6.2 the digits, the
+speaker and the clock are driven by routines a program assembles in from
+include files, `DIGTONE.INC` and `RTC.INC`. A program reads the joystick
+port itself, and positions text through the console's escape sequences.
+The ROM keeps what the operating system itself uses or must share.
 
 ## The ABI and its entry address
 
 Programs need a stable way to reach routines whose locations may change
 between builds. An *application binary interface*, or ABI, defines that entry
-together with register arguments and results. Tecos places its eight-byte
-interface at `C003h`, after the reset jump:
+together with register arguments and results. Tecos places its table at
+`C003h`, after the reset jump, and its entry in RAM:
 
 | Address | Name | Contents |
 | --- | --- | --- |
 | `C003h` | `ABITAB` | the letters `TNA` |
-| `C006h` | `ABIMAJ` | the major version, 5 |
-| `C007h` | `ABIMIN` | the minor version, 1 |
-| `C008h` | `ABICALL` | a jump: the numbered services |
+| `C006h` | `ABIMAJ` | the major version, 6 |
+| `C007h` | `ABIMIN` | the minor version, 4 |
+| `C008h` | | the retired entry: it returns `TN_EBAD` with carry |
+| `BF40h` | `TEC_SVC` | a jump to the numbered services |
 
-The signature `TNA` distinguishes the interface from unrelated bytes at the
-same addresses. `ABIMAJ` and `ABIMIN` identify ABI version 5.1. The ROM
-product version reported by INFO is a separate value.
+The signature `TNA` distinguishes the table from unrelated bytes at the same
+addresses. `ABIMAJ` and `ABIMIN` identify ABI version 6.4. The ROM product
+version reported by INFO is a separate value.
 
-A caller checks `TNA` and major version 5 before entering `C008h`. Require an
+A caller checks `TNA` and major version 6 before calling `TEC_SVC`. Require an
 exact major match because a new major can renumber services. A minor version
-appends service numbers so code using 5.0 calls also runs on 5.1. A program
+appends service numbers so code using 6.0 calls also runs on 6.4. A program
 using a later addition must check the minor version too.
 
-`ABICALL` jumps to a dispatcher that selects by service number. It is not a
-table of fixed addresses for individual routines. Those routines may move
-between builds while the entry, numbers and argument contracts remain stable.
-The reset jump also has a fixed address at `C000h`.
+`TEC_SVC` is a three-byte jump in RAM that boot points at the ROM's
+dispatcher, which selects by service number. It is not a table of fixed
+addresses for individual routines. Those routines may move between builds
+while the entry, numbers and argument contracts remain stable. A resident
+service may replace the jump's destination word to see calls first and pass
+the rest on; boot and the release of a service's pages restore it. Only
+`C003h` is a fixed address in the ROM, beside the reset jump at `C000h`.
 
 The ROM and applications use constants from `src/abi.inc`, published as
 `dist/abi.inc`. The examples include it as `ABI.INC` to obtain names such as
-ABICALL and TNLCD. `%INCLUDE` inserts the file's source at that point. Its
-constants emit no executable bytes.
+`TEC_SVC` and `TN_LCD`. `%INCLUDE` inserts the file's source at that point.
+Its constants emit no executable bytes.
 
 ## Registers, status and stack
 
 The register sizes are the same as in Chapter 9. For a numbered call put the
 service number in C. B supplies a byte argument while DE or HL supplies words
 or buffer addresses according to the routine's contract. A cannot carry an
-argument because dispatch changes it. Load the required inputs and call
-ABICALL.
+argument. Load the required inputs and call `TEC_SVC`.
 
-Hardware calls 0–8 return status in A and set these flags:
+The hardware calls return status in A and set these flags:
 
-| Status | Flags | Meaning |
-| ---: | --- | --- |
-| 0 | zero set, carry clear | success |
-| 1 | carry set | no such service, an argument out of range or a request rejected with nothing changed |
-| 2 | carry set | the device isn't fitted or isn't the console |
+| Status | `abi.inc` | Flags | Meaning |
+| ---: | --- | --- | --- |
+| 0 | | zero set, carry clear | success |
+| 1 | `TN_EBAD` | carry set | no such service, an argument out of range or a request refused |
+| 2 | `TN_ENODV` | carry set | the device isn't fitted or isn't the console |
 
 For these hardware calls either `JP NZ` or `JP C` detects failure. Use the
 documented result registers and preserve any other values still needed after
 the call. The calls preserve IX, IY and the alternate registers. Appendix B
 gives the individual contracts.
 
-An invalid number at or above `TNCOUNT`, 17, returns status 1 while preserving
-B, DE and HL. The hardware numbers are:
+A number at or above `TN_COUNT`, 28, returns status 1 while preserving B, DE
+and HL. The first nine numbers were the hardware's. Four remain:
 
 | Number | `abi.inc` | Does |
 | ---: | --- | --- |
-| 0 | `TNINFO` | reports the board's devices, the ROM's version and the console's size |
-| 1 | `TNDIGIT` | makes one pass over the six 7-segment digits |
-| 2 | `TNLCD` | writes one row of the 20 × 4 LCD |
-| 3 | `TNVIDEO` | claims or releases the PICO9918 |
-| 4 | `TNTONE` | sounds the speaker |
-| 5 | `TNJOY` | reads the joystick |
-| 6 | `TNKEYS` | reads the matrix keyboard's rows |
-| 7 | `TNPUTAT` | writes text at a screen position on a video console |
-| 8 | `TNRTC` | reads or sets the DS1302 clock |
+| 0 | `TN_INFO` | reports the board's devices, the ROM's version and the console's size |
+| 1 | | retired: the digits, now `DigScan` in `DIGTONE.INC` |
+| 2 | `TN_LCD` | writes one row of the 20 × 4 LCD |
+| 3 | `TN_VIDEO` | claims or releases the PICO9918 |
+| 4 | | retired: the speaker, now `PlayTone` in `DIGTONE.INC` |
+| 5 | | retired: the joystick, which a program reads from port `FEh` |
+| 6 | `TN_KEYS` | reads the matrix keyboard's rows |
+| 7 | | retired: text at a position, now the console's `ESC [ r ; c H` |
+| 8 | | retired: the clock, now `RtcClock` in `RTC.INC` |
 
-The remaining numbers use the same entry for other interfaces. Calls 9–11
-mount, unmount and describe volumes as explained in Chapter 18. Call 12
-registers a GLCD display table. Calls 13 and 14 find and enumerate registry
-records described in Chapter 14. They return a generation in A on success, so
-test carry for registry calls rather than treating A as hardware status. Call
-15, the font's address in ABI 5.1, is retired in ABI 5.2. Call 16, `TNSHELL`,
-installs the shell hook described in Chapter 21. Call 17, `TNGLYPH`, gives a
-character's rows (`6c31d32:src/abi.inc:208-251`).
+A retired number returns status 1 with carry. The remaining numbers use the
+same entry for other interfaces. Calls 9–11 mount, unmount and describe
+volumes as explained in Chapter 18. Call 12, `TN_DRVR`, registers a display
+driver's table. Calls 13 and 14 find and enumerate registry records described
+in Chapter 14. They return a generation in A on success, so test carry for
+registry calls rather than treating A as hardware status. Call 15, the old
+font call, is retired. Call 16, `TN_SHELL`, installs the shell hook described
+in Chapter 21. Call 17, `TN_GLYPH`, gives a character's rows. Calls 18 to 21
+parse a file name as the CCP does, print through the ROM's pager, print a
+drive's prompt and turn a matrix key into ASCII. Calls 22 to 25, added at ABI
+6.1, send the character LCD a command, wait for it, and write a byte or a
+string. Call 26, one-record file I/O, is retired at 6.4: a program assembles
+in `FILEREC.INC` instead. Call 27, `TN_LSAV`, added at 6.3, saves and
+restores the character LCD for a debugger (`c8683f8:src/abi.inc`).
 
-Hardware calls run on the caller's stack. PUTAT's bound is the largest at 22
+Hardware calls run on the caller's stack. VIDEO's bound is the largest at 12
 bytes below the CALL return address. That fits Chapter 11's inherited 30-byte
-allowance only if the caller's nesting and saves leave enough room. Appendix B
+allowance if the caller's nesting and saves leave enough room. Appendix B
 lists every bound. These figures are documented bounds rather than newly
 measured peaks.
 
-The nine hardware services make no BDOS calls. They can therefore run inside a
+The four hardware services make no BDOS calls. They can therefore run inside a
 BDOS operation, for example from a BIOS-table hook. That rule does not cover
 every numbered service. MOUNT and UNMNT call BDOS function 37 and require a
-caller outside an active BDOS call. Appendix B also records their
-register-preservation exceptions.
+caller outside an active BDOS call, and the pager and prompt calls print
+through the BDOS. Appendix B also records their register-preservation
+exceptions.
 
 ## The shared signature check and print routines
 
-Each example first calls CHKHW. It compares `TNA` and major version 5 and
-returns Z only when all four bytes match. On failure NOTHW prints a message
-with BDOS function 9 and exits before any hardware-port access.
+Each example that uses a numbered service or the board's ports first calls
+CHKHW. It compares `TNA` and major version 6 and returns Z only when all four
+bytes match. On failure NOTHW prints a message with BDOS function 9 and exits
+before any hardware-port access.
 
 The shared `HWLIB.ASM` contains that check, printing helpers and their data.
 Include it after the program's entry code because it emits bytes. SAY prints a
@@ -152,11 +164,11 @@ digits unchanged.
 ; HWLIB.ASM: routines this chapter's programs share. It goes after a
 ; program's own code, since it makes bytes where it is included.
 
-; Test for Tecos with ABI 5. Returns Z if the table's four bytes match,
+; Test for Tecos with ABI 6. Returns Z if the table's four bytes match,
 ; NZ if not. Changes AF, B, DE and HL.
 CHKHW:	LD	HL,ABITAB	; signature, then the major version
 	LD	DE,TAG		; what they must be
-	LD	B,4		; a major of 6 fails as a wrong letter does
+	LD	B,4		; a major of 7 fails as a wrong letter does
 CHKH1:	LD	A,(DE)
 	CP	(HL)
 	RET	NZ		; NZ: not what TAG holds
@@ -203,10 +215,9 @@ NIBB1:	LD	E,A		; BDOS console output
 	LD	C,2
 	JP	BDOS		; its RET is this routine's
 
-TAG:	DB	"TNA",5
-NOTMSG:	DB	"not Tecos with ABI 5",13,10,"$"
+TAG:	DB	"TNA",6
+NOTMSG:	DB	"not Tecos with ABI 6",13,10,"$"
 ```
-
 
 ## The board's report
 
@@ -220,13 +231,13 @@ these bits:
 | 0 | `01h` | the matrix keyboard is enabled by the board's Matrix switch |
 | 1 | `02h` | a PICO9918 answered at cold boot |
 | 2 | `04h` | `GLCD.SVC` is in |
-| 3 | `08h` | a DS1302 clock answered at cold boot |
+| 3 | `08h` | never: reserved, once the clock's cold-boot probe |
 | 4 | `10h` | the PICO9918 is claimed |
 | 7 | `80h` | the ROM's word `GLCD?` is on LCD row 3 |
 
 The version's major byte is D and its minor byte E. Thus `0001h` reports ROM
-version 0.1, separate from ABI 5.1. BOARD prints the report in hexadecimal. It
-also calls `TNCOUNT`, just beyond the valid range, to display a
+version 0.1, separate from ABI 6.4. BOARD prints the report in hexadecimal. It
+also calls `TN_COUNT`, just beyond the valid range, to display a
 rejected-number result:
 
 ```asm
@@ -235,10 +246,10 @@ BDOS	EQU	$0005
 %INCLUDE "ABI.INC"
 
 	ORG	$0100
-	CALL	CHKHW		; the numbers below hold only on ABI 5
+	CALL	CHKHW		; the numbers below hold only on ABI 6
 	JP	NZ,NOTHW
-	LD	C,TNINFO
-	CALL	ABICALL
+	LD	C,TN_INFO
+	CALL	TEC_SVC
 	PUSH	HL		; the size, across the printing
 	PUSH	DE		; and the version
 	LD	A,B		; the device bits
@@ -259,8 +270,8 @@ BDOS	EQU	$0005
 	LD	A,H
 	LD	DE,MSGROW	; the fourth
 	CALL	LABHEX
-	LD	C,TNCOUNT	; the number after the last service
-	CALL	ABICALL
+	LD	C,TN_COUNT	; the number after the last service
+	CALL	TEC_SVC
 	PUSH	AF		; the status, and its carry
 	LD	DE,MSGBAD
 	CALL	LABHEX
@@ -276,35 +287,38 @@ MSGVER:	DB	13,10,"Version DE = $"
 MSGCOL:	DB	13,10,"Columns  L = $"
 MSGROW:	DB	13,10,"Rows     H = $"
 ; The last line: the status, then its carry.
-MSGBAD:	DB	13,10,"Number 17: status $"
+MSGBAD:	DB	13,10,"Number 28: status $"
 MSGC:	DB	", carry set",13,10,"$"
 MSGNC:	DB	", carry clear",13,10,"$"
 %INCLUDE "HWLIB.ASM"
 ```
 
-These host commands copy ABI.INC, HWLIB.ASM and BOARD.ASM together onto a
-starter-card copy. TAS then reads the includes from that card:
+These host commands copy ABI.INC, the two include files, HWLIB.ASM and this
+chapter's programs onto a starter-card copy. TAS then reads the includes from
+that card. The card's ASM volume also holds `DIGTONE.INC` and `RTC.INC`, with
+`FILEREC.INC`; `CD A:ASM` puts it on A:
 
 ```sh
 cp dist/starter.img hw.img
 node tools/tecvol.mjs put hw.img B dist/abi.inc --text
-node tools/tecvol.mjs put hw.img B hwlib.asm --text
-node tools/tecvol.mjs put hw.img B board.asm --text
+node tools/tecvol.mjs put hw.img B dist/files/DIGTONE.INC --text
+node tools/tecvol.mjs put hw.img B dist/files/RTC.INC --text
+for f in hwlib board lcdmsg digclk now rows place; do
+  node tools/tecvol.mjs put hw.img B $f.asm --text
+done
 ```
 
-The later examples use the same copy operation for their sources. On B,
-`TAS BOARD` writes BOARD.COM beside BOARD.ASM. Chapter 5's search finds
-TAS.COM on A. In this serial-model run INFO reported clock bit 3 and zero
+On B, `TAS BOARD` writes BOARD.COM beside BOARD.ASM. Chapter 5's search finds
+TAS.COM on A. In this serial-model run INFO reported no devices and zero
 console dimensions:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card hw.img B: 'TAS BOARD' BOARD. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card hw.img B: 'TAS BOARD' BOARD. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -313,29 +327,28 @@ B:WORK>TAS BOARD
 BOARD.COM written
 
 B:WORK>BOARD
-Devices  B = 08
+Devices  B = 00
 Version DE = 0001
 Columns  L = 00
 Rows     H = 00
-Number 17: status 01, carry set
+Number 28: status 01, carry set
 
 B:WORK>
 ```
 
 The `--board pico` model includes PICO9918, graphics LCD and matrix keyboard.
-Cold boot selected PICO at 40 columns. INFO reported device byte `0Bh` and
+Cold boot selected PICO at 40 columns. INFO reported device byte `03h` and
 dimensions `28h` by `18h`, or 40 by 24. Startup's GLCD.SVC installed nothing
 while PICO was selected. This is a host-model capture rather than a browser
 observation:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card hw.img --board pico B: 'TAS BOARD' BOARD. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card hw.img --board pico B: 'TAS BOARD' BOARD. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -344,17 +357,17 @@ B:WORK>TAS BOARD
 BOARD.COM written
 
 B:WORK>BOARD
-Devices  B = 0B
+Devices  B = 03
 Version DE = 0001
 Columns  L = 28
 Rows     H = 18
-Number 17: status 01, carry set
+Number 28: status 01, carry set
 
 B:WORK>
 ```
 
 With `--board glcd`, GLCD.SVC installed as the console driver. The same report
-gave device bits `0Dh`, columns `15h` and rows `08h`, or 21 by 8.
+gave device bits `05h`, columns `15h` and rows `08h`, or 21 by 8.
 
 Use INFO's returned dimensions for screen layout. Both are zero for serial
 because Tecos cannot read the remote terminal's size. A program may then
@@ -368,7 +381,7 @@ A status message can use the separate 20 × 4 character LCD while console
 output continues elsewhere. LCD, service 2, copies exactly 20 characters from
 HL to row B, numbered 0–3. Pad a short message with spaces. B at 4 or above
 returns status 1 before writing. LCDMSG writes row 1 and sounds a beep through
-TONE, service 4:
+`PlayTone`, which `DIGTONE.INC` supplies:
 
 ```asm
 ; LCDMSG: write a row of the 20 x 4 LCD and beep, on Tecos only.
@@ -376,34 +389,33 @@ BDOS	EQU	$0005
 %INCLUDE "ABI.INC"
 
 	ORG	$0100
-	CALL	CHKHW		; the numbers below hold only on ABI 5
+	CALL	CHKHW		; the numbers below hold only on ABI 6
 	JP	NZ,NOTHW
 	LD	B,1		; the LCD's second row
 	LD	HL,TEXT		; exactly 20 characters
-	LD	C,TNLCD
-	CALL	ABICALL		; A is the status, 0 for this row
+	LD	C,TN_LCD
+	CALL	TEC_SVC		; A is the status, 0 for this row
 	LD	B,120		; about 1 kHz
 	LD	DE,400		; 400 half cycles, about 0.2 s
-	LD	C,TNTONE
-	CALL	ABICALL		; returns when the tone ends
+	CALL	PlayTone	; DIGTONE.INC's; returns when the tone ends
 	LD	DE,DONE
 	JP	SAY		; prints and ends the program
 
 TEXT:	DB	"Hello on the LCD    "
 DONE:	DB	"Written and beeped",13,10,"$"
 %INCLUDE "HWLIB.ASM"
+%INCLUDE "DIGTONE.INC"
 ```
 
 The capture's `--lcd` option includes the character-LCD rows:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card hw.img --lcd B: 'TAS LCDMSG' LCDMSG. Complete captured console transcript and LCD rows. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card hw.img --lcd B: 'TAS LCDMSG' LCDMSG. Complete captured console transcript and LCD rows. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -416,7 +428,7 @@ Written and beeped
 
 B:WORK>
 --- LCD
-TEC-OS 0.1  TEC-1G
+Tecos 0.1  TEC-1G
 Hello on the LCD
 B: WORK
 ```
@@ -424,15 +436,15 @@ B: WORK
 The LCD portion shows the message on the second row. Cold-boot text remains on
 the other rows:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card hw.img --lcd B: 'TAS LCDMSG' LCDMSG. LCD rows only; trailing empty rows omitted. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card hw.img --lcd B: 'TAS LCDMSG' LCDMSG. LCD rows only; trailing empty rows omitted. -->
 ```text
-TEC-OS 0.1  TEC-1G
+Tecos 0.1  TEC-1G
 Hello on the LCD
 B: WORK
 ```
 
 The LCD text survives program exit. On another ABI major the check instead
-branches to NOTHW, prints `not Tecos with ABI 5` and leaves the LCD
+branches to NOTHW, prints `not Tecos with ABI 6` and leaves the LCD
 unchanged.
 
 Tecos tracks its `GLCD?` message on row 3 with a separate mark. GLCD.SVC
@@ -440,21 +452,22 @@ installation clears that message only while the mark is set. Writing row 3
 through LCD clears the mark so a later driver installation preserves your
 replacement text. Chapter 8 explains when the startup message appears.
 
-TONE writes the speaker bit, port `01h` bit 7. B sets the delay and DE counts
-half cycles. Instruction time is measured in T-states, or CPU clock periods.
-Each ordinary toggle interval is 16 × B + 51 T-states. Two intervals form a
-full cycle. At 4 MHz the frequency is 2,000,000 divided by that interval.
+`PlayTone` writes the speaker bit, port `01h` bit 7. B sets the delay and DE
+counts half cycles. Instruction time is measured in T-states, or CPU clock
+periods. Each toggle interval is 16 × B + 51 T-states, counted from the
+routine's instructions. Two intervals form a full cycle. At 4 MHz the
+frequency is 2,000,000 divided by that interval.
 
 For B = 120 the interval is 1,971 T-states and the frequency about 1,015 Hz.
 DE = 400 lasts about 0.2 seconds as in LCDMSG. For a duration in seconds,
 calculate half cycles as frequency × 2 × seconds. B = 0 represents 256 and
 gives about 482 Hz. B = 1 gives about 29,851 Hz. DE = 0 returns without sound.
 These values follow from instructions rather than a hardware measurement.
-Appendix B accounts for the final interval and call overhead.
 
-The caller remains inside TONE until the sound finishes. A nonempty tone ends
-with the speaker off. Throughout it the serial transmit bit remains idle so
-the beep does not transmit console noise.
+The caller remains inside `PlayTone` until the sound finishes. A nonempty tone
+ends with the speaker off. Throughout it the serial transmit bit remains idle
+so the beep does not transmit console noise. It returns A = 0 with carry
+clear.
 
 ## The digits and the clock
 
@@ -462,17 +475,19 @@ The six 7-segment digits share segment wires. Port `02h` supplies a pattern
 and port `01h` selects the lit digit. Repeatedly selecting each digit with its
 own pattern gives a steady-looking display.
 
-DIGIT, service 1, performs a single scan from six pattern bytes at HL,
-leftmost first. All digits are off on return. The host model takes 20,660
-T-states from call target to return, about 5.2 ms at 4 MHz. Each digit stays
-selected for 3,348 T-states between port writes, about 0.84 ms. Your loop
-repeats the call and converts numbers through its own segment-pattern table.
+`DigScan`, in `DIGTONE.INC`, performs a single scan from six pattern bytes at
+HL, leftmost first, and advances HL by six. All digits are off on return.
+Counted from its instructions a scan takes about 20,500 T-states, about 5.1
+ms at 4 MHz. Each digit stays selected for 3,348 T-states between port writes,
+about 0.84 ms. Your loop repeats the call and converts numbers through its own
+segment-pattern table.
 
-RTC, service 8, transfers seven BCD bytes at HL in order: seconds, minutes,
-hours, date, month, weekday and year. B = 0 reads and B = 1 sets them. A set
-finishes with write protection enabled. Other B values return status 1 with
-the clock unchanged. A failed clock probe returns status 2. INFO bit 3 records
-the separate cold-boot presence result.
+`RtcClock`, in `RTC.INC`, transfers seven BCD bytes at HL in order: seconds,
+minutes, hours, date, month, weekday and year. B = 0 reads and B = 1 sets
+them. A set finishes with write protection enabled. Other B values return
+status 1 with carry before any port access. The routine probes the clock each
+time it is called, and with no clock it returns status 2 with carry before
+touching the buffer. INFO's bit 3 no longer reports a clock.
 
 DIGCLK repeats that scan until BDOS function 6 returns a key. Every 32nd pass
 it reads the clock and converts hours, minutes and seconds into six patterns.
@@ -484,7 +499,7 @@ BDOS	EQU	$0005
 %INCLUDE "ABI.INC"
 
 	ORG	$0100
-	CALL	CHKHW		; the numbers below hold only on ABI 5
+	CALL	CHKHW		; the numbers below hold only on ABI 6
 	JP	NZ,NOTHW
 LOOP:	LD	HL,PASSES	; the clock is read one pass in 32
 	INC	(HL)
@@ -492,22 +507,20 @@ LOOP:	LD	HL,PASSES	; the clock is read one pass in 32
 	AND	31		; 0 on every 32nd pass
 	CALL	Z,TOSEG
 	LD	HL,DIGS		; one pass over the six digits
-	LD	C,TNDIGIT
-	CALL	ABICALL
+	CALL	DigScan		; DIGTONE.INC's
 	LD	E,$FF		; BDOS direct input: a key, or 0
 	LD	C,6
 	CALL	BDOS
 	OR	A
 	JR	Z,LOOP		; no key: the digits need another pass
-	RET			; DIGIT left them dark
+	RET			; DigScan left them dark
 
 ; Read the clock and turn hours, minutes and seconds into six patterns at
 ; DIGS. Changes AF, BC, DE and HL; with no clock DIGS stays as it was.
 TOSEG:	LD	HL,TIME		; seven BCD bytes, seconds first
 	LD	B,0		; B = 0: read
-	LD	C,TNRTC
-	CALL	ABICALL
-	RET	NZ		; status 2: no clock
+	CALL	RtcClock	; RTC.INC's
+	RET	C		; status 2, with carry: no clock
 	LD	DE,DIGS		; the leftmost digit's pattern first
 	LD	A,(TIME+2)	; hours
 	CALL	PAIR
@@ -543,9 +556,11 @@ PASSES:	DB	31		; 31: the first pass reads the clock
 DIGS:	DB	0,0,0,0,0,0
 TIME:	DS	7
 %INCLUDE "HWLIB.ASM"
+%INCLUDE "DIGTONE.INC"
+%INCLUDE "RTC.INC"
 ```
 
-Time spent outside DIGIT leaves the digits dark. A slow loop reduces
+Time spent outside `DigScan` leaves the digits dark. A slow loop reduces
 brightness and may flicker. DIGCLK limits clock reads to every 32nd pass while
 checking input each time. Its final scan turns the digits off before exit.
 
@@ -559,14 +574,13 @@ BDOS	EQU	$0005
 %INCLUDE "ABI.INC"
 
 	ORG	$0100
-	CALL	CHKHW		; the numbers below hold only on ABI 5
+	CALL	CHKHW		; the numbers below hold only on ABI 6
 	JP	NZ,NOTHW
 	LD	HL,TIME		; seven BCD bytes
 	LD	B,0		; B = 0: read
-	LD	C,TNRTC
-	CALL	ABICALL
+	CALL	RtcClock	; RTC.INC's
 	LD	DE,NOCLK
-	JP	NZ,SAY		; status 2: no clock answered
+	JP	C,SAY		; status 2, with carry: no clock answered
 	LD	DE,CENTY	; the clock holds two digits of the year
 	CALL	SAY
 	LD	HL,PLAN		; each field's offset, then what follows it
@@ -600,20 +614,20 @@ NOCLK:	DB	"no clock",13,10,"$"
 ENDLN:	DB	10,"$"		; after the plan's carriage return
 TIME:	DS	7
 %INCLUDE "HWLIB.ASM"
+%INCLUDE "RTC.INC"
 ```
 
 PLAN pairs each buffer offset with an output separator. NOW selects the BCD
 byte at that offset, prints it through HEX and prints the separator. The
 captured build and run produced:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card hw.img B: 'TAS NOW' NOW. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card hw.img B: 'TAS NOW' NOW. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -622,7 +636,7 @@ B:WORK>TAS NOW
 NOW.COM written
 
 B:WORK>NOW
-2026-11-01 12:00:09 07
+2026-11-01 12:00:12 07
 
 B:WORK>
 ```
@@ -635,11 +649,12 @@ model so Sunday appears as `07`.
 
 Games often need held-switch state rather than a sequence of characters. KEYS,
 service 6, copies eight matrix rows to HL with row 0 first and a 1 for each
-pressed switch. JOY, service 5, returns active joystick lines as 1 bits in B.
+pressed switch. The joystick has no service: a program reads port `FEh` with
+address line 11 low and complements the byte, so each 1 bit is a line held.
 
-Neither call tests for absence or checks the Matrix switch. KEYS and JOY
-always return status 0. ROWS checks INFO bit 0 before waiting for matrix
-input, then prints the eight rows and joystick byte:
+KEYS does not test for absence or check the Matrix switch, and always returns
+status 0. ROWS checks INFO bit 0 before waiting for matrix input, then prints
+the eight rows and the joystick byte:
 
 ```asm
 ; ROWS: wait for a key on the matrix keyboard, then print the eight rows
@@ -648,18 +663,18 @@ BDOS	EQU	$0005
 %INCLUDE "ABI.INC"
 
 	ORG	$0100
-	CALL	CHKHW		; the numbers below hold only on ABI 5
+	CALL	CHKHW		; the numbers below hold only on ABI 6
 	JP	NZ,NOTHW
-	LD	C,TNINFO	; is there a matrix keyboard to wait for?
-	CALL	ABICALL
+	LD	C,TN_INFO	; is there a matrix keyboard to wait for?
+	CALL	TEC_SVC
 	BIT	0,B		; INFO's matrix bit
 	LD	DE,NOMTX
 	JP	Z,SAY		; none: the wait would never end
 WAIT:	CALL	SCAN		; until a key is down
 	JR	Z,WAIT
-	LD	C,TNJOY		; the same moment, read as the joystick
-	CALL	ABICALL
-	LD	A,B		; its bits
+	LD	BC,$F7FE	; the same moment, read as the joystick:
+	IN	A,(C)		; port FEh with address line 11 low
+	CPL			; 1 for each line pulled low
 	LD	(STICK),A	; printed after the rows
 	LD	HL,BUF		; the eight rows, on one line
 	LD	B,8
@@ -674,7 +689,7 @@ SHOW:	LD	A,(HL)		; one row's byte
 	POP	HL
 	POP	BC
 	DJNZ	SHOW
-	LD	A,(STICK)	; JOY's bits
+	LD	A,(STICK)	; the joystick's bits
 	LD	DE,MSGJOY
 	CALL	LABHEX
 	LD	DE,CRLF		; end the line
@@ -686,8 +701,8 @@ DRAIN:	CALL	SCAN		; end only when every key is up
 ; Read the rows into BUF. Returns Z if no key is down, NZ if one is.
 ; Changes AF, BC, DE and HL.
 SCAN:	LD	HL,BUF		; eight bytes, row 0 first
-	LD	C,TNKEYS
-	CALL	ABICALL
+	LD	C,TN_KEYS
+	CALL	TEC_SVC
 	LD	HL,BUF		; OR the rows together
 	LD	B,8
 	XOR	A		; nothing seen yet
@@ -701,20 +716,19 @@ NOMTX:	DB	"no matrix keyboard",13,10,"$"
 MSGJOY:	DB	" JOY $"
 CRLF:	DB	13,10,"$"
 BUF:	DS	8		; the rows, as KEYS leaves them
-STICK:	DS	1		; JOY's byte
+STICK:	DS	1		; the joystick's byte
 %INCLUDE "HWLIB.ASM"
 ```
 
 In the `--board pico` model the `@key` operation held `x`, located in row 7:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card hw.img --board pico B: 'TAS ROWS' '@start ROWS' '@key x'. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card hw.img --board pico B: 'TAS ROWS' '@start ROWS' '@key x'. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -728,12 +742,11 @@ B:WORK>ROWS
 B:WORK>
 ```
 
-<!-- Tecos de6216f, the same run with "@key 5": node tools/capture.mjs --card hw.img
-     --board pico B: "TAS ROWS" "@start ROWS" "@key 5" -->
-The joystick and matrix share inputs. JOY reads port `FEh` with address line
-11 low, the same selection as KEYS row 3. The alternate `5` run therefore
-printed:
+The joystick and matrix share inputs. The joystick read uses port `FEh` with
+address line 11 low, the same selection as KEYS row 3. The same run with `5`
+held therefore printed:
 
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card hw.img --board pico B: 'TAS ROWS' '@start ROWS' '@key 5'. Console excerpt: ROWS's line only. -->
 ```text
 00 00 00 01 00 00 00 00  JOY 01
 ```
@@ -781,142 +794,103 @@ retired and returns status 1 (`6c31d32:src/abi.inc:208-241`).
 
 ## Text at a screen position
 
-Positioned text needs no cursor movement or scrolling. PUTAT, service 7,
-writes B characters from HL at zero-based row D and column E. It bypasses
-escape parsing and clips at the right edge.
+Positioned text is the console's work. The console's terminal takes
+`ESC [ r ; c H`, which moves the cursor to row r and column c, counted from 1,
+and `ESC [ 7 m` and `ESC [ 0 m`, which turn reverse video on and off. Chapter
+17 lists the sequences. Because they are ordinary console output a program
+needs no ABI check, and the same bytes work on a serial ANSI terminal. PUTAT,
+service 7, which once wrote text at a position, is retired.
 
-PUTAT first requires a usable video console. Serial/BAT and a claimed PICO
-console return status 2 even for a zero count. On an available display a zero
-count succeeds without reading text or changing the cursor image. For nonzero
-text the call removes the cursor image before testing the row. A row below the
-display writes nothing and returns status 0. A later input wait may draw the
-cursor again.
-
-PLACE demonstrates plain and reverse text. It writes Tecos twice with bit 7
-set in every byte of the second copy:
+PLACE writes Tecos at row 11, column 31, and again in reverse video on the row
+below, then moves the cursor to the start of row 14:
 
 ```asm
-; PLACE: write a word at two screen positions with PUTAT, plain and in
-; reverse, leaving the cursor where it is.
+; PLACE: write a word at two screen positions, plain and in reverse,
+; through the console's escape sequences, then go to a row below them.
 BDOS	EQU	$0005
-%INCLUDE "ABI.INC"
 
 	ORG	$0100
-	CALL	CHKHW		; the numbers below hold only on ABI 5
-	JP	NZ,NOTHW
-	LD	DE,$0A1E	; row 10, column 30
-	LD	HL,PLAIN
-	CALL	WRITE
-	LD	DE,$0B1E	; the row below
-	LD	HL,INVERT
-	CALL	WRITE
-	LD	DE,MSG		; A holds the second call's status
-	CALL	LABHEX
-	LD	DE,CRLF		; end the line
-	JP	SAY		; prints and ends the program
+	LD	DE,TEXT		; one string does it all
+	LD	C,9		; BDOS print string
+	JP	BDOS		; its RET is this program's
 
-; Write the six characters at HL at row D, column E. Returns the status
-; in A. Changes F, BC, DE and HL.
-WRITE:	LD	B,6
-	LD	C,TNPUTAT
-	JP	ABICALL		; its RET is this routine's
-
-PLAIN:	DB	"TEC-OS"
-INVERT:	DB	$D4,$C5,$C3	; "TEC" with bit 7 set: reverse images
-	DB	$AD,$CF,$D3	; "-OS", the same
-MSG:	DB	"PUTAT status $"
-CRLF:	DB	13,10,"$"
-%INCLUDE "HWLIB.ASM"
+ESC	EQU	27
+TEXT:	DB	ESC,"[11;31H"	; row 11, column 31, counted from 1
+	DB	"Tecos"
+	DB	ESC,"[12;31H"	; the row below
+	DB	ESC,"[7m","Tecos",ESC,"[0m"	; reverse video, then plain
+	DB	ESC,"[14;1H$"	; below both, for the prompt
 ```
 
-PUTAT passes each byte directly to the display routine. PICO and GLCD.SVC
-interpret `80h–FFh` as reverse images of `00h–7Fh`. Ordinary video-console
-output drops those high bytes as Chapter 17 explains. Serial transmits all
-eight bits. PUTAT can therefore select reverse characters without escapes. The
-text decoder used for this PICO capture omits attributes so both copies appear
-alike:
+The text decoder used for this PICO capture omits attributes so both copies
+appear alike:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card hw.img --board pico --screen B: 'TAS PLACE' PLACE. Full screen; trailing empty rows omitted. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card hw.img --board pico --screen B: 'TAS PLACE' PLACE. Full screen; trailing empty rows omitted. -->
 ```text
 
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
-A:SYSTEM>B:                   TEC-OS
-B:WORK>TAS PLACE              TEC-OS
-PLACE.COM written
+A:SYSTEM>B:
+B:WORK>TAS PLACE              Tecos
+PLACE.COM written             Tecos
 
 B:WORK>PLACE
-PUTAT status 00
-
 B:WORK>
 ```
 
-At 40 columns the copies occupy rows 10 and 11 from column 30, replacing the
-ends of the earlier command lines. PUTAT leaves the cursor where it was so the
-status and next prompt appear below them.
-
-On the 8-row GLCD, row 10 is outside the display. PLACE writes nothing and
-reports 0. It reports 2 on serial or when a claimed PICO is the console. A
-PICO claim leaves PUTAT usable on a selected GLCD console. Portable code
-checks the ABI first and retains a BDOS fallback for status 2.
-
-The host model shows a different cost balance on the two displays. At 80
-columns a 61-character PICO PUTAT call takes 30,907 T-states, about 507 per
-character. Function 2 takes 4,030 for a character, roughly eight times as
-much. For 15 GLCD characters starting at row 3 column 2, PUTAT takes about
-35,750 T-states per character against function 2's 35,060. Pixel drawing
-dominates there. Appendix B gives the per-cell figures and measurement
-conditions.
+At 40 columns the copies replace the ends of rows 11 and 12, which held the
+TAS command and its report. PLACE ran on row 14 and left the cursor at its
+start, so the next prompt follows on row 15.
 
 ## DEMO
 
 DEMO combines the individual calls with direct drawing. It reports INFO, beeps
-through TONE with B = 120 and DE = 400 and writes four LCD rows. With INFO bit
+through `PlayTone` with B = 120 and DE = 400 and writes four LCD rows. With INFO bit
 1 set it claims PICO and uses Graphics I through the ports for colour bars and
 a bouncing ball.
 
 Its main loop scans a hexadecimal counter onto the digits, scans the LED rows,
 moves an active graphics ball and polls input. Every 32nd pass also reads the
-clock for LCD row 3. Exit sends dark patterns to the digits and LEDs and
+clock through `RtcClock` for LCD row 3. Exit sends dark patterns to the digits and LEDs and
 releases any active claim.
 
-The starter card, also used by the web page, contains `programs/DEMO.ASM` as
-source rather than DEMO.COM. `TAS DEMO` builds the executable on the card and
-`DEMO` runs it. `TED DEMO.ASM` opens the source (`57a8c38:tools/media.mjs:223-226`,
-`57a8c38:tools/media.mjs:273-274`, `57a8c38:test/demo.test.mjs:1-4`,
-`57a8c38:test/starter.test.mjs:186-211`). This capture builds and runs it there:
+The starter card, also used by the web page, contains `DEMO.ASM` on its ASM
+volume as source rather than DEMO.COM, with `DIGTONE.INC` and `RTC.INC`.
+`CD A:ASM` puts that volume on A, `TAS DEMO` builds the executable there and
+`DEMO` runs it. `TED DEMO.ASM` opens the source (`c8683f8:tools/media.mjs`,
+`c8683f8:test/demo.test.mjs`). This capture builds and runs it there:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --board pico --screen 'TAS DEMO' '@start DEMO' '@key x'. Complete console transcript; the separate trailing raw screen is omitted. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen 'CD A:ASM' 'TAS DEMO' '@start DEMO' '@key x'. Complete console transcript; the separate trailing raw screen is omitted. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
-A:SYSTEM>TAS DEMO
+A:SYSTEM>CD A:ASM
+A:ASM
+A:ASM>TAS DEMO
 DEMO.COM written
 
-A:SYSTEM>DEMO
+A:ASM>DEMO
 
-TEC-OS hardware services demo
+Tecos hardware services demo
 PICO9918: yes   GLCD: no   clock: yes
 Watch the LCD, the digits, the LEDs and the screen.
 Press any key to stop.
 
 Demo stopped.
 
-A:SYSTEM>
+A:ASM>
 ```
 
 `GLCD: no` is INFO bit 2's result. It does not establish physical absence.
@@ -924,14 +898,14 @@ Startup installed no GLCD service because PICO was selected. The transcript
 records console bytes, including lines printed before the claim. After release
 the same run's text-screen dump contained:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --board pico --screen 'TAS DEMO' '@start DEMO' '@key x'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen 'CD A:ASM' 'TAS DEMO' '@start DEMO' '@key x'. Full screen; trailing empty rows omitted. -->
 ```text
 
 Demo stopped.
 
-A:SYSTEM>
+A:ASM>
 ```
 
 DEMO itself scans the 8 × 8 LEDs because no hardware service does so. Each
 loop writes a pass over eight rows using the wiring in Appendix G. Those
-independent ports require no shared-port state like DIGIT or VIDEO.
+independent ports require no shared-port state like the digits or VIDEO.

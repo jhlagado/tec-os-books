@@ -110,7 +110,7 @@ def card(name, work, cards):
     return made if os.path.exists(made) else os.path.join(cards, os.path.basename(name))
 
 
-def capture(cmd, tecos, cards, work, whole=False):
+def capture(cmd, tecos, cards, work, whole=False, console=False):
     cmd = re.sub(r'--card (\S+?\.img)', lambda m: '--card ' + card(m.group(1), work, cards), cmd)
     p = subprocess.run(['bash', '-c', cmd], cwd=tecos, capture_output=True, text=True, timeout=300)
     if p.returncode:
@@ -118,6 +118,8 @@ def capture(cmd, tecos, cards, work, whole=False):
     out = p.stdout
     if whole:  # the block shows the console and then the LCD or screen
         pass
+    elif console:  # a console transcript from a run that also dumps the screen
+        out = out.split('--- screen\n', 1)[0].split('--- LCD\n', 1)[0]
     elif '--lcd' in cmd:
         out = out.split('--- LCD\n', 1)[1]
     elif '--screen' in cmd:
@@ -194,7 +196,8 @@ def main():
                 continue
             old = lines[i + 2:j]
             whole = any(line in ('--- LCD', '--- screen') for line in old)
-            new, err = capture(m.group(4), a.tecos, a.cards, work, whole)
+            console = 'console transcript' in lines[i].lower() and 'full screen' not in lines[i].lower()
+            new, err = capture(m.group(4), a.tecos, a.cards, work, whole, console)
             if new is None:
                 report.append(('error', where, err))
                 i = j + 1
