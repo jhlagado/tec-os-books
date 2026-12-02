@@ -282,7 +282,11 @@ lookup table prints the final occupied address (`57a8c38:tools/build.mjs:275-290
 In the historical `57a8c38` ROM, `JP RSTENT` at `C000h` transfers
 control into the code at `C5D6h`. The interface at `C003h` contains `TNA`, major 5, minor 1 and a
 jump at `C008h` to `SVCDSP`. Its exclusive end is `C00Bh`
-(`57a8c38:src/reset.asm:12-13`, `57a8c38:src/abi.asm:9-14`). The boot overlay and entry path
+(`57a8c38:src/reset.asm:12-13`, `57a8c38:src/abi.asm:9-14`). In the current ROM,
+`c8683f8`, the table holds `TNA`, major 6 and minor 4, and `C008h` keeps three
+bytes that return `TN_EBAD` with carry: the entry moved to `TEC_SVC`, a jump at
+`BF40h` in RAM that boot sets (`c8683f8:src/abi.asm`, `c8683f8:src/boot.asm:307-338`).
+That ROM holds 16,136 bytes with 248 free. The boot overlay and entry path
 are explained in [Chapter 16](16-reset-and-boot.md).
 
 Read-only data spans `ROMDATA` through exclusive `ROMCODE`. It groups

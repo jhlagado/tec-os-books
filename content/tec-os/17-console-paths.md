@@ -566,7 +566,7 @@ console table and PIICLR's register-1 write of `80h` blanks it
 
 TMSW selects 80, 40 or 32 columns with 24 rows by changing register template
 and row-address tables. PIBLK also contains the permanent PICO registry
-record, version 4, found through TNFIND. It retains version 3's offsets and
+record, version 4, found through TN_FIND. It retains version 3's offsets and
 reserves VRAM `3000h–37FFh` from console writes at every width
 (`b95b2a9:src/abi.inc:276-344`). CON uses PICOWID at offset 24 to change width. A
 claim prevents that operation (`b95b2a9:src/pico.asm:19-42`, `b95b2a9:src/pico.asm:81-155`,
@@ -589,11 +589,11 @@ GLCD.SVC supplies 21 columns and eight rows for the 128 × 64 graphics LCD.
 INIT gets the ROM font and probes the controller. It registers the table
 through DRVR, service 12, with `B = 3` and HL pointing to the table
 (`b95b2a9:drivers/glcd.asm:1-21`, `b95b2a9:drivers/glcd.asm:37-77`). SVDRV accepts UC1 mode 3
-only. Other modes return TNEBAD with carry and unchanged registration. This
+only. Other modes return TN_EBAD with carry and unchanged registration. This
 rejects the former PICO.SVC's CRT mode 1 because ROM now supplies that table
 (`b95b2a9:src/services.asm:543-549`).
 
-During startup a nonzero table with IOBYTE set to CRT returns TNENODV. The CCP
+During startup a nonzero table with IOBYTE set to CRT returns TN_ENODV. The CCP
 suppresses it as device absence. A typed GLCD.SVC may instead install while
 PICO remains applied. SVCGO retains CRT when CONMOD is CRT and otherwise
 selects UC1. Later CON UC1 can select the installed table without another load

@@ -38,7 +38,7 @@ Its table includes COPY, DEL, SERVICES, CD, DIR, CLS, ECHO and PAUSE.
 DEL changes its command word to `ERA` before passing the piece to the ROM
 (`b95b2a9:drivers/shell.asm:545-552`, `b95b2a9:drivers/shell.asm:650-667`).
 
-The shell extends the prompt through ROM service 16, `TNSHELL`. Its table
+The shell extends the prompt through ROM service 16, `TN_SHELL`. Its table
 supplies four entries: `LINE`, `PAGE`, `HREC` and `HSTORE`
 (`b95b2a9:src/abi.inc:226`, `b95b2a9:drivers/shell.asm:61-64`, `b95b2a9:docs/shell.md:280-327`).
 `MAINLOOP` checks the hook at every prompt. With a shell installed, `SHLINE`
@@ -173,7 +173,7 @@ unambiguous. Type SVC enters `SVCRUN` for service dispatch. A blank type
 selects COM. An exact COM uses the application loader. Other explicit types
 reach `BADCMD` before any COM load, so `TAS.TXT` produces `TAS.TXT?`
 (`9428374:src/cpm/ccp.asm`). The shell handles explicit CMD before ROM dispatch.
-During startup, INIT result `TNENODV` is a quiet success. Other install
+During startup, INIT result `TN_ENODV` is a quiet success. Other install
 failures reach `BADCMD` (`b95b2a9:src/cpm/ccp.asm:442-458`). A service execution
 record can also request entry after installation or entry into an existing
 service without reading its file (`b95b2a9:src/loader.asm:734-783`).
@@ -485,7 +485,7 @@ unchanged. With no file listed it prints `0 files` and the free space
 Paging belongs to the shell hook. `LSTPUT` sends DIR and TYPE output to
 `PAGE` and stops on carry. Without a shell it prints directly and returns
 carry clear, so a bare listing never pauses (`b95b2a9:src/cpm/ccpfile.asm:261-288`).
-`PGRST` takes dimensions from `TNINFO` or uses serial's 24 rows and 80
+`PGRST` takes dimensions from `TN_INFO` or uses serial's 24 rows and 80
 columns, reserving a row for `[more]`.
 
 `PGPUT` resets the column at carriage return, retreats at backspace and
@@ -533,7 +533,7 @@ discards it. [Chapter 17](17-console-paths.md) explains the BIOS transition
 (`b95b2a9:src/cpm/ccpcmd.asm:187-214`, `b95b2a9:src/console.asm:339-347`).
 
 A width after CRT or PICO is parsed as two decimal digits. CON finds the PICO
-version-3 record with `TNFIND` and calls its `PICOWID` entry for 80, 40 or 32
+version-3 record with `TN_FIND` and calls its `PICOWID` entry for 80, 40 or 32
 columns. A joined name and width, a width after another device, an unsupported
 width or a missing PICO interface is an error. In startup the missing-interface
 path passes quietly. A separated width becomes the error word while a joined

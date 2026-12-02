@@ -481,9 +481,8 @@ SD errors to likely causes and recovery.
 
 Runtime volume changes must preserve pending file writes before replacing
 a drive's address range. The shell's `CD` uses the numbered ROM service
-interface, calling `ABICALL` at `C008h` with the service number in `C`
-(`b95b2a9:src/abi.asm:9-14`, `b95b2a9:src/abi.inc:27-29`, `b95b2a9:src/abi.inc:139-169`,
-`b95b2a9:drivers/shellcd.asm:110-117`). Three services expose the container:
+interface, calling `TEC_SVC` at `BF40h` with the service number in `C`
+(`c8683f8:src/abi.inc`, `c8683f8:drivers/shellcd.asm`). Three services expose the container:
 
 | Service | Arguments and effect |
 | --- | --- |
@@ -494,7 +493,7 @@ interface, calling `ABICALL` at `C008h` with the service number in `C`
 Each operation's handler begins through `VSIN`: `VSMNT`, `VSUNM` and `VSDSC` copy
 the drive argument into `C` and invalidate `MNTCB`. Descriptor reads
 therefore start afresh. Completion returns `A` = 0 with carry clear.
-Rejection returns `TNEBAD`, 1, with carry set (`b95b2a9:src/volsvc.asm:167-198`,
+Rejection returns `TN_EBAD`, 1, with carry set (`b95b2a9:src/volsvc.asm:167-198`,
 `b95b2a9:src/volsvc.asm:312-357`).
 
 Validation precedes an assignment change. Mount rejects drives past D,

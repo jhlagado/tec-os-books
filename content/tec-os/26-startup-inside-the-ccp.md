@@ -283,14 +283,14 @@ result as an `INIT` device-absence status (`b95b2a9:src/loader.asm:365-370`, `b9
 
 The failed-service path reads the two result bytes as a word, `SVCRC`
 in `L` and `SVCRA` in `H`. `AND H` keeps the status only for startup.
-`XOR TNENODV` gives zero only for status 2. `DEC L` and `OR L` keep
+`XOR TN_ENODV` gives zero only for status 2. `DEC L` and `OR L` keep
 zero only for `SVCRC` 1, a failed installation with nothing left
 resident. Only that combined result reaches `SVCOK` without a message.
 Other failures returned to this check reach `BADCMD` and print the name with `?`
 (`b95b2a9:src/cpm/ccp.asm:442-458`, `b95b2a9:src/cpm/ccp.asm:582-614`, `b95b2a9:src/loader.asm:436-480`).
 
 An absent graphics controller and startup registration blocked by active
-PICO both return `TNENODV`, permitting quiet handling. Failure before
+PICO both return `TN_ENODV`, permitting quiet handling. Failure before
 INIT leaves `SVCRC` zero and prints the command with `?`. A default-mode
 BDOS disk error has its own path: it prints the disk message, waits for
 a key and warm-boots through `CHDROP`, dropping the chain. It never
@@ -298,7 +298,7 @@ returns to the command-name error path (`b95b2a9:src/cpm/bdoscon.asm:23-64`,
 `b95b2a9:src/cpm/bdos.asm:96-106`).
 
 A controller that answers while the Matrix switch disables the matrix
-keyboard fails with `TNEBAD`. That failure still prints the name from
+keyboard fails with `TN_EBAD`. That failure still prints the name from
 startup. Typed on a board without the graphics controller, `GLCD.SVC`
 prints `GLCD.SVC?`. Typed with both displays and the matrix keyboard
 enabled it can install while leaving the PICO9918 selected
@@ -333,18 +333,18 @@ use COM search (`b95b2a9:src/cpm/ccp.asm:431-468`).
 (`b95b2a9:src/loader.asm:901-907`). Within `GLCD.SVC`, `INIT` first calls
 `GLYPH`, service 17, for a space. A ROM before ABI 5.2 rejects that number
 and the driver returns with carry. Next it calls `GLCWAIT`. An unanswered
-controller returns `TNENODV`. Finally it passes its table through `DRVR`,
+controller returns `TN_ENODV`. Finally it passes its table through `DRVR`,
 service 12, with `B` at 3 for `UC1:` (`6c31d32:drivers/glcd.asm:59-75`).
 [Chapter 25](25-loading-and-removing-services.md) covers the loader's
 other checks and rollback.
 
 `SVDRV` uses both the startup mark and the console field. A nonzero
 table supplied from startup while that field is `CRT:` is rejected with
-`TNENODV`, as for an absent device (`b95b2a9:src/services.asm:551-567`). A
+`TN_ENODV`, as for an absent device (`b95b2a9:src/services.asm:551-567`). A
 controller that answers still needs the matrix keyboard enabled by the
 Matrix switch and a free UC1 table slot. `VIDHOOK` returns carry for
 either a disabled keyboard or an occupied slot, which `SVDRV` returns
-as `TNEBAD`
+as `TN_EBAD`
 (`b95b2a9:src/video.asm:142-166`, `b95b2a9:src/services.asm:569-575`). A second
 `GLCD.SVC` therefore fails while the first is installed. An older card's
 `PICO.SVC` also fails when it passes a table for `CRT:` because `DRVR`
