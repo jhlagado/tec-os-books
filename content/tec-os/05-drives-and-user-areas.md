@@ -7,16 +7,10 @@ nav_group: "Using the machine"
 
 # 5. Drives and user areas
 
-<!-- Checked against Tecos 57a8c38b7f341433285e39c4bec14ecc486ffe26 (retained recovery baseline),
-     ROM SHA-256 ac86ad233696d22a46b4f98a4119c53b718bfe89881952a08e9f92223f3fa1c3.
-     Unprefixed source citations use this revision. Explicit historical
-     prefixes retain their stated revisions. Host-model capture recipes and
-     raw output/hash receipts are retained in Origo
-     studies/p3-tec-os/evidence/book-recovery-core/ and
-     studies/p3-tec-os/evidence/book-recovery-host/.
-     The tool inputs are the pinned TAS host 3d16b30 and TED 02b63d8;
-     Baza is the qualified 5f6b58d payload. Source-derived excerpts are
-     labelled separately from console captures. -->
+<!-- Checked against Tecos a23d809 (ROM 7a3727a2, starter card 9d223325)
+     on 2 December 2026 for the drives, volumes, user areas and CD. Each
+     capture block names the commit it was taken on; source citations keep
+     their stated revisions. -->
 
 You can keep separate groups of files on the same card. A volume is a
 complete disk of files, assigned to a drive letter, and `CD` chooses which
@@ -28,23 +22,22 @@ well as having a file on the card.
 ## Drive letters and volumes
 
 The card contains a collection of volumes, also called its *container*.
-Tecos can assign four of these volumes to drives A through D. The
-letters are equivalent slots for volumes, not separate cards. On the
-starter card, SYSTEM is on A, WORK on B and PROJECTS on C. D is empty.
-GAMES and SPARE are present on the card but unassigned. The prompt
-`A:SYSTEM>` identifies both the drive and its assigned volume.
+Tecos can assign volumes to the drives the card asks for, and the starter
+card asks for four: A, B, C and D. The letters are equivalent slots for
+volumes, not separate cards. On the starter card SYSTEM is on A and WORK on
+B, and C and D are empty. ASM, BASIC, MON3 and GAMES are on the card but on no
+drive. The prompt `A:SYSTEM>` identifies both the drive and its volume.
 
 `CD ?` lists the card's volumes, in the card's order, each with the drive it
 is on:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs 'CD ?'. Complete captured console transcript. -->
+<!-- Tecos a23d809, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'CD ?'. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -52,24 +45,30 @@ A:SYSTEM>CD ?
 
 SYSTEM      A:
 WORK        B:
-PROJECTS    C:
+ASM
+BASIC
+MON3
 GAMES
-SPARE
 A:SYSTEM>
 ```
 
-WORK has the 8 MiB G8M layout. The other volumes use the 1 MiB G1M
-layout. WORK, PROJECTS, GAMES and SPARE start empty for your files.
+Every volume uses the 2 MiB G2M layout. WORK starts empty for your files.
+SYSTEM, ASM, BASIC, MON3 and GAMES each carry the same core set, the shell,
+TED, TAS and TBUG among them, so whichever of them is on A has the tools,
+and each adds the files of its theme: ASM the assembly examples and include
+files, BASIC the BASIC programs and compiler, MON3 the MON-3 service and
+programs, GAMES the built games.
 [Appendix E](appendix-e-container-format.md) describes the directory
 layouts.
 
 A drive letter followed by a colon selects that drive. The prompt changes
 and a file name without a drive then refers to it. A file on another
 drive can be named explicitly, as in `DIR B:` or `TYPE A:SAMPLE.ASM`.
-Selecting an empty drive or naming a file on it gives `Select`. This
-starter-card run selects B and then uses empty drive D:
+Selecting a drive with no volume, or a letter past the card's drives, or
+naming a file there, gives `Select`. This starter-card run selects B and
+then uses E, past its four drives:
 
-<!-- Tecos 2d2696d, ROM 7a3727a2, starter card 00983ede: node tools/capture.mjs B: '@start D:' '@key x' '@start DIR D:' '@key x'. Complete captured console transcript. -->
+<!-- Tecos a23d809, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs B: '@start E:' '@key x' '@start DIR E:' '@key x'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -80,17 +79,17 @@ A:SYSTEM>SHELL.SVC
 A:SYSTEM>GLCD.SVC
 
 A:SYSTEM>B:
-B:WORK>D:
-Bdos Err On D: Select
-B:WORK>DIR D:
+B:WORK>E:
+Bdos Err On E: Select
+B:WORK>DIR E:
 
-Bdos Err On D: Select
+Bdos Err On E: Select
 B:WORK>
 ```
 
 The default error path waits for a key, `x` in this capture, then ends the
 command with a warm boot. The prompt stays on B. The CP/M drive letters E
-through P are accepted as names but have no Tecos volume and give the same
+through P are accepted as names but have no Tecos drive and give this
 error. Q and later letters are outside that range so `Q:` gives `Q:?`.
 [Appendix D](appendix-d-error-messages.md) explains these messages and the
 returned-error option for programs.
@@ -110,22 +109,23 @@ it makes there stay apart from those in area 0. When the program ends, the
 prompt is back in area 0. A file left in another area therefore cannot be
 listed, erased or run from the prompt. In this example NOTES.TXT is in area
 3 of WORK, put there from the PC with `tecvol put card.img B NOTES.TXT
---text --user 3`. Neither `DIR` nor `TYPE` finds it:
+--text --user 3`. Neither `DIR` nor `TYPE` finds it: DIR counts no file in
+area 0, and TYPE says `NO FILE`:
 
-<!-- Tecos 84518ef, ROM 35893cab: node tools/capture.mjs --card build/area.img 'DIR B:' 'TYPE B:NOTES.TXT'. Complete captured console transcript. -->
+<!-- Tecos a23d809, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card build/area.img 'DIR B:' 'TYPE B:NOTES.TXT'. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
 A:SYSTEM>DIR B:
-NO FILE
 
+0 files, 0 bytes
+2076672 free on B:WORK
 A:SYSTEM>TYPE B:NOTES.TXT
 NO FILE
 A:SYSTEM>
@@ -218,20 +218,19 @@ the current drive, A included. `CD D:NAME` puts it on
 D and leaves you where you are. `CD` alone and `CD D:` show a drive's volume,
 read from the card again. A volume is on at most one drive, so `CD` of a
 volume already on another drive is refused and names that drive. To take a
-volume off a drive, put another there. Every drive of the starter card has a
-slot large enough for either geometry, so any volume fits any drive.
+volume off a drive, put another there. Every volume of the starter card has
+the same size, so any of them fits any of its four drives.
 
 This run assigns GAMES to D, displays that assignment and attempts to
 put WORK on C before listing all volumes:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs 'CD D:GAMES' 'CD D:' 'CD C:WORK' 'CD ?'. Complete captured console transcript. -->
+<!-- Tecos a23d809, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'CD D:GAMES' 'CD D:' 'CD C:WORK' 'CD ?'. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -246,9 +245,10 @@ A:SYSTEM>CD ?
 
 SYSTEM      A:
 WORK        B:
-PROJECTS    C:
+ASM
+BASIC
+MON3
 GAMES       D:
-SPARE
 A:SYSTEM>
 ```
 
@@ -262,9 +262,8 @@ Each rejected command sets the failure return code and skips a following
 Tecos holds some recent writes in memory in its block cache. Before it
 changes a drive, the mount writes them to the card. If a write fails, the
 mount is refused with `CD FAILED` and the drive keeps its volume. The
-same message means the volume is too large for the drive's slot, which can
-happen on a card that reserves slots only for the drives mounted at cold
-boot ([Chapter 15](15-state-and-memory.md#allocation-vectors-below-the-workspace)).
+same message means the drive has no slot, or one too small for the volume:
+a card reserves slots only for the drives it asks for at cold boot ([Chapter 15](15-state-and-memory.md#allocation-vectors-below-the-workspace)).
 
 `CD` changes assignments in memory while leaving the card header
 unchanged. The next access rereads the changed drive's directory. A
@@ -277,50 +276,54 @@ and updates it (`b95b2a9:docs/shell.md:142-198`).
 ### CD on drive A
 
 The commands found on A follow its volume, and so does the shell's next
-start. `CD A:GAMES` puts GAMES on A. A program on SYSTEM, such as TAS, is then
-not found, and `CD A:SYSTEM` brings SYSTEM back. A reset keeps the drives'
-selection, so a reset after `CD A:GAMES` starts from GAMES, which has no
-startup file and no shell. The bare prompt `A>` follows. ROM CD commands
-remain available to restore SYSTEM:
+start. `CD A:ASM` puts the assembly volume on A, with the core tools and the
+assembly examples in place of SYSTEM's BASIC compiler and MON-3 files. A
+reset keeps the drives' selection, so a reset after `CD A:ASM` starts from
+ASM, whose own `STARTUP.CMD` loads the shell as SYSTEM's does. `CD
+A:SYSTEM` brings SYSTEM back:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs 'CD A:GAMES' TAS @reset 'CD ?' 'CD A:SYSTEM' SHELL.SVC. Complete captured console transcript. -->
+<!-- Tecos a23d809, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'CD A:ASM' 'DIR /W' @reset 'CD ?' 'CD A:SYSTEM'. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
-A:SYSTEM>CD A:GAMES
-A:GAMES
-A:GAMES>TAS
-TAS?
-
-A:GAMES>
-TEC-OS 0.1 for TEC-1G
-A: GAMES
+A:SYSTEM>CD A:ASM
+A:ASM
+A:ASM>DIR /W
+STARTUP.CMD  SHELL.SVC    GLCD.SVC     TED.COM      TBUG.SVC     TBUG.HLP
+TAS.COM      SAMPLE.ASM   DEMO.ASM     DIGTONE.INC  RTC.INC      FILEREC.INC
+HELLO3.ASM
+13 files, 1932K free
+A:ASM>
+Tecos 0.1 for TEC-1G
+A: ASM
 B: WORK
-C: PROJECTS
 
-A>CD ?
+A:ASM>SHELL.SVC
+
+A:ASM>GLCD.SVC
+
+A:ASM>CD ?
 
 SYSTEM
 WORK        B:
-PROJECTS    C:
-GAMES       A:
-SPARE
-A>CD A:SYSTEM
+ASM         A:
+BASIC
+MON3
+GAMES
+A:ASM>CD A:SYSTEM
 A:SYSTEM
-A>SHELL.SVC
-
 A:SYSTEM>
 ```
 
-At the bare prompt, use `CD ?`, `CD A:SYSTEM` and `SHELL.SVC` to restore
-the shell. CD preserves the current drive. Power cycle restores the
+A volume on A without a `STARTUP.CMD` starts at the bare prompt `A>`
+instead; `CD A:SYSTEM` and `SHELL.SVC` restore the shell there. CD preserves
+the current drive. Power cycle restores the
 card's default drive
 assignments and startup. A `CD` in a script cannot change the drive the script
 is read from: it is refused with `CD?`, and the script goes on.
@@ -360,29 +363,27 @@ left in RAM. Each assigned volume must still match a descriptor on the card
 in location, size, geometry and flags and fit the drive's slot.
 
 This run assigns GAMES to D and then resets. The boot banner and volume
-listing show that D still contains GAMES:
+listing show that D still holds GAMES:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs 'CD D:GAMES' @reset 'CD ?'. Complete captured console transcript. -->
+<!-- Tecos a23d809, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'CD D:GAMES' @reset 'CD ?'. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
 A:SYSTEM>CD D:GAMES
 D:GAMES
 A:SYSTEM>
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 D: GAMES
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>GLCD.SVC
 
@@ -390,9 +391,10 @@ A:SYSTEM>CD ?
 
 SYSTEM      A:
 WORK        B:
-PROJECTS    C:
+ASM
+BASIC
+MON3
 GAMES       D:
-SPARE
 A:SYSTEM>
 ```
 
@@ -525,102 +527,50 @@ are in [Chapter 25](25-loading-and-removing-services.md).
 `MON3.SVC` runs programs written for the TEC-1G's MON-3 monitor. These
 programs call monitor routines through restart instructions. HELLO3 in
 [Chapter 1](01-first-session.md) is an example, assembled to run at `4000h`.
-The service supplies supported MON-3 calls while retaining Tecos's card
-access and BDOS.
+The service supplies MON-3's `RST 10h` calls while Tecos keeps the card,
+the BDOS and the prompt. Its runner, `MRUN.COM`, loads a program and enters
+it; MON3 and MRUN are on the MON3 volume, and SYSTEM and GAMES carry them
+too.
 
-First build the source-only example with `TAS HELLO3 HELLO3.BIN` at the
-CP/M prompt. Then `MON3.SVC` installs the service if necessary and enters
-its `MON3>` prompt.
-`EXIT` ends the session and removes the service, so its memory comes back,
-when nothing was installed after it. If something was, it prints
-`MON3 stays installed` and stays until you `UNLOAD` the later service and
-then MON3. Any other way out, such as a program that ends with `JP 0000h`,
-leaves the service installed, and `MON3` re-enters it without reading the
-file again.
-
-At `MON3>` you can load a file, run it or exit. Command words accept
-capitals or lower case:
+`MON3.SVC` installs the service and returns to the prompt: it only registers
+itself, so it costs no time until a program runs. Then `MRUN NAME` loads and
+runs a program:
 
 | Command | Effect |
 | --- | --- |
-| `LOAD NAME.BIN [ADDR]` | Loads the file at `4000h`, or at the hexadecimal `ADDR`, in whole records. Any type but `HEX` loads this way |
-| `LOAD NAME.HEX [ADDR]` | Loads Intel HEX at its records' addresses, or maps the lowest data address to `ADDR` while retaining gaps. All validation finishes before copying |
-| `GO [ADDR]` | Flushes the card cache, then runs the last good load at its remembered address or the explicit `ADDR` for one run. While a write is pending it prints `?` and runs nothing |
-| `EXIT` | Ends the session with a warm boot to `A:SYSTEM>`, removing the service when it was the last installed |
+| `MRUN NAME.BIN [ADDR]` | Loads the file in whole records at `4000h`, or at the hexadecimal `ADDR`, then runs it there |
+| `MRUN NAME.HEX [ADDR]` | Loads Intel HEX at its records' addresses, or moves the lowest data address to `ADDR` keeping the gaps, then runs it from the lowest address loaded |
 
-`LOAD NAME.BIN 2000` then bare `GO` starts at 2000h; omitted BIN addresses
-still default to 4000h. HEX remembers its lowest loaded address, moved with
-the data when a load base is given. MON3 takes no start address from the
-file: a type 05 record is read and passed over, and `GO ADDR` chooses another
-address for one run. LOAD never runs automatically,
-and moving bytes does not relocate absolute operands. TAS produces genuine
-HEX with `TAS NAME OUT.HEX`, using data 00/EOF 01 and no entry record. These
-address forms follow the later development components
-(`Tecos 1cded94eed6a077bd0cddea4554c2a2245c40a5a:docs/mon3.md:60-143`,
-`Thorium 7a217f96c76f11641af3fa0b22d0b34be6e2a467:docs/language.md:167-185`).
-GO flushes the cache before it runs anything. If a write fails, the data
-stays queued, GO prints `?` and no program starts. It runs once the card has
-taken the write and the console shows `Cache clear`.
+MRUN takes no start address from a HEX file and does not relocate absolute
+operands when it moves bytes. A load must stay above page zero, outside
+`0800h–0EFFh`, which holds MON-3's stack and workspace, and below the TPA's
+top. A refused load, a wildcard or a file not found prints an error and
+runs nothing; a card error while copying can leave part of an image.
 
-A load must lie between `0100h` and the page of the BDOS entry in `0006h`,
-outside `0800h–08FFh`, which holds MON-3's stack and variables. Anything
-else on the line, a name with a wildcard, a file not found and a load that
-would break those bounds all print `?` with nothing written. A refused load
-leaves nothing runnable. A disk error during a load ends the session, as
-any BDOS error does.
-
-A program's `RET` returns to `MON3>`. With the PICO9918 or GLCD
-console, the prompt waits for key release. This keeps the Esc or AD
-that ended a program out of the command line. Serial has no such wait.
-`^C` at `MON3>` or a program's jump to `0000h` ends the session at
-`A:SYSTEM>`.
+Before it enters the program, MRUN activates the service: MON-3's low-memory
+workspace is set as a MON-3 reset leaves it and `RST 10h` points at the
+service, while `RST 30h` stays free for TBUG. The program runs on MON-3's
+stack below `0880h`. When it returns or warm boots, Tecos clears the restart
+slot and the prompt comes back with MON3 still installed, so the next `MRUN`
+needs no reinstall. `UNLOAD`, when MON3 is the newest service, or a reset
+removes it.
 
 ### MON-3 memory and limits
 
-Warm boot preserves MON3.SVC. `EXIT`, `UNLOAD` or reset removes it. Its
-current 4,781-byte header and image occupy 19 pages. With relocation data
-the file occupies 5,237 bytes. These later measurements belong to the monitor
-at `Tecos 1cded94eed6a077bd0cddea4554c2a2245c40a5a`; the earlier checked
-header/captures above retain their historical ownership. These pages hold the service code,
-line buffer and recovery stack above the MON-3 program's load area.
-The program itself uses MON-3's stack below `0880h`.
+On the starter card, with the shell installed, `MON3.SVC` takes 12 pages:
+the BDOS entry at `0006h` moves from `B100h` to `A500h` and program memory
+falls from 45,056 bytes to 41,984. `SERVICES` lists it as `MON3 12`.
 
-On a card with nothing else installed, the BDOS entry address stored
-at `0006h` changes from `B6C8h` to `A300h`. Program memory falls from 46,536 bytes
-to 41,472, or 40,704 with GLCD.SVC too. On the starter card, the
-shell is already installed. Installing MON3 changes that address from `A500h` to `9200h` and
-reduces program memory from 41,984 to 37,120 bytes. Adding
-GLCD.SVC gives `8F00h` and 36,352 bytes
-(`Tecos 1cded94eed6a077bd0cddea4554c2a2245c40a5a:docs/mon3.md:47-58`).
-
-The return-to-prompt key handling uses Tecos's `KBLAST` state. Each
-MON3 matrix read stores the detected key there. A later Tecos scan
-therefore recognises a held key instead of generating another press.
-The display-console wait scans the matrix on each pass. It ends when
-KBLAST indicates no matrix key and MON-3's key-press byte indicates
-no keypad key.
-
-The service gives a program MON-3's restarts and 46 of the 63 calls
-reached through `RST 10h`. Of those, 42 behave as MON-3's own and 4,
-including `setCaps` and `setProtect`, are translated onto Tecos's state.
-It also gives calls 0 to 20 of the 34 graphics calls through `RST 18h`,
-which are MON-3's own routines moved into the service. With the matrix
-keyboard fitted, the keyboard calls read it as MON-3 does, and not the
-keypad. An unimplemented call displays MON-3's error on the digits and waits
-for a key. It then returns as a keypress would. MON-3's own disk calls are among those: they
-are not translated to CP/M files.
-
-Each entry by `MON3.SVC` sets MON-3's workspace at `0800h` and its graphics
-workspace as a MON-3 reset leaves them. `GO` also takes a checksum of the
-service and of Tecos's BIOS table in RAM, and the program's return
-compares it. A difference prints `Tables damaged: EXIT and reset`, and
-later loads are refused until a reset. When the GLCD is the console, the
-return also sets the panel's modes again, so the console's text shows again
-whatever mode the program left the panel in.
+The service gives a program MON-3's `RST 10h` calls; MON-3's character LCD
+calls go through Tecos's LCD services, so a debugger watching them sees the
+modes they set. With the matrix keyboard fitted, the keyboard calls read it
+as MON-3 does. Further legacy restart handlers are not yet provided.
+`TBUG NAME.BIN ADDR` debugs a MON-3 program under the same service, and
+`TBUG /S MON3 N` steps into the service's own entry N
+([the TBUG book](../tbug/06-reference.md)).
 
 The service cannot recover a program that hangs: the reset button is the
-way out. A program that writes `B6C8h–BFFFh`, which holds the BDOS entry,
-the allocation vectors, Tecos's workspace and its BIOS table, can damage
-Tecos's disk tables. The service writes pending changes before `GO` and
-resets the drives after each return to limit that. Its messages are in
+way out. A program that writes above the TPA's top, over the BDOS entry,
+the allocation vectors and Tecos's workspace, can damage Tecos's disk
+tables. Its messages are in
 [Appendix D](appendix-d-error-messages.md#the-mon-3-session).

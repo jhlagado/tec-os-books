@@ -272,21 +272,22 @@ prepared starter image this command produces:
 node tools/tecvol.mjs info dist/starter.img
 ```
 
-<!-- Tecos with the sized DIR (ROM 41c87b73, starter card 7c5c6202): host-tool output of the command above. -->
+<!-- Tecos a23d809, ROM 7a3727a2, starter card 9d223325: host-tool output of the command above. -->
 ```text
-container: format 1.1, 26624 blocks (13631488 bytes), 5 volume(s), 4 drive(s) wanted
-  A: SYSTEM      id 1 G1M start 2048 rw 15 file(s), 899072 bytes free
-  B: WORK        id 2 G8M start 4096 rw 0 file(s), 8372224 bytes free
-  C: PROJECTS    id 3 G1M start 20480 rw 0 file(s), 1040384 bytes free
-  -: GAMES       id 4 G1M start 22528 rw 0 file(s), 1040384 bytes free
-  -: SPARE       id 5 G1M start 24576 rw 0 file(s), 1040384 bytes free
+container: format 1.1, 26624 blocks (13631488 bytes), 6 volume(s), 4 drive(s) wanted
+  A: SYSTEM      id 1 G2M start 2048 rw 15 file(s), 1937408 bytes free
+  B: WORK        id 2 G2M start 6144 rw 0 file(s), 2080768 bytes free
+  -: ASM         id 3 G2M start 10240 rw 13 file(s), 1978368 bytes free
+  -: BASIC       id 4 G2M start 14336 rw 14 file(s), 1912832 bytes free
+  -: MON3        id 5 G2M start 18432 rw 13 file(s), 1896448 bytes free
+  -: GAMES       id 6 G2M start 22528 rw 13 file(s), 1933312 bytes free
 ```
 
-The container occupies 26,624 blocks or 13 MiB. SYSTEM begins at block
-2,048 and occupies 1 MiB. WORK starts at 4,096 and occupies 8 MiB.
-PROJECTS, GAMES and SPARE each occupy another 1 MiB. Each volume begins
-on a multiple of 2,048 blocks, the default alignment. The header requests
-four equal drive slots, including the initially empty D drive.
+The container occupies 26,624 blocks or 13 MiB. Each of its six volumes
+occupies 2 MiB, 4,096 blocks: SYSTEM begins at block 2,048, WORK at 6,144
+and ASM, BASIC, MON3 and GAMES follow. Each volume begins on a multiple of
+2,048 blocks, the default alignment. The header requests four equal drive
+slots, including the initially empty C and D drives.
 
 A volume row gives its drive, label, number (`id`), geometry and starting
 block. `rw` means writable and `ro` means read-only. File counts and free
@@ -301,24 +302,26 @@ the codes. [Appendix E](appendix-e-container-format.md) gives every field.
 
 ## Record sizes and allocated space
 
-The two supported geometries specify a volume's capacity, allocation
-unit and directory size:
+The three supported geometries specify a volume's capacity, allocation
+unit and directory size. The starter card uses G2M throughout; G1M and G8M
+remain for cards you make:
 
 | Geometry | Size | Allocation block | Directory entries |
 | --- | --- | --- | --- |
 | G1M | 1 MiB | 2 KiB | 256 |
+| G2M | 2 MiB | 4 KiB | 512 |
 | G8M | 8 MiB | 4 KiB | 512 |
 
 Three storage units appear in file sizes. CP/M transfers 128-byte
 records and the card transfers 512-byte blocks, each holding four records.
 Space for a file is reserved in larger allocation blocks. A file with data
-uses at least 2 KiB on G1M or 4 KiB on G8M. A 128-byte STARTUP.CMD on WORK
-therefore uses 4 KiB of allocated space.
+uses at least 2 KiB on G1M or 4 KiB on G2M and G8M. A 128-byte STARTUP.CMD
+on WORK therefore uses 4 KiB of allocated space.
 
-One directory entry describes up to 16 KiB on G1M or 32 KiB on G8M.
+One directory entry describes up to 16 KiB on G1M or 32 KiB on G2M and G8M.
 A larger file needs further entries. The directory occupies the first
-allocation blocks, 8 KiB on G1M or 16 KiB on G8M. An empty G8M volume
-therefore has 8,372,224 bytes free, 16 KiB less than 8 MiB.
+allocation blocks, 8 KiB on G1M or 16 KiB on G2M and G8M. An empty G2M volume
+such as WORK therefore has 2,080,768 bytes free, 16 KiB less than 2 MiB.
 
 The volume payload is an ordinary CP/M 2.2 directory and data area. A CP/M
 disk tool such as cpmtools can read a volume copied out of the image when
@@ -440,26 +443,32 @@ node tools/tecvol.mjs recipe dist/starter.recipe.json mystarter.img
 The recipe's volume list is:
 
 ```json
+"drives": 4,
 "volumes": [
-  { "geometry": "G1M", "label": "SYSTEM", "mount": "A" },
-  { "geometry": "G8M", "label": "WORK", "mount": "B" },
-  { "geometry": "G1M", "label": "PROJECTS", "mount": "C" },
-  { "geometry": "G1M", "label": "GAMES" },
-  { "geometry": "G1M", "label": "SPARE" }
+  { "geometry": "G2M", "label": "SYSTEM", "mount": "A" },
+  { "geometry": "G2M", "label": "WORK", "mount": "B" },
+  { "geometry": "G2M", "label": "ASM" },
+  { "geometry": "G2M", "label": "BASIC" },
+  { "geometry": "G2M", "label": "MON3" },
+  { "geometry": "G2M", "label": "GAMES" }
 ]
 ```
+
+`drives` asks for four drive slots, so C and D can take a volume with `CD`.
+A file's `drive` names the volume it goes on, so the core set appears on each
+volume that lists it.
 
 A file inside a component's `files` list has an entry such as this shell
 entry:
 
-<!-- Tecos with the sized DIR: the SHELL.SVC object of the generated dist/starter.recipe.json. -->
+<!-- Tecos a23d809: the SHELL.SVC object of the generated dist/starter.recipe.json. -->
 ```json
 {
   "name": "SHELL.SVC",
   "url": "files/SHELL.SVC",
-  "drive": "A",
-  "bytes": 4203,
-  "sha256": "2697cc8dc1ce4376ca0e52d552360d95bbfb39c34de40a1bc4fad1dbd735517f"
+  "drive": "SYSTEM",
+  "bytes": 3445,
+  "sha256": "2113f7d134695182662ec49570a6a32520b2a275a4eb8157c084a96923b9fad9"
 }
 ```
 

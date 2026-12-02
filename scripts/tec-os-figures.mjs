@@ -49,11 +49,11 @@ add('edit-build-run', 'From source text to a running program',
   ]);
 
 add('drive-volumes', 'Drive letters and volumes on one card',
-  'The starter card has SYSTEM, WORK, PROJECTS, GAMES and SPARE. Initially A maps SYSTEM, B maps WORK, C maps PROJECTS and D is empty. CD D:GAMES assigns the existing GAMES volume to D.', 292, [
+  'The starter card has SYSTEM, WORK, ASM, BASIC, MON3 and GAMES, and four drives. A maps SYSTEM, B maps WORK, and C and D start empty. CD D:GAMES assigns the existing GAMES volume to D.', 292, [
     rect(24, 16, 302, 252), text(175, 43, 'Volumes in one card container', 'head', 'middle'),
-    ...['SYSTEM', 'WORK', 'PROJECTS', 'GAMES', 'SPARE'].map((s, i) => text(58, 78 + i * 37, s)),
-    ...['A: SYSTEM', 'B: WORK', 'C: PROJECTS', 'D: GAMES'].flatMap((s, i) => [box(442, 54 + i * 49, s, [], 254, 36), arrow(199, 73 + i * 37, 434, 72 + i * 49)]),
-    text(442, 34, 'After CD D:GAMES', 'head'), note(287, 'SPARE remains unassigned. The files stay inside their volumes.')
+    ...['SYSTEM', 'WORK', 'ASM', 'BASIC', 'MON3', 'GAMES'].map((s, i) => text(58, 74 + i * 33, s)),
+    ...[['A: SYSTEM', 0], ['B: WORK', 1], ['C: empty', -1], ['D: GAMES', 5]].flatMap(([s, v], i) => [box(442, 54 + i * 49, s, [], 254, 36), ...(v < 0 ? [] : [arrow(199, 69 + v * 33, 434, 72 + i * 49)])]),
+    text(442, 34, 'After CD D:GAMES', 'head'), note(287, 'ASM, BASIC and MON3 stay unassigned. The files stay inside their volumes.')
   ]);
 
 add('bdos-layers', 'A program uses the BDOS and BIOS',

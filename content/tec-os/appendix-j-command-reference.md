@@ -430,38 +430,22 @@ that this service ignores (`b95b2a9:docs/mon3.md:44-45`).
 [Appendix H](appendix-h-service-file-format.md#the-execution-record)
 gives the record layout.
 
-`MON3.SVC` gives the `MON3>` line, which BDOS function 10 reads and the
-service converts to capitals. It takes three commands. Anything else prints
-`?`. The address forms below follow the later development component
-(`Tecos 1cded94eed6a077bd0cddea4554c2a2245c40a5a:docs/mon3.md:60-143`):
+`MON3.SVC` only installs: it registers the MON-3 service and returns to
+the prompt. `MRUN.COM` runs a MON-3 program under it:
 
 | Form | Operation |
 | --- | --- |
-| `LOAD [D:]NAME[.TYP] [ADDR]` | Load the file at `4000h`, or at `ADDR`, one to four hexadecimal digits, in whole records. Any type but `HEX` loads this way |
-| `LOAD [D:]NAME.HEX [ADDR]` | Load Intel HEX at its records' addresses; optional `ADDR` maps the lowest data address there, preserving gaps. Absolute addresses inside code are not relocated |
-| `GO [ADDR]` | Run the last good load, or the program at `ADDR`. While a write is pending, print `?` and run nothing |
-| `EXIT` | Restore page zero, reset the drives and warm boot to `A:SYSTEM>` |
+| `MRUN [D:]NAME.BIN [ADDR]` | Load the file in whole records at `4000h`, or at `ADDR`, one to four hexadecimal digits, then run it there |
+| `MRUN [D:]NAME.HEX [ADDR]` | Load Intel HEX at its records' addresses, or move the lowest data address to `ADDR` keeping the gaps, then run it from the lowest address loaded. Absolute addresses inside code are not relocated |
 
-After `LOAD NAME.BIN 2000`, bare `GO` starts at 2000h. BIN without
-an address still defaults to 4000h. HEX defaults to its lowest loaded
-address, moved with the data when a load base is given. No start address
-is taken from the file. `GO ADDR` chooses another address for one run. LOAD
-never runs automatically. A refused load clears readiness and leaves
-destination memory unchanged. All records and rebased ranges are checked
-before copying. A device error during the copy can leave partial data and
-ends the session; it is distinct from validation refusal. Data (00) and end
-of file (01) are the record types that load. A type 05 record is read and
-passed over: its checksum must be right, and it does not set where `GO`
-starts. Every other type is refused. The load address changes byte placement,
-not embedded machine-code addresses.
-
-The drive is A to P. The name has at most eight characters and the type
-three, and neither may hold `?` or `*`. Such a name is refused with `?`
-before it is looked up. `^C` at `MON3>` also ends the session. `EXIT` also
-removes the service when nothing was installed after it. Any other way out
-leaves it installed, and `MON3` enters it again without reading the card. [Chapter 5](05-drives-and-user-areas.md#a-mon-3-session)
-describes the session and
-[Appendix D](appendix-d-error-messages.md#the-mon-3-session) its messages.
+MRUN activates the service before it enters the program: MON-3's workspace
+as a reset leaves it, `RST 10h` at the service and MON-3's stack below
+`0880h`. When the program returns or warm boots, the prompt comes back with
+MON3 still installed. A load into page zero, `0800h–0EFFh` or above the
+TPA's top is refused and nothing runs; no start address is taken from a HEX
+file. [Chapter 5](05-drives-and-user-areas.md#a-mon-3-session) describes the
+service and [Appendix D](appendix-d-error-messages.md#the-mon-3-session) the
+messages (`tecos-mon3 d8b1666:README.md`).
 
 ## Programs on the starter card
 
@@ -469,7 +453,7 @@ The historical recovery-baseline starter card and browser page use the
 same thirteen files on A. This table retains that recipe revision14 scope.
 Nine are programs or sources used by name at the prompt. `SHELL.SVC`,
 `GLCD.SVC` and `STARTUP.CMD` provide startup setup. BAZC reads `BAZC.RTL`
-and HELLO3.BIN is built from HELLO3.ASM before loading it at `MON3>`
+and HELLO3.BIN is built from HELLO3.ASM before MRUN runs it
 (`57a8c38:tools/media.mjs:29-31`, `57a8c38:tools/media.mjs:203-231`,
 `57a8c38:tools/lib/starter.mjs:10-22`, `57a8c38:README.md:165-211`,
 `57a8c38:test/demo.test.mjs:1-4`, `57a8c38:test/starter.test.mjs:44-391`):
@@ -486,8 +470,8 @@ and HELLO3.BIN is built from HELLO3.ASM before loading it at `MON3>`
 | `TIMES.BAS` | BASIC source for `BAZC TIMES`, then `TIMES` |
 | `BOUNCE.BAS` | A sprite game for the PICO9918, which it needs. `BAZC BOUNCE`, then `BOUNCE`. Tap W, A, S and D, or the arrow keys, to steer and Q to quit |
 | `DEMO.ASM` | The source of DEMO. `TAS DEMO` builds DEMO.COM, then `DEMO` shows the LCD, the 7-segment digits, the 8 × 8 LEDs and the PICO9918. `TED DEMO.ASM` opens the source |
-| `MON3.SVC` | A resident service that runs MON-3 programs. `MON3.SVC` installs it and gives the `MON3>` line |
-| `HELLO3.ASM` | MON-3 example source. First `TAS HELLO3 HELLO3.BIN`, then `MON3.SVC`, `LOAD HELLO3.BIN` and `GO`. It writes the LCD and counts on the digits until Esc on the matrix keyboard, or AD on the keypad with Matrix off |
+| `MON3.SVC`, `MRUN.COM` | A resident service that runs MON-3 programs, and its runner. `MON3.SVC` installs it; `MRUN NAME.BIN` runs a program |
+| `HELLO3.ASM` | MON-3 example source. First `TAS HELLO3 HELLO3.BIN`, then `MON3.SVC` and `MRUN HELLO3.BIN`. It writes the LCD and counts on the digits until Esc on the matrix keyboard, or AD on the keypad with Matrix off |
 | `SHELL.SVC` | The shell, a resident service: recall, CD, DIR with sizes, COPY, DEL, SERVICES, CLS, ECHO, PAUSE, the `[more]` pause, lines of several commands and `.CMD` scripts |
 | `GLCD.SVC` | The graphics LCD console driver, a resident service |
 | `STARTUP.CMD` | The startup file, holding the lines `SHELL.SVC` and `GLCD.SVC` |
@@ -496,10 +480,10 @@ and HELLO3.BIN is built from HELLO3.ASM before loading it at `MON3>`
 with data checksums and EOF. Later origins must move forward. Explicit fill
 remains data; no entry or extended-address record is invented. Other output
 and debug conventions remain. For example, `TAS PIC PIC.HEX`, then
-`MON3.SVC`, `LOAD PIC.HEX` and `GO` runs at the file's lowest loaded address;
-`LOAD PIC.HEX 5000` maps that lowest address to 5000h. Use position-independent
+`MON3.SVC` and `MRUN PIC.HEX` runs at the file's lowest loaded address;
+`MRUN PIC.HEX 5000` maps that lowest address to 5000h. Use position-independent
 code or assemble for the intended destination: moving bytes does not
-relocate embedded addresses. `GO ADDR` remains a one-run entry override
+relocate embedded addresses
 (`Thorium 7a217f96c76f11641af3fa0b22d0b34be6e2a467:docs/language.md:167-185`,
 `Tecos 54f1b102f7031d563c13c465747bc92157c803da:test/tas-hex.test.mjs:105-137`).
 

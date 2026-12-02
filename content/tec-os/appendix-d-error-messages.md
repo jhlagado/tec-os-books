@@ -411,21 +411,20 @@ error 03 without a line or column
 
 ## The MON-3 session
 
-`MON3.SVC` prints these when typing `MON3.SVC` enters it or in a session at
-`MON3>`. [Chapter 5](05-drives-and-user-areas.md#a-mon-3-session) describes
-the session. A refused entry prints `MON3.SVC?` and sets FF00h, for the
-causes that [Appendix J](appendix-j-command-reference.md#resident-services)
-gives for entering a service.
+`MRUN.COM` prints these when it cannot run a MON-3 program under
+`MON3.SVC`. [Chapter 5](05-drives-and-user-areas.md#a-mon-3-session) describes
+the service and the runner. `MON3.SVC` itself only installs: a refused
+install prints `MON3.SVC?` and sets FF00h, for the causes that
+[Appendix J](appendix-j-command-reference.md#resident-services) gives for a
+service.
 
 | Message | Cause | Action | See |
 | --- | --- | --- | --- |
-| `?` | The `MON3>` line is not `LOAD`, `GO` or `EXIT` in a form they take. For `LOAD`: a drive beyond P, a name or type too long or holding `?` or `*`, a file not found or empty, bytes outside `0100h` to the BDOS entry's page or inside `0800h–08FFh`, or a fault anywhere in a HEX file. `GO` with no address prints it when no load has ended well. `GO` also prints it, and runs nothing, while a card write is pending. A refused load writes nothing and leaves nothing runnable. | Correct the line, the file or the address. After `Write pending`, resolve the card's refusal; `GO` runs again once the console shows `Cache clear`. | [Chapter 5](05-drives-and-user-areas.md#a-mon-3-session), `b95b2a9:docs/mon3.md:61-98`, `Tecos 1cded94eed6a077bd0cddea4554c2a2245c40a5a:docs/mon3.md:117-124` |
-| `RST nn held: UNLOAD or reset` | At entry a restart slot from `08h` to `30h` holds a `JP`: a service's claim, or a jump into ROM that a program left. The entry is refused with return code FF00h and nothing changed. | `UNLOAD` the service that holds the slot, or reset. | `b95b2a9:docs/mon3.md:198-201` |
-| `RST 38 held: no interrupts` | `0038h` held a `JP` at entry, which the session leaves alone. A program's interrupts through MON-3's `USER_INT` are not delivered. | The session runs without them. | `b95b2a9:docs/mon3.md:185`, `b95b2a9:docs/mon3.md:232` |
-| `MON3 active` | A program in a session called the service's entry. The call returns to the program with FF00h. | None. | `b95b2a9:docs/mon3.md:202-203` |
-| `BRK nnnn` | The program ran `RST 30h`, MON-3's breakpoint. The session prints `BRK` with the address and returns to `MON3>`. There is no resume. | None: the session is at `MON3>`. | `b95b2a9:docs/mon3.md:138-140`, `b95b2a9:docs/mon3.md:231` |
-| `Tables damaged: EXIT and reset` | After the program returned, the checksum over the service and Tecos's RAM BIOS table differed from the one `GO` took. Every later `LOAD` prints it again and is refused without opening the file, and each re-entry prints it. `GO` and `EXIT` still run. | `EXIT`, then press reset, which also removes the service. | `b95b2a9:docs/mon3.md:146-160`, `b95b2a9:drivers/mon3.asm:1191-1192` |
-| MON-3's error display on the digits | The program called an `RST 10h` or `RST 18h` function that the session does not build, or a number beyond MON-3's calls. The call's outputs are not written. | Press a key. The call returns to the program as a key press would. | [Chapter 5](05-drives-and-user-areas.md#a-mon-3-session), `b95b2a9:docs/mon3.md:227-228`, `b95b2a9:docs/mon3.md:264-274`, `b95b2a9:docs/mon3.md:320-329` |
+| `MRUN name.BIN [hex address] or name.HEX [hex address]` | MRUN was given no file, or a line it cannot read. | Name a BIN or HEX file, with a hexadecimal load address if it should not go where its format puts it. | `tecos-mon3 d8b1666:src/mrun.asm:106` |
+| `Install MON3.SVC with interface version 2 or later.` | No MON3 service is installed, or an older one is. | Type `MON3.SVC`, then the MRUN line again. | `tecos-mon3 d8b1666:src/mrun.asm:107` |
+| `MON3 could not load the image at the requested address.` | The file is missing, holds a wildcard, has a bad HEX record, or would load into page zero, `0800h–0EFFh` or above the TPA's top. Nothing runs; a card error while copying can leave part of an image. | Correct the name, the file or the address. | `tecos-mon3 d8b1666:src/mrun.asm:108`, `tecos-mon3 d8b1666:README.md:28-40` |
+| `MON3 could not activate RST 10h.` | Another handler holds the restart slot at `0010h`. | `UNLOAD` the service that holds it, or reset. | `tecos-mon3 d8b1666:src/mrun.asm:109` |
+| MON-3's error display on the digits | The program called an `RST 10h` function the service does not provide. | Press a key. The call returns to the program as a key press would. | `tecos-mon3 d8b1666:README.md` |
 
 ## Lines that report no fault
 

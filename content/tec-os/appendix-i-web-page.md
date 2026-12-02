@@ -121,8 +121,8 @@ which its STARTUP.CMD loads, TIMES.BAS, BAZC.COM and BAZC.RTL for
 | --- | --- |
 | `DEMO.ASM` | The source of DEMO, with no include file. `TAS DEMO` builds DEMO.COM and `DEMO` then runs it, showing the LCD, the digits, the 8 × 8 LEDs and the PICO9918, as [Chapter 12](12-use-the-boards-devices.md) describes. `TED DEMO.ASM` opens the source |
 | `BOUNCE.BAS` | A BASIC sprite game for the PICO9918. `BAZC BOUNCE` compiles it and `BOUNCE` runs it. Tap W, A, S and D, or the arrow keys, to steer and Q to quit |
-| `MON3.SVC` | Runs MON-3 programs. `MON3.SVC` gives `MON3>`, as [Chapter 5](05-drives-and-user-areas.md#a-mon-3-session) describes |
-| `HELLO3.ASM` | A MON-3 program's source. At the CP/M prompt, `TAS HELLO3 HELLO3.BIN` builds its binary; then enter `MON3.SVC`. At `MON3>`, `LOAD HELLO3.BIN` and `GO` write four lines on the LCD and count on the digits. With the matrix keyboard enabled, as on this page, Esc returns to `MON3>`. With the Matrix switch off, AD on the keypad does. `EXIT` returns to `A:SYSTEM>` |
+| `MON3.SVC`, `MRUN.COM` | Run MON-3 programs: `MON3.SVC` installs the service and `MRUN NAME.BIN` runs a program under it, as [Chapter 5](05-drives-and-user-areas.md#a-mon-3-session) describes |
+| `HELLO3.ASM` | A MON-3 program's source. At the CP/M prompt, `TAS HELLO3 HELLO3.BIN` builds its binary; then `MON3.SVC` and `MRUN HELLO3.BIN` write four lines on the LCD and count on the digits. With the matrix keyboard enabled, as on this page, Esc returns to the prompt. With the Matrix switch off, AD on the keypad does |
 
 The card does not hold DEMO.COM until you build it. BOUNCE needs the
 PICO9918 and draws through `CALL`, as Chapter 3 explains

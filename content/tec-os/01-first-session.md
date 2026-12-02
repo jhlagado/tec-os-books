@@ -298,12 +298,12 @@ widths, for source lines wider than 40 columns.
 
 Programs written for the TEC-1G's MON-3 monitor use a separate service.
 First put the MON3 volume on A with `CD A:MON3`, then build the supplied
-HELLO3.ASM with `TAS HELLO3 HELLO3.BIN`. Then `MON3.SVC` installs the service and displays
-`MON3>`. At this prompt, `LOAD HELLO3.BIN` loads the binary you built and
-`GO` runs it. HELLO3 prints four lines on the 20 × 4 LCD through MON-3's
-calls, then beeps:
+HELLO3.ASM with `TAS HELLO3 HELLO3.BIN`. `MON3.SVC` installs the service
+and returns to the prompt, and `MRUN HELLO3.BIN` loads the binary you built
+at 4000h and runs it under the service. HELLO3 prints four lines on the
+20 × 4 LCD through MON-3's calls, then beeps:
 
-<!-- Tecos 90ec6e83, ROM 55997dbc, starter card 48a9309f: node tools/capture.mjs --board pico --lcd 'CD A:MON3' 'TAS HELLO3 HELLO3.BIN' '@start MON3.SVC' '@start LOAD HELLO3.BIN' '@start GO' '@run 100'. The LCD's four rows, trailing spaces removed. -->
+<!-- Tecos a23d809, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --lcd 'CD A:MON3' 'TAS HELLO3 HELLO3.BIN' 'MON3.SVC' '@start MRUN HELLO3.BIN' '@run 100'. The LCD's four rows, trailing spaces removed. -->
 ```text
 MON-3 ON TECOS
 LCD BY RST 10H
@@ -313,10 +313,11 @@ KEY BEEPS, AD QUITS
 
 HELLO3 then counts on the digits. A keypress sounds a beep and displays
 its code on the right two digits. With the Matrix switch enabled, the
-service reads the matrix keyboard, so Esc ends the program and returns
-to `MON3>`. With that switch off, AD on the keypad ends it. `EXIT` returns
-to the prompt, `A:MON3>`. The starter supplies the source. The binary is the file
-you built above. [Chapter 5](05-drives-and-user-areas.md) explains
-the service and its reserved memory.
+service reads the matrix keyboard, so Esc ends the program; with that
+switch off, AD on the keypad ends it. Either returns to the prompt,
+`A:MON3>`, with the service still installed for the next `MRUN`. The
+starter supplies the source. The binary is the file you built above.
+[Chapter 5](05-drives-and-user-areas.md) explains the service and its
+reserved memory.
 
-_Screens checked against Tecos `90ec6e83` on the starter card in the emulated TEC-1G, 29 November 2026._
+_The MON-3 screen was checked against Tecos `a23d809` on the starter card in the emulated TEC-1G, 2 December 2026._
