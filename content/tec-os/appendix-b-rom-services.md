@@ -568,7 +568,12 @@ BACK:	DB	"????"		; PICORD fills these four
 
 The following host-model run writes and reads back VRAM through the ROM
 console's PICO record. It is not a physical-board result. Its preparation
-is Chapter 14's `svc.img`, ABI.INC and HWLIB.ASM.
+is Chapter 14's `svc.img`, which holds ABI.INC and HWLIB.ASM, with VTEST's
+source beside them:
+
+```sh
+node tools/tecvol.mjs put svc.img B vtest.asm --text
+```
 
 <!-- Tecos 57a8c38: node tools/capture.mjs --card svc.img --board pico B: 'TAS VTEST' VTEST. Complete captured console transcript. -->
 ```text

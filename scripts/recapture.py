@@ -14,7 +14,10 @@ node --input-type, tecvol create, put or era) are run in order, as the reader ty
 the Tecos checkout's tools, dist and programs (inside its build folder) and
 every listing in the book
 whose first line is `; NAME:`, `; NAME.ASM:` or `; NAME.SVC:`, saved as name.asm. A capture
-after such a block uses the card it made. A chapter in PRELUDE first runs
+after such a block uses the card it made. A block whose comment says it is
+host-tool output is compared with what the sh block just above it printed,
+standard error after standard output; sh blocks that only read a card with
+tecvol (dir, info, verify, get) are run for that. A chapter in PRELUDE first runs
 another chapter's section, for a card made there. Each block is reported as:
 
   identical      the output is the block, byte for byte
@@ -62,8 +65,13 @@ def norm(lines):
 LISTING = re.compile(r'^```asm\n; ([A-Z][A-Z0-9]*)(?:\.(?:SVC|ASM))?(?: [A-Z]+)?:', re.M)
 SETUP = re.compile(r'dist/starter\.img|tecvol\.mjs (create|put|era)|^printf .*>|node --input-type|^cp ', re.M)
 # A chapter that uses a card another chapter's section makes: its sh blocks run first.
-PRELUDE = {
+READER_CARDS = ('saved-banner-card.img',)
+READS = re.compile(r'tecvol\.mjs (dir|info|verify|get)')
+HOST = re.compile(r'^<!--\s*(.*?)[:,]\s*[Hh]ost-tool output\b.*-->\s*$')
+PRELUDE = {  # a heading of None runs the whole chapter's setup
     '10-read-and-write-a-file.md': ('27-build-the-rom-and-media.md', '## HELLO through TED and TAS'),
+    'appendix-b-rom-services.md': ('14-write-a-resident-service.md', None),
+    'appendix-h-service-file-format.md': ('14-write-a-resident-service.md', None),
 }
 NEVER = re.compile(r'\binstall\b|/dev/|\bnpm\b|\bgit\b|\brm\b')
 
@@ -79,7 +87,7 @@ def listings(book):
     return found
 
 
-def workdir(tecos, files):
+def workdir(tecos, files, cards):
     # Inside the checkout's ignored build folder: tools that resolve includes
     # against the repository root, as makeSvc does, then see the chapter's
     # files as the reader's, who runs them from that root.
@@ -88,6 +96,9 @@ def workdir(tecos, files):
     for name in ('tools', 'dist', 'programs', 'test', 'src', 'host', 'format'):
         os.symlink(os.path.join(tecos, name), os.path.join(work, name))
     os.mkdir(os.path.join(work, 'build'))
+    for name in READER_CARDS:  # a card the reader brings, never made by a chapter
+        if os.path.exists(os.path.join(cards, name)):
+            os.symlink(os.path.join(cards, name), os.path.join(work, name))
     for name, text in files.items():  # where a recipe saves them: the root or build/
         open(os.path.join(work, name), 'w').write(text)
         open(os.path.join(work, 'build', name), 'w').write(text)
@@ -95,12 +106,17 @@ def workdir(tecos, files):
 
 
 def setup(block, work):
-    """Run a chapter's card-making sh block; None, or the error."""
+    """Run a chapter's sh block that makes a card or reads one with tecvol.
+    Returns (the error or None, the lines it printed, standard error after
+    standard output, or None when the block was not run)."""
     text = '\n'.join(block)
-    if not SETUP.search(text) or NEVER.search(text):
-        return None
+    if not (SETUP.search(text) or READS.search(text)) or NEVER.search(text):
+        return None, None
     p = subprocess.run(['bash', '-c', text], cwd=work, capture_output=True, text=True, timeout=300)
-    return None if p.returncode == 0 else why(p.stderr)
+    printed = (p.stdout + p.stderr).rstrip('\n').split('\n') if (p.stdout + p.stderr).strip() else []
+    if p.returncode and not READS.search(text):
+        return why(p.stderr), printed
+    return None, printed
 
 
 def why(stderr):
@@ -170,23 +186,46 @@ def main():
         name = os.path.basename(path)
         if only and name not in only:
             continue
-        work = workdir(a.tecos, files)
+        work = workdir(a.tecos, files, a.cards)
         if name in PRELUDE:
             other, heading = PRELUDE[name]
             text = open(os.path.join(a.book, other)).read()
-            section = text[text.index(heading + '\n'):]
-            section = section[:section.find('\n## ', 1) % (len(section) + 1)]
+            section = text if heading is None else text[text.index(heading + '\n'):]
+            if heading is not None:
+                section = section[:section.find('\n## ', 1) % (len(section) + 1)]
             for block in re.findall(r'^```sh\n(.*?)^```$', section, re.S | re.M):
-                err = setup(block.rstrip('\n').split('\n'), work)
+                err, _ = setup(block.rstrip('\n').split('\n'), work)
                 if err:
                     report.append(('error', f'{name}:0', f'{other} setup: ' + err))
-        i, changed, shift = 0, False, 0  # shift: lines added above, so `where` is the file's own line
+        i, changed, shift, printed = 0, False, 0, None  # shift: lines added above, so `where` is the file's own line
         while i < len(lines):
             if lines[i] == '```sh':
                 j = lines.index('```', i + 1)
-                err = setup(lines[i + 1:j], work)
+                err, printed = setup(lines[i + 1:j], work)
                 if err:
                     report.append(('error', f'{name}:{i + 1 - shift}', 'setup: ' + err))
+                i = j + 1
+                continue
+            h = HOST.match(lines[i])
+            if h and i + 1 < len(lines) and lines[i + 1].startswith('```'):
+                # Host-tool output: the lines the sh block above printed.
+                j = lines.index('```', i + 2)
+                where = f'{name}:{i + 1 - shift}'
+                old = lines[i + 2:j]
+                if printed is None:
+                    report.append(('error', where, 'host-tool output: the block above was not run'))
+                else:
+                    state = 'identical' if old == printed else 'changed'
+                    report.append((state, where, 'host-tool output'))
+                    if a.diff and state == 'changed':
+                        print(f'--- {where}')
+                        print('\n'.join(difflib.unified_diff(old, printed, 'book', 'now', n=1, lineterm='')))
+                    if a.apply and (state == 'identical' or where in force):
+                        lines[i] = f'<!-- {a.pin}: host-tool output of the command above. -->'
+                        lines[i + 2:j] = printed
+                        shift += len(printed) - (j - i - 2)
+                        j = i + 2 + len(printed)
+                        changed = True
                 i = j + 1
                 continue
             m = RECIPE.match(lines[i])

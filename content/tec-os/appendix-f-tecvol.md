@@ -139,7 +139,7 @@ Successful creation prints nothing.
 node tools/tecvol.mjs info build/my.img
 ```
 
-<!-- Tecos 57a8c38: Host-tool output; exact raw receipts in Origo book-recovery-host. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: host-tool output of the command above. -->
 ```text
 container: format 1.0, 22528 blocks (11534336 bytes), 3 volume(s)
   A: SYSTEM      id 1 G1M start 2048 rw 0 file(s), 1040384 bytes free
@@ -164,16 +164,15 @@ healthy-card example (`b95b2a9:tools/tecvol.mjs:117-136`,
 `verify IMAGE` uses the same report as `info` but returns status 1 when it
 finds a directory problem. `info` does not fail solely for those reported
 problems. Both commands reject a malformed container before reporting its
-volumes. In this header-check example the command returns status 1 after
-`dd` prints its own stderr report:
+volumes. In this header-check example the command returns status 1:
 
 ```sh
 cp dist/starter.img build/badsum.img
-printf 'X' | dd of=build/badsum.img bs=1 seek=25 conv=notrunc
+printf 'X' | dd of=build/badsum.img bs=1 seek=25 conv=notrunc status=none
 node tools/tecvol.mjs verify build/badsum.img
 ```
 
-<!-- Tecos 57a8c38: Host-tool output; exact raw receipts in Origo book-recovery-host. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: host-tool output of the command above. -->
 ```text
 tecvol: header checksum mismatch
 ```
@@ -190,30 +189,28 @@ directory is:
 node tools/tecvol.mjs dir dist/starter.img A
 ```
 
-<!-- Tecos with the sized DIR (ROM 41c87b73, starter card 7c5c6202): host-tool output of the command above. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: host-tool output of the command above. -->
 ```text
- 0 BAZC.COM        13440
- 0 BAZC.RTL        13056
- 0 BOUNCE.BAS       5376
- 0 CAVERNS.BAS     27264
- 0 CAVERNS.TXT      4864
- 0 DEMO.ASM        15360
+ 0 BAZ.COM         22272
+ 0 BAZC.COM        13824
+ 0 BAZC.RTL        13568
+ 0 DIGTONE.INC      1024
  0 GLCD.SVC          896
- 0 HELLO3.ASM       2176
- 0 MON3.SVC         5248
- 0 SAMPLE.ASM       4608
- 0 SHELL.SVC        4224
+ 0 MON3.SVC         3200
+ 0 MRUN.COM          640
+ 0 SAMPLE.ASM       4480
+ 0 SHELL.SVC        3456
  0 STARTUP.CMD       128
- 0 TAS.COM         11136
- 0 TED.COM         12416
+ 0 TAS.COM         11264
+ 0 TBUG.HLP         4224
+ 0 TBUG.SVC        11136
+ 0 TED.COM         16256
  0 TIMES.BAS         640
 ```
 
-In this image SHELL.SVC is 4,203 bytes in `dist/files` and occupies 33
-records, 4,224 bytes, on the card. The fifteen files are those of
-`Tecos 02c98077b680e789e5c9d6e5f8bc4cc1e09f6fe5:tools/media.mjs:219-249` and
-`Tecos 02c98077b680e789e5c9d6e5f8bc4cc1e09f6fe5:tools/lib/starter.mjs:11-22`, and STARTUP.CMD holds `SHELL.SVC` and
-`GLCD.SVC` (`Tecos 02c98077b680e789e5c9d6e5f8bc4cc1e09f6fe5:test/starter.test.mjs:44-52`).
+In this image SHELL.SVC is 3,445 bytes in `dist/files` and occupies 27
+records, 3,456 bytes, on the card. The fifteen files are SYSTEM's in
+`c8683f8:tools/media.mjs`, and STARTUP.CMD holds `SHELL.SVC` and `GLCD.SVC`.
 
 ## put
 
@@ -248,7 +245,7 @@ Copying to the read-only volume fails without changing the image:
 node tools/tecvol.mjs put build/my.img ARCHIVE build/hello.txt
 ```
 
-<!-- Tecos 57a8c38: Host-tool output; exact raw receipts in Origo book-recovery-host. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: host-tool output of the command above. -->
 ```text
 tecvol: volume is read-only
 ```
@@ -259,7 +256,7 @@ The invalid user value is rejected with status 2 before opening the image:
 node tools/tecvol.mjs put build/my.img A build/hello.txt --user 1.5
 ```
 
-<!-- Tecos 57a8c38: Host-tool output; exact raw receipts in Origo book-recovery-host. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: host-tool output of the command above. -->
 ```text
 tecvol: --user "1.5": a user number 0 to 15
 usage: tecvol create|info|verify|dir|put|get|era|recipe|install ... (see tools/tecvol.mjs)
@@ -283,7 +280,7 @@ and block in the error (`b95b2a9:tools/lib/cpmfs.mjs:128-150`).
 node tools/tecvol.mjs get build/my.img A HELLO.TXT --text
 ```
 
-<!-- Tecos 57a8c38: Host-tool output; exact raw receipts in Origo book-recovery-host. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: host-tool output of the command above. -->
 ```text
 hello
 world
@@ -301,7 +298,7 @@ node tools/tecvol.mjs era build/my.img B TAS.COM
 node tools/tecvol.mjs era build/my.img B TAS.COM --user 3
 ```
 
-<!-- Tecos 57a8c38: Host-tool output; exact raw receipts in Origo book-recovery-host. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: host-tool output of the command above. -->
 ```text
 tecvol: TAS.COM not found
 usage: tecvol create|info|verify|dir|put|get|era|recipe|install ... (see tools/tecvol.mjs)
@@ -318,7 +315,7 @@ node tools/tecvol.mjs era build/my.img B NOTE.TXT
 node tools/tecvol.mjs era build/my.img B NOTE.TXT --force
 ```
 
-<!-- Tecos 57a8c38: Host-tool output; exact raw receipts in Origo book-recovery-host. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: host-tool output of the command above. -->
 ```text
 tecvol: 0/NOTE.TXT is read-only
 tecvol: 0/NOTE.TXT is read-only
@@ -358,10 +355,10 @@ node tools/tecvol.mjs recipe dist/starter.recipe.json build/book-fresh.img
 sha256sum build/book-fresh.img dist/starter.img
 ```
 
-<!-- Tecos 57a8c38: Host-tool output; exact raw receipts in Origo book-recovery-host. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: host-tool output of the command above. -->
 ```text
-b11cd5b0504ae93ad2dd57db2ed0dbce8684ca80c607c5332d0c5e0fc701ebb7  build/book-fresh.img
-b11cd5b0504ae93ad2dd57db2ed0dbce8684ca80c607c5332d0c5e0fc701ebb7  dist/starter.img
+9d2233250a5ba88a00026593b07aa7ffdb23ba22e10193411de335ab7cdf6a05  build/book-fresh.img
+9d2233250a5ba88a00026593b07aa7ffdb23ba22e10193411de335ab7cdf6a05  dist/starter.img
 ```
 
 The same recipe and matching inputs produce the same image bytes.
@@ -401,30 +398,30 @@ The final directory is:
 node tools/tecvol.mjs dir build/my.img A
 ```
 
-<!-- Tecos with the sized DIR (SHELL.SVC 2697cc8d): host-tool output of the command above. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: host-tool output of the command above. -->
 ```text
  0 HELLO.TXT         128
- 0 SHELL.SVC        4224
+ 0 SHELL.SVC        3456
  0 STARTUP.CMD       128
 ```
 
 The same card's Tecos capture reads the text and lists all volumes:
 
-<!-- Tecos with the sized DIR (ROM c9586263, starter card 1cdc614e): node tools/capture.mjs --card build/my.img DIR 'TYPE HELLO.TXT' 'CD ?'. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card build/my.img DIR 'TYPE HELLO.TXT' 'CD ?'. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>DIR
 
 HELLO.TXT        128
-SHELL.SVC       4224
+SHELL.SVC       3456
 STARTUP.CMD      128
-3 files, 4480 bytes
-1030144 free on A:SYSTEM
+3 files, 3712 bytes
+1032192 free on A:SYSTEM
 A:SYSTEM>TYPE HELLO.TXT
 hello
 world

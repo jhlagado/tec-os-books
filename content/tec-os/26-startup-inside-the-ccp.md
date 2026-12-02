@@ -174,17 +174,16 @@ node tools/tecvol.mjs put dollar.img A startup.cmd --text
 node tools/tecvol.mjs put dollar.img A 'NOTE$.TXT' --text
 ```
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card dollar.img. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card dollar.img. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>TYPE NOTE
+A:SYSTEM>TYPE NOTE
 It ran whole.
 
-A>
+A:SYSTEM>
 ```
 
 Installing the shell first changes only the echo mechanism in this
@@ -196,14 +195,13 @@ cp dollar.img dollar2.img
 node tools/tecvol.mjs put dollar2.img A startup.cmd --text
 ```
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card dollar2.img. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card dollar2.img. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 A: SYSTEM
 B: WORK
-C: PROJECTS
 
-A>SHELL.SVC
+A:SYSTEM>SHELL.SVC
 
 A:SYSTEM>TYPE NOTE$.TXT
 It ran whole.

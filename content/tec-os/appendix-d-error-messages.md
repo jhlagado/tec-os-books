@@ -267,7 +267,7 @@ PICO installable, so its next attempt still leaves no service installed.
 GLCD installs and selects its console. `SERVICES` also fails because that
 command requires the shell:
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card old.img --board glcd 'REN PICO.SVC=PICO.DRV' 'REN GLCD.SVC=GLCD.DRV' PICO.SVC GLCD.SVC CON SERVICES. Complete captured console transcript. -->
+<!-- Tecos 57a8c38, historical: node tools/capture.mjs --card old.img --board glcd 'REN PICO.SVC=PICO.DRV' 'REN GLCD.SVC=GLCD.DRV' PICO.SVC GLCD.SVC CON SERVICES. Complete captured console transcript. -->
 ```text
 TEC-OS 0.1 for TEC-1G
 A: SYSTEM

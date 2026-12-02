@@ -41,13 +41,13 @@ followed by two descriptors.
 od -A x -t x1 -N 96 dist/starter.img
 ```
 
-<!-- Tecos 57a8c38: Host-tool output; exact raw receipts in Origo book-recovery-host. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: host-tool output of the command above. -->
 ```text
-000000 54 45 43 4f 53 56 4f 4c 01 01 00 02 20 00 05 00
-000010 00 68 00 00 77 12 04 00 00 00 00 00 00 00 00 00
-000020 01 00 00 00 00 08 00 00 00 08 00 00 02 00 00 00
+000000 54 45 43 4f 53 56 4f 4c 01 01 00 02 20 00 06 00
+000010 00 68 00 00 7e 15 04 00 00 00 00 00 00 00 00 00
+000020 01 00 00 00 00 08 00 00 00 10 00 00 03 00 00 00
 000030 53 59 53 54 45 4d 20 20 20 20 20 00 00 00 00 00
-000040 02 00 00 00 00 10 00 00 00 40 00 00 01 00 01 00
+000040 02 00 00 00 00 18 00 00 00 10 00 00 03 00 01 00
 000050 57 4f 52 4b 20 20 20 20 20 20 20 00 00 00 00 00
 000060
 ```
@@ -61,13 +61,13 @@ The header's fields (`format/format.json`, `header`):
 | 9 | 1 | Minor version, 0 or 1 | 1 |
 | 10 | 2 | Header bytes, 512 | `0200h` |
 | 12 | 2 | Descriptor bytes, 32 | `0020h` |
-| 14 | 2 | Number of volumes | 5 |
+| 14 | 2 | Number of volumes | 6 |
 | 16 | 4 | Container length in blocks | `00006800h`, 26,624 |
-| 20 | 2 | Checksum | `1277h` |
+| 20 | 2 | Checksum | `157Eh` |
 | 22 | 1 | 1.1: drive count, 0 to 4. 0 in 1.0 | 4 |
 | 23 | 2 | 1.1: table sum. 0 in 1.0 | 0 |
 | 25 | 7 | Reserved, 0 | 0 |
-| 32 | 32 each | The first 15 volume descriptors | 5 |
+| 32 | 32 each | The first 15 volume descriptors | 6 |
 
 The header checksum covers all 512 bytes of block 0 except its own two bytes. It
 is a 16-bit sum, including the descriptors as well as the header fields
@@ -94,7 +94,7 @@ Each descriptor is 32 bytes (`format/format.json`, `descriptor`):
 | 0 | 4 | Volume id: not 0 and different from every other volume's |
 | 4 | 4 | Start block: not 0, a multiple of 8 |
 | 8 | 4 | Length in blocks: the geometry's payload exactly |
-| 12 | 1 | Geometry id: 1 for G8M, 2 for G1M |
+| 12 | 1 | Geometry id: 1 for G8M, 2 for G1M, 3 for G2M |
 | 13 | 1 | Flags: bit 0 read-only. Other bits 0 |
 | 14 | 1 | Drive: 0 to 3 for A to D, `FFh` for none |
 | 15 | 1 | Reserved: written zero, never read |
@@ -102,9 +102,9 @@ Each descriptor is 32 bytes (`format/format.json`, `descriptor`):
 | 27 | 5 | Reserved, 0 |
 
 The starter card's first descriptor, at `20h`, is volume 1, starting at block
-`0800h` (2,048), 2,048 blocks long, geometry 2, not read-only, on drive A,
+`0800h` (2,048), 4,096 blocks long, geometry 3, G2M, not read-only, on drive A,
 labelled `SYSTEM`. Its second, at `40h`, is volume 2,
-starting at block `1000h` (4,096), 16,384 blocks long, geometry 1, on drive B,
+starting at block `1800h` (6,144), 4,096 blocks long, geometry 3, on drive B,
 labelled `WORK`.
 
 A drive letter identifies the volume currently assigned to that drive.
@@ -205,14 +205,14 @@ writeFileSync("build/swapped.img", img);
 node tools/tecvol.mjs verify build/swapped.img
 ```
 
-<!-- Tecos 57a8c38: Host-tool output; exact raw receipts in Origo book-recovery-host. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: host-tool output of the command above. -->
 ```text
 tecvol: volume 1: not after volume 0
 ```
 
-<!-- Tecos 57a8c38: node tools/capture.mjs --card build/swapped.img. Complete captured console transcript. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card build/swapped.img. Complete captured console transcript. -->
 ```text
-TEC-OS 0.1 for TEC-1G
+Tecos 0.1 for TEC-1G
 No volume mounted, error 28
 R retry>
 ```
@@ -231,7 +231,7 @@ card and `tecvol create` rejects a volume on drive C with `--drives 2`:
 node tools/tecvol.mjs create build/drv2.img --volume G1M:SYSTEM:A --volume G1M:EXTRA:C --drives 2
 ```
 
-<!-- Tecos 57a8c38: Host-tool output; exact raw receipts in Origo book-recovery-host. -->
+<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: host-tool output of the command above. -->
 ```text
 tecvol: volume 1: drive C is past the card's 2 drive(s)
 ```
@@ -256,16 +256,17 @@ also leaves reserved bytes unchecked.
 
 ## The geometries
 
-Both geometries use 128-byte records and 64 records per track
+The three geometries use 128-byte records and 64 records per track
 (`format/format.json`, `geometries`). Record `r` starts at byte `128 × r`
 in the volume's payload so four records share a 512-byte card block.
-Neither geometry has reserved tracks, sector skew or a directory check
+No geometry has reserved tracks, sector skew or a directory check
 vector. The card is not removable media in CP/M's sense.
 
 | Id | Name | Payload | Blocks | Allocation block | Directory entries | Allocation vector |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
 | 1 | G8M | 8 MiB | 16,384 | 4 KiB | 512 | 256 bytes |
 | 2 | G1M | 1 MiB | 2,048 | 2 KiB | 256 | 64 bytes |
+| 3 | G2M | 2 MiB | 4,096 | 4 KiB | 512 | 64 bytes |
 
 The allocation vector is the drive's map of free space in Tecos's memory,
 one bit for each allocation block. Its size is `floor(DSM / 8) + 1` bytes.
@@ -275,23 +276,23 @@ particular card.
 Their disk parameter blocks, emitted into generated `src/gen/geom.asm`
 by `b95b2a9:tools/build.mjs:123-134`:
 
-| Field | G8M | G1M | Meaning |
-| --- | ---: | ---: | --- |
-| SPT | 64 | 64 | Records per track |
-| BSH | 5 | 4 | Block shift: an allocation block is 128 × 2^BSH bytes |
-| BLM | 31 | 15 | Block mask, 2^BSH − 1 |
-| EXM | 1 | 0 | Extent mask |
-| DSM | 2,047 | 511 | The highest allocation block number |
-| DRM | 511 | 255 | The highest directory entry number |
-| AL0 | `F0h` | `F0h` | The allocation blocks the directory takes: the first four |
-| AL1 | 0 | 0 | |
-| CKS | 0 | 0 | No check vector |
-| OFF | 0 | 0 | No reserved tracks |
+| Field | G8M | G1M | G2M | Meaning |
+| --- | ---: | ---: | ---: | --- |
+| SPT | 64 | 64 | 64 | Records per track |
+| BSH | 5 | 4 | 5 | Block shift: an allocation block is 128 × 2^BSH bytes |
+| BLM | 31 | 15 | 31 | Block mask, 2^BSH − 1 |
+| EXM | 1 | 0 | 1 | Extent mask |
+| DSM | 2,047 | 511 | 511 | The highest allocation block number |
+| DRM | 511 | 255 | 511 | The highest directory entry number |
+| AL0 | `F0h` | `F0h` | `F0h` | The allocation blocks the directory takes: the first four |
+| AL1 | 0 | 0 | 0 | |
+| CKS | 0 | 0 | 0 | No check vector |
+| OFF | 0 | 0 | 0 | No reserved tracks |
 
 Each directory occupies four allocation blocks. G8M's 512 entries of
 32 bytes occupy 16 KiB or four 4-KiB blocks. G1M's 256 entries occupy
-8 KiB or four 2-KiB blocks. Those four blocks come from the volume's
-2,048 allocation blocks on G8M or 512 on G1M.
+8 KiB or four 2-KiB blocks. G2M's are laid out as G8M's. Those four blocks
+come from the volume's 2,048 allocation blocks on G8M or 512 on G1M and G2M.
 
 The ROM's geometry table has 6 bytes for each geometry in generated
 `src/gen/geom.asm` (`b95b2a9:tools/build.mjs:114-122`):
