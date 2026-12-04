@@ -341,13 +341,13 @@ in its prompts:
 
 | Typed | Result |
 | --- | --- |
-| `CD NAME` | Puts the volume `NAME` on the current drive, A included, and shows `d:NAME` |
-| `CD D:NAME` | Puts `NAME` on D. The current drive is unchanged |
+| `CD NAME` | Puts the volume `NAME` on the current drive, A included. It prints nothing, and the next prompt shows the new volume |
+| `CD D:NAME` | Puts `NAME` on D and shows `D:NAME`, unless D is the current drive. The current drive is unchanged |
 | `CD` | The current drive's volume, read from the card again, as `B:GAMES` |
 | `CD D:` | D's volume, the same way |
 | `CD ?` | Each of the card's volumes in the card's order, with its drive |
 
-CD of the volume already on the drive shows it and mounts nothing. A volume on
+CD of the volume already on the drive mounts nothing. A volume on
 another drive is refused, naming that drive, as `GAMES is on B:`, since a
 volume is never on two drives. No such volume gives `NAME?`. A name of more
 than 11 characters, a drive past D or text after the name or after `?` gives
@@ -355,7 +355,7 @@ than 11 characters, a drive past D or text after the name or after `?` gives
 cache line the card will not take, gives `CD FAILED` and the drive keeps
 its volume. Each refusal sets return code `FF00h`. To take a volume off a
 drive, put another there. CD of the drive a script is read from is refused
-with `CD?` and the script goes on (`b95b2a9:docs/shell.md:142-198`).
+with `CD?` and the script goes on (`5cdf04e:docs/shell.md:168-223`).
 
 The commands found on A follow its volume. A reset keeps the drives'
 selection, so after CD puts a volume with no `SHELL.SVC` on A, a reset gives

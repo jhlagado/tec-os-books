@@ -282,7 +282,7 @@ reset keeps the drives' selection, so a reset after `CD A:ASM` starts from
 ASM, whose own `STARTUP.CMD` loads the shell as SYSTEM's does. `CD
 A:SYSTEM` brings SYSTEM back:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'CD A:ASM' 'DIR /W' @reset 'CD ?' 'CD A:SYSTEM'. Complete captured console transcript. -->
+<!-- Tecos f3ea5e7, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs 'CD A:ASM' 'DIR /W' @reset 'CD ?' 'CD A:SYSTEM'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -293,7 +293,6 @@ A:SYSTEM>SHELL.SVC
 A:SYSTEM>GLCD.SVC
 
 A:SYSTEM>CD A:ASM
-A:ASM
 A:ASM>DIR /W
 STARTUP.CMD  SHELL.SVC    GLCD.SVC     TED.COM      TBUG.SVC     TBUG.HLP
 TAS.COM      SAMPLE.ASM   DEMO.ASM     DIGTONE.INC  RTC.INC      FILEREC.INC
@@ -317,7 +316,6 @@ BASIC
 MON3
 GAMES
 A:ASM>CD A:SYSTEM
-A:SYSTEM
 A:SYSTEM>
 ```
 

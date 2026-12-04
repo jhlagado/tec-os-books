@@ -866,7 +866,7 @@ volume as source rather than DEMO.COM, with `DIGTONE.INC` and `RTC.INC`.
 `DEMO` runs it. `TED DEMO.ASM` opens the source (`c8683f8:tools/media.mjs`,
 `c8683f8:test/demo.test.mjs`). This capture builds and runs it there:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen 'CD A:ASM' 'TAS DEMO' '@start DEMO' '@key x'. Complete console transcript; the separate trailing raw screen is omitted. -->
+<!-- Tecos f3ea5e7, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --board pico --screen 'CD A:ASM' 'TAS DEMO' '@start DEMO' '@key x'. Complete console transcript; the separate trailing raw screen is omitted. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -877,7 +877,6 @@ A:SYSTEM>SHELL.SVC
 A:SYSTEM>GLCD.SVC
 
 A:SYSTEM>CD A:ASM
-A:ASM
 A:ASM>TAS DEMO
 DEMO.COM written
 
@@ -898,7 +897,7 @@ Startup installed no GLCD service because PICO was selected. The transcript
 records console bytes, including lines printed before the claim. After release
 the same run's text-screen dump contained:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen 'CD A:ASM' 'TAS DEMO' '@start DEMO' '@key x'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos f3ea5e7, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --board pico --screen 'CD A:ASM' 'TAS DEMO' '@start DEMO' '@key x'. Full screen; trailing empty rows omitted. -->
 ```text
 
 Demo stopped.
