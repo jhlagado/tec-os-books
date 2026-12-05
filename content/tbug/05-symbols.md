@@ -75,4 +75,4 @@ On a longer program, `F` finds a label by name. TBUG asks `Find:` on the bottom 
 
 When nothing starts that way, TBUG says `No label`. On a large program the search takes a few seconds.
 
-_Checked against Tecos `2d2696d` with TBUG `04ceb4c`, on the starter card in the emulated TEC-1G, 1 December 2026._
+_Checked against the current Tecos starter card in the emulated TEC-1G, 5 December 2026._

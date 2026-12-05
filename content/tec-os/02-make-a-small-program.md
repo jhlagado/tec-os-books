@@ -7,11 +7,7 @@ nav_group: "Using the machine"
 
 # 2. Make a small program
 
-<!-- Captures rerun on Tecos c8683f8 (ROM 7a3727a2, starter card 9d223325)
-     with scripts/recapture.py, each beside its recipe. Unprefixed source
-     citations use Tecos 57a8c38 (the retained recovery baseline); explicit
-     prefixes retain their stated revisions. Source-derived excerpts are
-     labelled separately from console captures. -->
+<!-- Checked against Tecos faabc28 and its starter card on 5 December 2026; captures are rerun with scripts/recapture.py. -->
 
 You can keep the source for a program on the card and change it whenever
 you need a different result. Here you create BANNER, a short greeting
@@ -94,8 +90,7 @@ line. The status now reads `L13 C37`. Down moves to the end of `BROKEN` at
 returns to `A:SYSTEM>`. The prompt's read attempts pending writes. After
 `Write pending`, preserve RAM and resolve the original backend failure before
 awaiting `Cache clear`. A prompt alone does not prove file closure or browser
-preservation; cold reset discards pending data
-(`0701241:docs/recovery.md:69-117`).
+preservation; cold reset discards pending data.
 
 Reopening `A:TED B:BANNER.ASM` reads the saved file and starts at `L1 C1`
 in this session. The deliberate extra line is gone. The corrected text
@@ -217,7 +212,7 @@ unchanged, which is why the edit needs another build.
 `^Q` quits the editor. Wait for `A:SYSTEM>` before a reset or card removal:
 the key read attempts pending data. After Write pending, resolve the original
 backend failure and await Cache clear before reset; a prompt alone does not
-prove file closure or browser preservation (`0701241:docs/recovery.md:69-117`).
+prove file closure or browser preservation.
 
 A fresh machine with new RAM can read the edited source from the saved
 card. `A:TED B:BANNER.ASM` displays the exclamation mark and twelve Down
@@ -302,4 +297,4 @@ column 129, whether it holds one statement or several. A line much longer
 than that can be cut by TAS's source window first and then gives the error of
 its cut text, but it is rejected either way. A comment may be any length.
 
-_TED cursor motion and the Fn+5 and Fn+9 excerpts checked against Tecos `2d1e7054` with TED `b2f98bc`, 29 November 2026. The standalone program transcript was checked against Tecos `8c12c9f` on 28 November 2026._
+_Checked against the current Tecos starter card in the emulated TEC-1G, 5 December 2026._

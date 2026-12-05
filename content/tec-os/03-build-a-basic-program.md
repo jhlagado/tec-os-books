@@ -7,16 +7,7 @@ nav_group: "Using the machine"
 
 # 3. Build a BASIC program
 
-<!-- Source and test contracts checked at Tecos
-     57a8c38b7f341433285e39c4bec14ecc486ffe26 (retained recovery baseline),
-     programs/TIMES.BAS, test/times.test.mjs and test/ted-baza.test.mjs.
-     TED.COM is pinned at Thorium 02b63d8 and the compiler/runtime pair at Baza eee4ee6. The BAZC
-     screen was retaken with the landed firmware; outputs taken from strict
-     test assertions are labelled as source-derived excerpts, not captures.
-     Current compiler/card qualification is retained in docs/evidence/caverns-baza-shared-publish; earlier source/test citations remain historical.
-     Host-model evidence is retained in Origo's book-recovery-core and
-     book-recovery-host evidence; explicitly historical source/test excerpts
-     retain their stated revisions. -->
+<!-- Checked against Tecos faabc28 and its starter card on 5 December 2026; captures are rerun with scripts/recapture.py. -->
 
 BASIC provides another way to write programs on the TEC-1G. The card's
 TIMES.BAS reads a name and number, then prints a multiplication table.
@@ -109,7 +100,7 @@ A:SYSTEM>
 ```
 
 The marks go only to the console, and the compiled program is the same
-with or without them (`Baza 5f6b58d:README.md:26-30`).
+with or without them.
 
 The command `TIMES` runs TIMES.COM. This 40-column screen answers `TEC`,
 13 and then 7. The starting `A:SYSTEM>TIMES` line is omitted:
@@ -202,8 +193,8 @@ Fn+9 then compiles it with A's BAZC, writing TIMES.COM on B.
 `^Q` quits TED and returns to `B:WORK>`. Wait for that prompt before a
 reset or power-off. Its read attempts pending writes, but a prompt after
 `Write pending` is insufficient. Resolve the original backend refusal and await
-`Cache clear`; closing the file and browser persistence remain separate
-(`0701241:docs/recovery.md:69-117`). Chapter 1 explains why.
+`Cache clear`; closing the file and browser persistence remain separate.
+Chapter 1 explains why.
 
 ## A failed compile
 
@@ -253,28 +244,26 @@ BAZC includes some later Microsoft BASIC-80 forms for CP/M. `&H`
 introduces hexadecimal constants and `HEX$` is also supported. `MOD` computes
 a remainder and `\` performs whole-number division. The additions
 also include `XOR`, `WAIT port, mask` for waiting on a port bit and
-`SWAP a, b` for exchanging variables
-(`Baza 5f6b58d:docs/mbasic.md:10-12`, `:38-50`).
+`SWAP a, b` for exchanging variables.
 
 `BAZC.COM` is an 18,048-byte packed file. Each invocation unpacks it into
 the 24,064-byte compiler image. The compiler uses 26,390 bytes of
-memory, from 0100h to 6815h (`Baza eee4ee6:dist/compiler-build.json`,
-`Baza eee4ee6:docs/size-account.md`).
+memory, from 0100h to 6815h.
 
 TIMES.BAS uses capital keywords, lower-case variable names and spaces
 between words. Its remarks are sentences and its quoted text is in
 capitals. BOUNCE.BAS uses the same layout. BAZC's lexer folds other
 letters to capitals and ignores spaces and tabs. Quotes, `REM` remarks
-and `DATA` items retain their original bytes
-(`Baza 5f6b58d:src/lex.asm:17-19`). Thus `PRINT` and `print` select the
+and `DATA` items retain their original bytes.
+Thus `PRINT` and `print` select the
 same keyword, while `n<1` and `n < 1` make the same comparison.
 
 This layout leaves the compiled program unchanged. TIMES.BAS produces
 the same TIMES.COM as its earlier all-lower-case source. Text inside
-quotes is preserved, so its greeting prints in capitals
-(`Baza 5f6b58d:docs/language.md:19`). The book's prompt commands use
+quotes is preserved, so its greeting prints in capitals.
+The book's prompt commands use
 capitals, but lower case also works. The host-model test types
-`bazc times` (`57a8c38:test/times.test.mjs:79`).
+`bazc times`.
 
 TED reads the file from the card as it needs it and keeps only the text
 you type in RAM, so a source can be up to 65,535 bytes long. The room for
@@ -287,12 +276,11 @@ BASIC source can also call the board's devices through machine code.
 This optional route uses a ROM service, a resident service entry or a
 routine at an address because BAZC has no graphics or sound statements.
 `DEF CALL` names the routine, `CALL` runs it with specified registers and
-`REG` reads a resulting register value (`Baza 5f6b58d:docs/call.md:1-6`).
+`REG` reads a resulting register value.
 Chapter 12 describes these ROM services for assembly programs.
 
 BOUNCE.BAS, a sprite game on the card, does all its drawing this
-way. Three of its lines show the pattern
-(`Baza 5f6b58d:examples/BOUNCE.BAS:6`, `11`, `18`):
+way. Three of its lines show the pattern:
 
 <!-- The starter card's BOUNCE.BAS on the BASIC volume (Tecos faabc28),
      file lines 6, 16 and 23. -->
@@ -309,25 +297,19 @@ gives one character's rows. The old tone and font services, 4 and 15, are
 retired, so BOUNCE's tone, `bp`, is a short routine it keeps in an integer
 array (lines 51 to 55). A call definition can also name an address
 or a quoted service record with its version and entry number. The
-record is found when `DEF CALL` executes
-(`Baza 5f6b58d:docs/call.md:16-26`).
+record is found when `DEF CALL` executes.
 
 Each `CALL` argument loads a register. `a`, `b`, `c`, `d`, `e`, `h`
 and `l` take a byte. `bc`, `de` and `hl` take a word or the address of
 a string variable's bytes. Afterwards `REG("HL")` reads the resulting
 HL and `REG("CY")` reads carry. A routine's failure result needs an
-explicit `REG` check because `CALL` raises no error itself
-(`Baza 5f6b58d:docs/call.md:51-64`, `Baza 5f6b58d:docs/call.md:72-82`).
+explicit `REG` check because `CALL` raises no error itself.
 
 Line 170 copies the font to PICO9918 memory one character at a time.
 For each code from 32 to 127 it calls `gl`, ROM service 17, which writes
 that character's eight rows into `g$`, then uses `vw` to copy those eight
 bytes into the pattern table. Line 90 defines `vw` as `"PICO", 3, 10`,
-entry 10 of the PICO console record for copying RAM to VRAM
-(`Baza 5f6b58d:docs/call.md:24-25`). Baza's own `examples/BOUNCE.BAS` at
-`5f6b58d` still calls the retired service 15 there. The starter card's copy
-takes lines 40, 50 and 170 through service 17 instead
-(`Tecos 6c31d32:tools/lib/bounce-source.mjs:1-12`).
+entry 10 of the PICO console record for copying RAM to VRAM.
 
 Ordinary BAZC numbers use 32-bit floating point. An addition takes
 about 3,000 T-states on the Z80, close to a millisecond at 4 MHz. A
@@ -343,9 +325,8 @@ addition, subtraction, multiplication, division, `\` or `MOD`. They
 also include a single `AND`, `OR` or `XOR`, an `IF` with a single relation
 and `FOR` or `NEXT` using an integer variable. A quotient is rounded
 down. Other forms still use the floating-point routines, including
-statements with several operators (`Baza 5f6b58d:docs/speed.md:3-31`).
-BOUNCE moves its balls with these simple integer statements
-(`Baza 5f6b58d:examples/BOUNCE.BAS:47-48`, `62-65`):
+statements with several operators.
+BOUNCE moves its balls with these simple integer statements:
 
 <!-- Baza 5f6b58d examples/BOUNCE.BAS file lines 62 to 65. -->
 ```text
@@ -358,14 +339,12 @@ BOUNCE moves its balls with these simple integer statements
 `VARPTR(v)` gives the address of a variable or an array element, which
 `PEEK`, `POKE` and `CALL` accept. A program can therefore `POKE` a short
 routine into a dimensioned array, which never moves, and name its address
-with `DEF CALL` (`Baza 5f6b58d:docs/call.md:26-38`,
-`Baza 5f6b58d:docs/call.md:91-99`).
+with `DEF CALL`.
 
 While a program holds the PICO9918, Tecos hides the console. If the
 program then stops on a run-time error, it gives the display back before
 printing, so the message shows at the prompt. The host-model test checks
-this with a program that claims the display and then divides by zero
-(`Baza 5f6b58d:docs/call.md:66-70`, `57a8c38:test/times.test.mjs:213-233`).
+this with a program that claims the display and then divides by zero.
 
 On the card, BOUNCE.BAS is on the BASIC volume, where `BAZC BOUNCE`
 compiles it. The GAMES volume carries the compiled game: `CD A:GAMES`, then
@@ -374,8 +353,6 @@ the ship. The matrix arrows send Esc, `[` and a letter from `A` to `D`.
 Lines 950 to 999 translate these sequences to W, S, D or A. Q ends the
 game, restores the display console and prints the score, as
 `THANKS FOR PLAYING. SCORE 5`, at the prompt.
-The host-model test checks each of these steps
-(`57a8c38:tools/media.mjs:218-221`, `57a8c38:test/starter.test.mjs:103-184`,
-`Baza 5f6b58d:examples/BOUNCE.BAS:84`, `103-115`).
+The host-model test checks each of these steps.
 
-_Screens checked against Tecos `fe23fa7` with TED `b2f98bc` and BAZ and BAZC from Baza `3f31488`, on the starter card in the emulated TEC-1G, 28 November 2026._
+_Checked against the current Tecos starter card in the emulated TEC-1G, 5 December 2026._

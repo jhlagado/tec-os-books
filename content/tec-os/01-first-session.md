@@ -7,11 +7,7 @@ nav_group: "Using the machine"
 
 # 1. First session
 
-<!-- Captures rerun on Tecos c8683f8 (ROM 7a3727a2, starter card 9d223325)
-     with scripts/recapture.py, each beside its recipe. Unprefixed source
-     citations use Tecos 57a8c38 (the retained recovery baseline); explicit
-     prefixes retain their stated revisions. Source-derived excerpts are
-     labelled separately from console captures. -->
+<!-- Checked against Tecos faabc28 and its starter card on 5 December 2026; captures are rerun with scripts/recapture.py. -->
 
 The starter card contains programs you can use and source files you can
 change. This session begins by finding those files at the command prompt.
@@ -247,8 +243,7 @@ command or finish the session using the precautions below.
 A program can accept a record into cache before it reaches SD. Ordinary OS
 calls give queued data an opportunity to progress and required input attempts
 to drain it. Cold reset and power loss still discard changes left only in RAM;
-there is no timer that keeps writing while a program owns the CPU
-(`0701241:docs/recovery.md:25-67`).
+there is no timer that keeps writing while a program owns the CPU.
 
 Finish the program and wait for the prompt before switching off, pressing
 reset or removing the card. A running program may hold new changes
@@ -259,8 +254,7 @@ Failed acknowledged data remains in RAM even through warm boot. Resolve the
 failure on the original initialised backend and await `Cache clear` before
 reset. That notice does not close a file, repair rejected metadata, complete
 browser storage or prove physical durability. Reinserting a card is not
-permission to replay retained data onto it
-(`0701241:docs/recovery.md:69-117`, `0701241:docs/recovery.md:206-222`).
+permission to replay retained data onto it.
 
 Keep a separate copy of valuable work. [Chapter 6](06-cards-on-the-pc.md)
 explains card copies and recovery and
@@ -314,4 +308,4 @@ starter supplies the source. The binary is the file you built above.
 [Chapter 5](05-drives-and-user-areas.md) explains the service and its
 reserved memory.
 
-_The MON-3 screen was checked against Tecos `a23d809` on the starter card in the emulated TEC-1G, 2 December 2026._
+_Checked against the current Tecos starter card in the emulated TEC-1G, 5 December 2026._

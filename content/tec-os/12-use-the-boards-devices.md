@@ -111,7 +111,7 @@ and HL. The first nine numbers were the hardware's. Four remain:
 | 4 | | retired: the speaker, now `PlayTone` in `DIGTONE.INC` |
 | 5 | | retired: the joystick, which a program reads from port `FEh` |
 | 6 | `TN_KEYS` | reads the matrix keyboard's rows |
-| 7 | | retired: text at a position, now the console's `ESC [ r ; c H` |
+| 7 | | retired: text at a position, now the console's `ESC [ r; c H` |
 | 8 | | retired: the clock, now `RtcClock` in `RTC.INC` |
 
 A retired number returns status 1 with carry. The remaining numbers use the
@@ -127,7 +127,7 @@ drive's prompt and turn a matrix key into ASCII. Calls 22 to 25, added at ABI
 6.1, send the character LCD a command, wait for it, and write a byte or a
 string. Call 26, one-record file I/O, is retired at 6.4: a program assembles
 in `FILEREC.INC` instead. Call 27, `TN_LSAV`, added at 6.3, saves and
-restores the character LCD for a debugger (`c8683f8:src/abi.inc`).
+restores the character LCD for a debugger.
 
 Hardware calls run on the caller's stack. VIDEO's bound is the largest at 12
 bytes below the CALL return address. That fits Chapter 11's inherited 46-byte
@@ -789,13 +789,12 @@ row first, into eight bytes at HL. Five pixels occupy bits 7–3 in each row,
 and bit 7 of the character gives inverse rows. TEC Compact has 96 characters
 beginning at `20h`. Both display drivers draw through it. The ROM keeps the
 font packed, so there is no table address to take; FONT, service 15, is
-retired and returns status 1 (`6c31d32:src/abi.inc:208-241`).
-
+retired and returns status 1.
 
 ## Text at a screen position
 
 Positioned text is the console's work. The console's terminal takes
-`ESC [ r ; c H`, which moves the cursor to row r and column c, counted from 1,
+`ESC [ r; c H`, which moves the cursor to row r and column c, counted from 1,
 and `ESC [ 7 m` and `ESC [ 0 m`, which turn reverse video on and off. Chapter
 17 lists the sequences. Because they are ordinary console output a program
 needs no ABI check, and the same bytes work on a serial ANSI terminal. PUTAT,
@@ -863,8 +862,7 @@ releases any active claim.
 The starter card, also used by the web page, contains `DEMO.ASM` on its ASM
 volume as source rather than DEMO.COM, with `DIGTONE.INC` and `RTC.INC`.
 `CD A:ASM` puts that volume on A, `TAS DEMO` builds the executable there and
-`DEMO` runs it. `TED DEMO.ASM` opens the source (`c8683f8:tools/media.mjs`,
-`c8683f8:test/demo.test.mjs`). This capture builds and runs it there:
+`DEMO` runs it. `TED DEMO.ASM` opens the source. This capture builds and runs it there:
 
 <!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --board pico --screen 'CD A:ASM' 'TAS DEMO' '@start DEMO' '@key x'. Complete console transcript; the separate trailing raw screen is omitted. -->
 ```text

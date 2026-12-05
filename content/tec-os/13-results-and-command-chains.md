@@ -7,11 +7,7 @@ nav_group: "Writing programs"
 
 # 13. Results and command chains
 
-<!-- Captures rerun on Tecos c8683f8 (ROM 7a3727a2, starter card 9d223325)
-     with scripts/recapture.py, each beside its recipe. Unprefixed source
-     citations use Tecos 57a8c38 (the retained recovery baseline); explicit
-     prefixes retain their stated revisions. Source-derived excerpts are
-     labelled separately from console captures. -->
+<!-- Checked against Tecos faabc28 and its starter card on 5 December 2026; captures are rerun with scripts/recapture.py. -->
 
 A build sequence should run a program only after a successful build. An editor
 must also reopen after the build tool ends. Tecos supports both through
@@ -300,7 +296,6 @@ EXISTS is silent but the command processor still prints its normal
 post-program new line. At first the failure skips TYPE and DIR without echo.
 Once COPY creates NOTES.TXT both conditional pieces run.
 
-
 `EXISTS NONE.TXT !DIR *.COM` runs DIR despite failure. In the final chain the
 first conditional DIR skips. `!CD` then runs successfully, resetting the
 result to 0 so the final `&DIR *.COM` executes.
@@ -322,7 +317,7 @@ warm boot. The following events cancel them:
 - `^C` ends the `[more]` pause in a TYPE or DIR listing.
 - A key ends a BDOS error in the default error mode.
 - A warm pass fails: continuation is cancelled but acknowledged dirty data
-  stays queued (`0701241:src/cache.asm:638-649`).
+  stays queued.
 - A reset clears the pending commands.
 
 Reset restarts startup from its beginning. After the other cancellations the
@@ -367,7 +362,7 @@ original line. Acceptance does not return to the caller.
 The next load still depends on warm boot's write attempt. Failure retains
 acknowledged data but cancels continuation, including a function-47 replacement.
 Its pending/clear notice concerns the data queue, not command execution or file
-closure (`0701241:src/cache.asm:638-649`, `0701241:src/hk.asm:204-237`).
+closure.
 An accepted line may therefore never execute.
 
 RUN uses its own command tail as the replacement:
@@ -484,9 +479,7 @@ returns instead of TED.
 TED places file names and `TED.PRJ`'s `ARGS` value on the command line. It
 truncates either at a shell separator: any `!` or an `&` following a blank.
 Thus `ARGS X &Y` makes Fn+5 run the program once with tail ` X` and nothing afterwards.
-An embedded `&` in `/M:&HE000` remains literal
-(`TED b2f98bc:README.md:39-46`, `TED b2f98bc:README.md:79-84`, `b95b2a9:docs/compatibility.md:231`,
-`b95b2a9:test/ted.test.mjs:305-333`).
+An embedded `&` in `/M:&HE000` remains literal.
 
 The load-drive byte at `0050h`, explained in Chapter 11, identifies TED's tool
 drive. With tools loaded from A and source on current drive B, TED supplies

@@ -7,10 +7,7 @@ nav_group: "Using the machine"
 
 # 5. Drives and user areas
 
-<!-- Checked against Tecos a23d809 (ROM 7a3727a2, starter card 9d223325)
-     on 2 December 2026 for the drives, volumes, user areas and CD; captures
-     rerun on Tecos c8683f8 with scripts/recapture.py, each beside its
-     recipe. Source citations keep their stated revisions. -->
+<!-- Checked against Tecos faabc28 and its starter card on 5 December 2026; captures are rerun with scripts/recapture.py. -->
 
 You can keep separate groups of files on the same card. A volume is a
 complete disk of files, assigned to a drive letter, and `CD` chooses which
@@ -188,8 +185,7 @@ A bare name tries COM, then SVC, then CMD, and a built-in command keeps preceden
 load. The shell treats an explicit `.CMD` as a script on the named or current
 drive. Script lookup stays on that drive. B has no STARTUP.CMD in this example,
 so its command fails. `A:STARTUP.CMD` would run A's script again.
-Without the shell, `.CMD` produces a command error and cannot run a COM file
-(`9428374:src/cpm/ccp.asm`, `9428374:docs/shell.md`).
+Without the shell, `.CMD` produces a command error and cannot run a COM file.
 
 SVC files follow the same search. A service command without a drive reads
 the current drive and then A, so at `B:WORK>` plain `GLCD.SVC` installs
@@ -269,7 +265,7 @@ unchanged. The next access rereads the changed drive's directory. A
 change to the current drive immediately reselects it to use the new
 volume. Each prompt reads the drive's label from Tecos's volume table in
 memory, so a program using ROM mount calls is shown at the next prompt.
-`CD` alone rereads the label from the card (`b95b2a9:docs/shell.md:142-198`).
+`CD` alone rereads the label from the card.
 
 ### CD on drive A
 

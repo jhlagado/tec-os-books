@@ -132,4 +132,4 @@ Tapping `Fn+8` one instruction at a time works on six bytes, not when your code 
 
 `Fn+5` to `Fn+8` all wait for every key to be released before resuming the CPU. That release guard prevents a debugger keypress from leaking into a program polling the matrix keyboard.
 
-_Checked against Tecos `2d2696d` with TBUG `04ceb4c`, on the starter card in the emulated TEC-1G, 1 December 2026._
+_Checked against the current Tecos starter card in the emulated TEC-1G, 5 December 2026._

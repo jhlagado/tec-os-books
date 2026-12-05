@@ -7,11 +7,7 @@ nav_group: "Writing programs"
 
 # 10. Read and write a file
 
-<!-- Captures rerun on Tecos c8683f8 (ROM 7a3727a2, starter card 9d223325)
-     with scripts/recapture.py, each beside its recipe. Unprefixed source
-     citations use Tecos 57a8c38 (the retained recovery baseline); explicit
-     prefixes retain their stated revisions. Source-derived excerpts are
-     labelled separately from console captures. -->
+<!-- Checked against Tecos faabc28 and its starter card on 5 December 2026; captures are rerun with scripts/recapture.py. -->
 
 SHOW will print the text file named on its command line. To read it the
 program needs a file name, a position within the file and memory for the
@@ -312,8 +308,7 @@ Other drives still share one pending block, while the logged drive may
 hold several dirty lines. Ordinary outer calls also attempt eligible work
 before their own operation. The next same-block write can commit a prior update;
 there is no cross-call batching guarantee. Required input tries to drain pending
-data subject to refusal, so Write pending can remain at a prompt
-(`0701241:docs/recovery.md:25-78`).
+data subject to refusal, so Write pending can remain at a prompt.
 
 A write result of 1 or 2 can follow earlier successful records. Close that
 partial file and check the close result before reporting progress. A failed
@@ -341,5 +336,4 @@ separately distinguish Write pending, a reported queue's successful Cache clear
 and an otherwise unreported error with no dirty retry. Explicit function 48
 retains its own failure result. Rejected metadata is dropped and never replayed;
 clearing data cannot finish its unclosed FCB or rejected directory update.
-Cold reset discards pending data (`0701241:src/cache.asm:550-569`,
-`0701241:src/cache.asm:638-649`, `0701241:src/hk.asm:204-237`).
+Cold reset discards pending data.

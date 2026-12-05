@@ -93,4 +93,4 @@ Two boundaries limit `Ctrl+Esc`:
 
 ![Three ways to stop a running program: one-shot Fn+5 off PC, persistent Space breakpoints and Ctrl+Esc at the next BDOS call.](/images/tbug/stop-paths.svg)
 
-_Checked against Tecos `2d2696d` with TBUG `04ceb4c`, on the starter card in the emulated TEC-1G, 1 December 2026._
+_Checked against the current Tecos starter card in the emulated TEC-1G, 5 December 2026._

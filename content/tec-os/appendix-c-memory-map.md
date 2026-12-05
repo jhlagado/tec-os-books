@@ -7,11 +7,7 @@ nav_group: "Reference"
 
 # Appendix C. Memory map
 
-<!-- Captures rerun on Tecos c8683f8 (ROM 7a3727a2, starter card 9d223325)
-     with scripts/recapture.py, each beside its recipe. Unprefixed source
-     citations use Tecos 57a8c38 (the retained recovery baseline); explicit
-     prefixes retain their stated revisions. Source-derived excerpts are
-     labelled separately from console captures. -->
+<!-- Checked against Tecos faabc28 and its starter card on 5 December 2026; captures are rerun with scripts/recapture.py. -->
 
 The same CPU address can select different RAM through the bank window.
 Build-dependent addresses can also move when the system layout changes.
@@ -31,8 +27,7 @@ symbol files for build-dependent addresses.
 
 ## The CPU's address space
 
-The 64 KiB CPU address space contains fixed RAM, a bank window and ROM
-(`b95b2a9:src/layout.asm:1-7`):
+The 64 KiB CPU address space contains fixed RAM, a bank window and ROM:
 
 | Addresses | Contents |
 | --- | --- |
@@ -42,7 +37,7 @@ The 64 KiB CPU address space contains fixed RAM, a bank window and ROM
 
 At reset the first 2 KiB of ROM also appear at `0000h–07FFh`. The overlaid
 jump enters `RSTENT` in ROM. Cold boot then sets latch bit 0 to remove the
-overlay (`b95b2a9:src/reset.asm:1-13`, `b95b2a9:src/boot.asm:22-40`).
+overlay.
 The starter card's layout with EXPAND 0 selected and no service loaded is:
 
 | Addresses | Contents |
@@ -55,20 +50,17 @@ The starter card's layout with EXPAND 0 selected and no service loaded is:
 Tecos writes the system latch at port `FFh` from its shadow at `0040h`,
 `LATCHV`. The ordinary EXPAND 0 value is `01h`. With matrix Caps Lock on bit 7
 is set, producing `81h`. Temporary EXPAND 1 accesses set bit 2 and restore the
-shadow value afterwards (`b95b2a9:src/layout.asm:19-28`, `b95b2a9:src/abi.inc:302-305`,
-`b95b2a9:src/layout.asm:64-69`, `b95b2a9:src/abi.inc:307-309`, `b95b2a9:src/keyboard.asm:130-137`,
-`b95b2a9:src/cache.asm:24-44`). Warm boot writes `01h` before selecting its
-resident stack (`b95b2a9:src/boot.asm:130-140`).
+shadow value afterwards. Warm boot writes `01h` before selecting its
+resident stack.
 
 The word at `0006h` is the exclusive top of the TPA. Without a resident service
 it points to a three-byte BDOS entry stub below the allocation vectors.
 `ALVINIT` packs those vectors down from `WSBASE` and reserves the jump below the
-lowest vector (`b95b2a9:src/boot.asm:540-638`). A format 1.1 card with a nonzero
+lowest vector. A format 1.1 card with a nonzero
 drive count reserves a slot for each requested drive: 256 bytes when any volume
 on the card is G8M, otherwise 64. Otherwise each mounted
 drive receives `(DSM >> 3) + 1` bytes. A service lowers `0006h` to its first
-page during installation. `PZTOP` is updated when its pages are committed
-(`b95b2a9:src/loader.asm:337-350`, `b95b2a9:src/loader.asm:499-504`).
+page during installation. `PZTOP` is updated when its pages are committed.
 
 The card's drive reservations and installed services determine the remaining
 program space:
@@ -81,13 +73,12 @@ program space:
 | Starter card with `SHELL.SVC` and `GLCD.SVC` | 256 bytes | `AD00h` | 44,032 bytes |
 | Two-volume reference, no drives field, no service | 320 bytes | `B8F0h` | 47,088 bytes |
 
-The shell takes eight pages and `GLCD.SVC` four. The command history is the ROM's, in the CCP's block below (`Tecos 02c98077b680e789e5c9d6e5f8bc4cc1e09f6fe5:docs/memory-map.md:8-22`,
-`Tecos 02c98077b680e789e5c9d6e5f8bc4cc1e09f6fe5:docs/compatibility.md:3-16`, `Tecos 02c98077b680e789e5c9d6e5f8bc4cc1e09f6fe5:docs/shell.md:23-31`).
+The shell takes eight pages and `GLCD.SVC` four. The command history is the ROM's, in the CCP's block below.
 
 Housekeeping preserves the bare/reference/shell TPA and public stack sizes
 already allocated by recovery. Its private worker's refusal account is 28+12+2
 =42/56, limited to the stated hook/synthetic-RETN scope; it grants no general
-BDOS reentry permission (`0701241:docs/services.md:312-345`).
+BDOS reentry permission.
 
 ## Current stock PICO observation
 
@@ -119,22 +110,19 @@ The ROM of the `faabc28` build occupies these ranges:
 | `C528h–FF13h` | 14,828 | Code |
 | `FF14h–FFFFh` | 236 | Unused |
 
-That is 16,148 of the 16,384 bytes (`faabc28:docs/memory-map.md:25-33`).
+That is 16,148 of the 16,384 bytes.
 
 In the historical `57a8c38` ROM account, the CCP's five files occupy
 `DBB8h–E572h`, 2,491 bytes, from `CCPBAS`. The
-BDOS's six files follow at `BDOSBAS`, `E573h–F34Dh`, 3,547 bytes (`57a8c38:src/rom.asm:31-41`).
+BDOS's six files follow at `BDOSBAS`, `E573h–F34Dh`, 3,547 bytes.
 
 The ROM copy of the BIOS jump table is data at `BIOSBAS`. Cold boot copies
 its 17 jumps to `BF00h`. Calls use the RAM table, whose entries can be
-replaced by resident hooks. Warm boot leaves that table intact
-(`b95b2a9:src/tables.asm:9-31`, `b95b2a9:src/layout.asm:99-100`,
-`b95b2a9:src/boot.asm:108-111`).
+replaced by resident hooks. Warm boot leaves that table intact.
 
 ## Page zero
 
-These fixed addresses identify the current page-zero contracts
-(`b95b2a9:src/layout.asm:44-69`, `b95b2a9:src/abi.inc:307-309`, `b95b2a9:src/console.asm:54-65`):
+These fixed addresses identify the current page-zero contracts:
 
 | Address | Contents |
 | --- | --- |
@@ -152,24 +140,20 @@ These fixed addresses identify the current page-zero contracts
 | `0080h–00FFh` | Command tail and default DMA buffer |
 
 Cold boot clears page zero. `PZINIT` writes the entry jumps and stub at cold
-boot's end and on each warm boot. It leaves `0003h` and `0004h` unchanged
-(`b95b2a9:src/boot.asm:52-59`, `b95b2a9:src/boot.asm:114-148`,
-`b95b2a9:src/boot.asm:304-319`). At `0038h` the restart sweep preserves the three bytes of
+boot's end and on each warm boot. It leaves `0003h` and `0004h` unchanged.
+At `0038h` the restart sweep preserves the three bytes of
 a qualifying jump and clears its remaining five bytes. A target equal to `PZTOP`
 does not qualify. The default `EI`, `RETI` sequence at `0038h` is written only
-when no qualifying jump remains there (`b95b2a9:src/boot.asm:336-386`).
+when no qualifying jump remains there.
 
 A service may claim only restart 7. Service-page release clears the first
 byte of `0038h` when the service claimed it, before the sweep. Successful unload and failure cleanup that releases the
 pages both use this rule. A failed `INIT` can retain its pages when a BIOS
-hook still targets them so failure alone does not imply slot release
-(`b95b2a9:src/loader.asm:97-126`, `b95b2a9:src/loader.asm:436-475`,
-`b95b2a9:src/loader.asm:520-540`).
+hook still targets them so failure alone does not imply slot release.
 
 The CCP records the drive byte for its command prompt. Before program
 launch it writes both FCBs, then the command tail and default DMA address, then
-the load-drive byte (`b95b2a9:src/cpm/ccp.asm:352-370`,
-`b95b2a9:src/cpm/ccpcmd.asm:392-440`, `b95b2a9:src/cpm/ccp.asm:488-520`). The
+the load-drive byte. The
 second FCB reaches `008Fh` so tail publication follows FCB parsing.
 
 CP/M reserves `0040h–004Fh` for BIOS scratch. Tecos uses only `0040h`
@@ -177,8 +161,7 @@ there. It is the resident state byte read while EXPAND 1 hides the upper
 workspace. Cold boot leaves the other 15 bytes zero. A `MON3.SVC` session
 holds them while it runs: the latch stub its restarts pass through, GO's
 return and a `RETN`. It gives them back at `EXIT` or warm boot. Console
-state is above the RAM BIOS table (`b95b2a9:src/layout.asm:64-69`,
-`b95b2a9:src/abi.inc:307-309`, `b95b2a9:src/ram.asm:428-445`, `b95b2a9:docs/memory-map.md:34-41`).
+state is above the RAM BIOS table.
 
 ## The resident workspace
 
@@ -198,23 +181,18 @@ be overwritten by another routine.
 | `BF33h–BFFFh` | 205 | SD, cache, `TEC_SVC`, keyboard, display, loader, startup, chain and console state plus remaining mount scratch |
 
 The build places `WSBASE` so that the lower workspace ends immediately before
-`BF00h`. Its upper span starts after the 51-byte RAM BIOS table at `BF33h`
-(`b95b2a9:tools/build.mjs:218-248`, `b95b2a9:src/ram.asm:301-303`).
+`BF00h`. Its upper span starts after the 51-byte RAM BIOS table at `BF33h`.
 These spans have fixed addresses across cards. The allocation vectors below
 `WSBASE`, at `BA33h`, vary with the card.
 
 Cold boot clears the workspace from `WSBASE` up to but excluding `WSEND`.
 Warm boot saves `PENDING` and `PENDCHR`, clears `CCPCLR` up to but excluding
 `BDOSRME`, then restores the saved bytes and sets the DMA address,
-command-buffer maximum and stack guard. It separately clears `BUFOK`
-(`90ec6e83:src/boot.asm:61-65`, `90ec6e83:src/boot.asm:422-446`).
+command-buffer maximum and stack guard. It separately clears `BUFOK`.
 Those sweeps are `BA33h–BFFFh` and `BDA5h–BEFFh` respectively. Warm boot also writes retained fields outside
-its clearing span, including `LATCHV` and `SVCBSY`
-(`b95b2a9:src/boot.asm:130-148`).
+its clearing span, including `LATCHV` and `SVCBSY`.
 
 ### The BIOS's block
-
-The declarations are at `b95b2a9:src/ram.asm:15-136`.
 
 | Addresses | Bytes | Name | Contents | Cleared by |
 | --- | ---: | --- | --- | --- |
@@ -245,12 +223,11 @@ The declarations are at `b95b2a9:src/ram.asm:15-136`.
 
 The write-cleared key identifies a block cleared for a new allocation rather
 than read from the card. Clearing `BUFOK` prevents reuse of the old key.
-A new type-2 write can still clear its block without a pre-read
-(`b95b2a9:src/bios.asm:298-358`).
+A new type-2 write can still clear its block without a pre-read.
 
 ### The CCP's block
 
-The declarations are at `b95b2a9:src/ram.asm:141-208`. `CCPCLR` is
+`CCPCLR` is
 `BDA5h`. The FCBs and command buffer below it survive
 the warm clearing sweep for another chained piece.
 
@@ -274,15 +251,13 @@ the warm clearing sweep for another chained piece.
 
 A retained command line can be cancelled before it runs. With no shell,
 the CCP runs a function 47 line as a whole. A failed warm pass retains
-acknowledged data but writes 2 to CHPOS, cancelling continuation
-(`0701241:src/cache.asm:638-649`).
+acknowledged data but writes 2 to CHPOS, cancelling continuation.
 [Chapter 22](22-chains-across-warm-boot.md) explains the other cancellation
 paths.
 
 ### The BDOS's block
 
-The declarations are at `90ec6e83:src/ram.asm:252-266` for the buffered key
-and `b95b2a9:src/ram.asm:215-294` for the original layout. Warm boot clears
+Warm boot clears
 the block, restores the two saved bytes and sets the DMA address to `0080h`.
 
 | Addresses | Bytes | Name | Contents | Cleared by |
@@ -303,14 +278,12 @@ the block, restores the two saved bytes and sets the DMA address to `0080h`.
 
 ### Above the RAM BIOS table
 
-The declarations are at `b95b2a9:src/ram.asm:301-475`. These
+These
 addresses lie above the warm clearing span. Cold-only clearing therefore
 describes storage lifetime, not an assurance that its value remains unchanged.
 The history is in the CCP's block and the rest of the startup file is the
 shell's, so no field here holds them. `CPEND`, in the BIOS's block, holds the single pending-block boundary outside the logged drive, as in
-[Chapter 19](19-cache-and-persistence.md)
-(`b95b2a9:src/ram.asm:309-325`, `b95b2a9:src/ram.asm:405-410`,
-`b95b2a9:docs/memory-map.md:60-81`).
+[Chapter 19](19-cache-and-persistence.md).
 
 | Addresses | Bytes | Name | Contents | Cleared by |
 | --- | ---: | --- | --- | --- |
@@ -349,7 +322,7 @@ shell's, so no field here holds them. `CPEND`, in the BIOS's block, holds the si
 | `BFECh` | 1 | `ESCST` | Escape-parser state | Cold boot |
 | `BFEDh` | 1 | `ESCP1` | First numeric escape parameter | Cold boot |
 | `BFEEh` | 1 | `ESCP2` | Second numeric escape parameter | Cold boot |
-| `BFEFh` | 1 | `KBLAST` | Last held matrix key, `FFh` for none. `abi.inc` publishes it for a service that scans the matrix, and the workspace label is `KBSLOT` (`b95b2a9:src/abi.inc:311-318`) | Cold boot |
+| `BFEFh` | 1 | `KBLAST` | Last held matrix key, `FFh` for none. `abi.inc` publishes it for a service that scans the matrix, and the workspace label is `KBSLOT` | Cold boot |
 | `BFF0h` | 1 | `VATTR` | `80h` for reverse video | Cold boot |
 | `BFF1h` | 1 | `VCURV` | 1 while the cursor cell is drawn reversed | Cold boot |
 | `BFF2h–BFFFh` | 14 | `MNTBLK` to `MNTLN` | Remaining mount/volume-service scratch | Cold boot |
@@ -357,25 +330,21 @@ shell's, so no field here holds them. `CPEND`, in the BIOS's block, holds the si
 `CIFF` occupies one byte; `CANY` uses the byte after it. The CCP sets `HFLAG` to `FFh` for the function 10 call that reads
 a prompt's line, its own or the one inside the shell's `LINE` entry, so that call can use the history. `SHOWN` holds
 the address of the shell's entry table, 0 with no shell. `CONDEV` combines switch, probe
-and ownership state so its bits do not all prove device presence
-(`b95b2a9:src/ram.asm:235`, `b95b2a9:src/ram.asm:388`, `b95b2a9:src/ram.asm:321-329`,
-`b95b2a9:src/cpm/ccp.asm:297-326`,
-`b95b2a9:src/layout.asm:71-76`, `b95b2a9:src/cpm/ccp.asm:202-204`). `SVCRA`
+and ownership state so its bits do not all prove device presence.
+`SVCRA`
 identifies a cause only when `SVCRC` is 1. Record-validation failure after
-successful INIT sets it to 0 (`b95b2a9:src/loader.asm:426-444`).
+successful INIT sets it to 0.
 [Chapter 25](25-loading-and-removing-services.md) explains those load outcomes.
 
 The housekeeping rows above use 0701241's internal layout. The 126 bytes
 were already reserved: 68 queue/round/context, guard 2 and worker 56. APIRTPC
 remains the separate existing BD13h–BD14h return slot. RXFULL and later console
 addresses do not move. Warm entry resets round position/length and abandoned
-API context, not HKQ/HKCNT or acknowledged data
-(`0701241:src/ram.asm:412-439`, `0701241:src/boot.asm:135-139`).
+API context, not HKQ/HKCNT or acknowledged data.
 
 ## EXPAND 1
 
-These fixed bank addresses hold the cache (`b95b2a9:src/layout.asm:32-42`,
-`b95b2a9:docs/memory-map.md:83-96`):
+These fixed bank addresses hold the cache:
 
 | Addresses | Bytes | Contents |
 | --- | ---: | --- |
@@ -386,32 +355,27 @@ These fixed bank addresses hold the cache (`b95b2a9:src/layout.asm:32-42`,
 | `BC9Eh–BCFFh` | 98 | Unused |
 | `BD00h–BFFFh` | 768 | Unused. The host model watches it so that a stray write fails |
 
-The command history is in the CCP's block of the resident workspace, not in this bank
-(`b95b2a9:docs/shell.md:23-31`).
+The command history is in the CCP's block of the resident workspace, not in this bank.
 
-Cold boot clears the whole bank and then marks every cache key empty
-(`b95b2a9:src/boot.asm:239-256`). No BDOS or BIOS interface allocates a
+Cold boot clears the whole bank and then marks every cache key empty.
+No BDOS or BIOS interface allocates a
 program range there. Direct latch access can expose the bank but the
 resident EXPAND 0 stacks disappear while it is selected. Cache
 routines exclude maskable interrupts and restore the latch before any stack
-operation (`b95b2a9:src/bios.asm:379-449`, `b95b2a9:src/sd.asm:469-574`,
-`b95b2a9:src/sd.asm:586-655`).
+operation.
 
 A jump to `0000h` with EXPAND 1 still selected reaches `BF03h` in that bank.
 With its normally cleared unused bytes, execution continues through zeros
 into the ROM at `C000h`. `RSTENT` distinguishes that entry from reset and
 warm boot selects EXPAND 0 before setting its stack. Modified bank contents
 can break that route. A program using the inherited stack also loses access
-to its return word while EXPAND 1 is visible
-(`b95b2a9:src/boot.asm:22-40`, `b95b2a9:src/boot.asm:130-140`,
-`b95b2a9:src/boot.asm:304-309`, `b95b2a9:src/cpm/ccp.asm:510-520`).
+to its return word while EXPAND 1 is visible.
 [Chapter 16](16-reset-and-boot.md) explains the exit paths and their limits.
 
 ## The stacks
 
 The stack reservations are defined by `BOOTSTK`, `BIOSSTN`, `CCPSTN` and
-`BDOSSTN`
-(`b95b2a9:src/layout.asm:95`, `b95b2a9:src/layout.asm:110-112`).
+`BDOSSTN`.
 
 | Stack | Addresses | Bytes | Use |
 | --- | --- | ---: | --- |
@@ -424,21 +388,20 @@ The stack reservations are defined by `BOOTSTK`, `BIOSSTN`, `CCPSTN` and
 Cold boot switches from `BOOTSTK` to `STKTOP` after clearing the workspace.
 Console initialisation, banner, mount, drive listing and the diagnostic prompt
 use that BDOS stack before the CCP starts. Diagnostic retries set `STKTOP`
-again (`b95b2a9:src/boot.asm:35-68`, `b95b2a9:src/boot.asm:79-113`).
+again.
 A BDOS call saves caller SP in `OLDSP`, sets SP to `STKTOP` and restores
-caller SP on return (`b95b2a9:src/cpm/bdos.asm:124-129`,
-`b95b2a9:src/cpm/bdos.asm:211-216`).
+caller SP on return.
 
 Services run on their caller's stack. `SVCLIM` limits the combined additional
-use to 8 bytes on BDOS, 12 on BIOS and 6 on CCP
-(`b95b2a9:src/tables.asm:141-146`, `b95b2a9:src/loader.asm:225-254`). The
+use to 8 bytes on BDOS, 12 on BIOS and 6 on CCP.
+The
 historical recovery host-model census measures bases of 30, 18 and 26 bytes
 respectively. Adding
 the declared limits and a two-byte NMI return-frame reserve gives 40/64,
 32/48 and 34/48 bytes. No arbitrary handler body is reserved. The BDOS's census, its
-deepest use of all, is 32 bytes (`57a8c38:docs/services.md:309-333`). The
+deepest use of all, is 32 bytes. The
 shell runs its `LINE` entry on its own 48-byte stack and declares none of
-the BDOS's, BIOS's or CCP's stacks (`b95b2a9:docs/services.md:347-354`).
+the BDOS's, BIOS's or CCP's stacks.
 [Chapter 15](15-state-and-memory.md#five-stacks-for-different-stages)
 explains their scope and [Chapter 25](25-loading-and-removing-services.md)
 explains declaration checks.
@@ -446,9 +409,8 @@ explains declaration checks.
 ## Reproducing the figures
 
 `npm run media` writes the summary into `docs/memory-map.md` from
-`build/tecos/census.json` and the build's symbol file
-(`b95b2a9:tools/media.mjs:68-104`, `b95b2a9:tools/media.mjs:197-212`,
-`b95b2a9:tools/media.mjs:301-302`). Chapter 27 describes ROM/media construction.
+`build/tecos/census.json` and the build's symbol file.
+Chapter 27 describes ROM/media construction.
 The lookup below reads `build/tecos/tecos.d8.json` after `npm run build`:
 
 ```sh
@@ -473,5 +435,4 @@ A symbol lookup describes the artifact whose symbols it reads. Use that
 build's symbol file and identity when inspecting a later map.
 Page zero, the cache addresses, RAM BIOS origin `BF00h` and ROM table
 origin `C003h` are fixed by the inspected contract. Other addresses can move
-with a source change (`b95b2a9:src/layout.asm:30-69`, `b95b2a9:src/abi.inc:307-309`,
-`b95b2a9:src/layout.asm:99-100`, `b95b2a9:tools/build.mjs:237-248`).
+with a source change.

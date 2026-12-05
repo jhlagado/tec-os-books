@@ -7,11 +7,7 @@ nav_group: "Using the machine"
 
 # 8. Commands at startup
 
-<!-- Captures rerun on Tecos c8683f8 (ROM 7a3727a2, starter card 9d223325)
-     with scripts/recapture.py, each beside its recipe. Unprefixed source
-     citations use Tecos 57a8c38 (the retained recovery baseline); explicit
-     prefixes retain their stated revisions. Source-derived excerpts are
-     labelled separately from console captures. -->
+<!-- Checked against Tecos faabc28 and its starter card on 5 December 2026; captures are rerun with scripts/recapture.py. -->
 
 Commands in `A:STARTUP.CMD` repeat your usual setup after reset.
 Tecos runs them before accepting keyboard commands. They can load
@@ -31,15 +27,13 @@ effect at the next reset.
 After saving, exit the editor normally and check the file result. After
 `Write pending`, a prompt alone does not establish a complete file. Resolve
 the original backend failure and await `Cache clear` before reset; queue
-clearance does not repair rejected metadata or finish an unclosed FCB
-(`0701241:docs/recovery.md:69-117`).
+clearance does not repair rejected metadata or finish an unclosed FCB.
 
 If bootstrap reset or saved-drive selection fails, Disk reset failed / Enter
 retries replaces normal command input. Only CR retries reset; LF, ordinary keys
 and input Ctrl-C do not. A previously buffered cold-start line waits and runs
 once after success, not inside recovery. Printing/input can still service queued
-writes but run no SDINIT and authorise no replay onto an inserted stranger
-(`0701241:src/cpm/ccp.asm:75-134`).
+writes but run no SDINIT and authorise no replay onto an inserted stranger.
 
 The starter card's file has two lines:
 

@@ -7,11 +7,7 @@ nav_group: "Inside Tecos"
 
 # 19. Cache and persistence
 
-<!-- Captures rerun on Tecos c8683f8 (ROM 7a3727a2, starter card 9d223325)
-     with scripts/recapture.py, each beside its recipe. Unprefixed source
-     citations use Tecos 57a8c38 (the retained recovery baseline); explicit
-     prefixes retain their stated revisions. Source-derived excerpts are
-     labelled separately from console captures. -->
+<!-- Checked against Tecos faabc28 and its starter card on 5 December 2026; captures are rerun with scripts/recapture.py. -->
 
 A save operation can return while the newest file bytes still exist only
 in RAM. The cache collects 128-byte records into 512-byte card blocks before
@@ -27,8 +23,7 @@ in several lines. Other drives share a pending block until a flush point.
 Ordinary outer calls now give pending writes an earlier opportunity: one eligible
 line is attempted before the call's normal work. A successful record call can
 still leave its newest bytes only in RAM if the program makes no further call.
-No timer progresses the queue while the program owns the CPU
-(`0701241:docs/recovery.md:25-52`).
+No timer progresses the queue while the program owns the CPU.
 
 The existing numeric and capture receipts in this chapter retain their stated
 historical firmware. They have not been rerun under these housekeeping paths.
@@ -38,10 +33,8 @@ retained-data observation below is separate from those historical costs.
 ## Thirty lines and their table
 
 The cache can retain thirty card blocks. Its 30 lines each contain 512
-bytes and occupy `8000h–BBFFh` in EXPAND 1 (`b95b2a9:src/cache.asm:1-20`,
-`b95b2a9:src/layout.asm:32-42`). Line n begins at `8000h` plus n times `200h`.
-`CLADR` calculates its high byte by doubling n and adding `80h`
-(`b95b2a9:src/cache.asm:172-177`).
+bytes and occupy `8000h–BBFFh` in EXPAND 1. Line n begins at `8000h` plus n times `200h`.
+`CLADR` calculates its high byte by doubling n and adding `80h`.
 
 A table in the next page records each line's identity and state. At
 `CTAB`, `BC00h`, four bytes per line hold the card block number or
@@ -50,20 +43,17 @@ changes not yet written to the card. Empty lines have no block, clean
 lines match the card and dirty lines contain newer bytes.
 
 Cold boot clears EXPAND 1 and marks every line empty before mounting the
-card ([Chapter 16](16-reset-and-boot.md), `b95b2a9:src/boot.asm:77`,
-`b95b2a9:src/boot.asm:239-256`). Mounting reads the container table into an ordinary
-clean line. `CTAKE` can later reuse that line like any other
-(`b95b2a9:src/vol.asm:380-416`). Chapter 18 explains the mount checks.
+card ([Chapter 16](16-reset-and-boot.md)). Mounting reads the container table into an ordinary
+clean line. `CTAKE` can later reuse that line like any other.
+Chapter 18 explains the mount checks.
 
 The lookup key is `SDLBA`, the absolute card block number. It remains the
 same regardless of the drive used to reach the block. Looking up this
-address prevents separate cache copies of the same block
-(`b95b2a9:src/cache.asm:52-94`).
+address prevents separate cache copies of the same block.
 
 The data and line table are banked in EXPAND 1. Five control bytes remain
 in the resident workspace: `CNEXT` and `CWTYPE` above the RAM BIOS table,
-`CIFF`, `CANY` and `CPEND` at the start of the workspace below it
-(`b95b2a9:src/ram.asm:310-325`):
+`CIFF`, `CANY` and `CPEND` at the start of the workspace below it:
 
 - `CNEXT`, the next line to give out
 - `CWTYPE`, the write type of the current BIOS `WRITE` in its low bits,
@@ -75,22 +65,22 @@ in the resident workspace: `CNEXT` and `CWTYPE` above the RAM BIOS table,
 Table access briefly selects EXPAND 1. `CXON` supplies `LATCHV` ORed with
 `LATEXP`. The routine writes that latch value, accesses the bytes then
 restores `LATCHV`. No `PUSH`, `POP` or `CALL` occurs between those latch
-writes (`b95b2a9:src/cache.asm:33-44`). The caller's stack may be hidden during the
+writes. The caller's stack may be hidden during the
 access, as [Chapter 15](15-state-and-memory.md#expand-1-and-the-stack-boundary)
 explains.
 
 ## A record read through the cache
 
 A cache hit replaces the physical transfer with a copy. BIOS `READ` maps
-the record to its card block and quarter-block position then calls `CREAD`
-(`b95b2a9:src/bios.asm:395-399`, `b95b2a9:src/cache.asm:426-437`). `CLOOK` compares `SDLBA`
-against line keys from line 0 onwards (`b95b2a9:src/cache.asm:52-94`). On a hit,
+the record to its card block and quarter-block position then calls `CREAD`.
+`CLOOK` compares `SDLBA`
+against line keys from line 0 onwards. On a hit,
 `CRDREC` copies 128 bytes to the DMA address. On a miss, `CTAKE` allocates
 a line and `CFILL` reads the block before the same record copy.
 
 Filling a line needs no intermediate block buffer. `CFILL` sets `SDXB` to
 `LATEXP` and `SDREAD` selects EXPAND 1 during its byte loop, placing card
-bytes directly in the line (`b95b2a9:src/cache.asm:189-207`, `b95b2a9:src/sd.asm:469-478`).
+bytes directly in the line.
 Read failure leaves the line empty.
 
 Replacement still favours clean lines. `CTAKE` searches cyclically from
@@ -98,8 +88,7 @@ Replacement still favours clean lines. `CTAKE` searches cyclically from
 line and advances the cursor; this is not a least-recently-used policy.
 When all lines are dirty, it instead tries one bounded first-dirty pass.
 Any clean slot freed can serve the allocation even if another line refused.
-If none is freed, the operation fails without discarding acknowledged data
-(`0701241:src/cache.asm:308-374`).
+If none is freed, the operation fails without discarding acknowledged data.
 
 The write queue is separate from that clean-line replacement policy. Each
 dirty cache line retains its full absolute block tag in CTAB; its queue entry
@@ -107,7 +96,7 @@ keeps the first-dirty position. Received rewrites merge without moving or
 duplicating that entry. `HKROUND` freezes
 eligible line numbers for a round; failure advances the round too, and later
 arrivals wait for the next round. Successful removal invalidates stale round
-slots before line reuse (`0701241:src/hk.asm:1-122`).
+slots before line reuse.
 
 ### Historical read costs
 
@@ -129,18 +118,16 @@ hit and miss through the saved Z flag.
 
 The copy cost depends on the DMA address. `CRDREC` and `CWRREC` select
 source and destination banks through `XMSRC` and `XMDST`: 0 is the program
-view and 1 is EXPAND 1. They call `MVCOPY` (`57a8c38:src/cache.asm:370-395`). Within
-a bank, it performs an `LDIR` with that bank selected (`57a8c38:src/cache.asm:680-684`,
-`57a8c38:src/cache.asm:777-783`). Below `8000h`, the program view remains visible
-with EXPAND 1 selected so that part also uses an `LDIR`
-(`57a8c38:src/cache.asm:685-739`).
+view and 1 is EXPAND 1. They call `MVCOPY`. Within
+a bank, it performs an `LDIR` with that bank selected. Below `8000h`, the program view remains visible
+with EXPAND 1 selected so that part also uses an `LDIR`.
 
 A destination in EXPAND 0, such as `DIRBUF`, shares the window with EXPAND 1.
-The copy must switch the latch between each byte read and write
-(`57a8c38:src/cache.asm:742-771`). It uses no stack under EXPAND 1 because the
-caller's stack may be in EXPAND 0 (`57a8c38:src/cache.asm:13-17`). `MVEND` restores
-`LATCHV` and enables interrupts only if enabled on entry
-(`57a8c38:src/cache.asm:790-804`). In the READ workload below, the faster fixed-RAM
+The copy must switch the latch between each byte read and write.
+It uses no stack under EXPAND 1 because the
+caller's stack may be in EXPAND 0. `MVEND` restores
+`LATCHV` and enables interrupts only if enabled on entry.
+In the READ workload below, the faster fixed-RAM
 copy to `0080h` gives 4,565–6,334 T-states on hits and 226,345–226,346 on
 misses. These cannot replace the slower `DIRBUF` timings.
 
@@ -184,7 +171,7 @@ node tools/tecvol.mjs put time.img A data.bin
 
 The timing script uses `Machine` in the same way as `tools/capture.mjs`,
 which prints no cycle count. Its card is `time.img`, with no startup file
-or shell. It samples `cycles` (`57a8c38:host/machine.mjs:284`) after the command
+or shell. It samples `cycles` after the command
 `READ DATA.BIN` has been typed and echoed but before Return. The second
 sample is at the next prompt. The first run after cold boot takes 6,617,943
 T-states, or 1.65 seconds. The next takes 1,318,031, or 0.33 seconds, about
@@ -208,8 +195,7 @@ share one pending-block boundary in `CPEND`, and changing blocks flushes it.
 Read-only volumes reject writes. Ordinary entry service supplements both
 policies, so the next public write can commit the previous same-block update.
 Four separate record calls can therefore cause four SD writes; merging received
-updates no longer promises batching across public calls
-(`0701241:src/bios.asm:329-358`, `0701241:docs/recovery.md:47-67`).
+updates no longer promises batching across public calls.
 
 Both policies use the same directory and console boundaries:
 
@@ -221,13 +207,12 @@ Both policies use the same directory and console boundaries:
    `E = FFh`, 10 and 11 and the BIOS's `CONIN` write every changed line, on
    every drive, before they read, subject to errors. BIOS `CONST` and the raw
    reader get ordinary entry opportunities rather than newly promised complete
-   drains. A long raw-reader call has no new progress deadline
-   (`0701241:docs/recovery.md:106-109`).
+   drains. A long raw-reader call has no new progress deadline.
 
 The following table retains the historical flush-point account. The ordinary
 outer entry attempt is now an additional opportunity for both data rows, and
 all-dirty pressure now attempts a bounded pass. Neither cold reset nor power
-loss preserves dirty RAM (`0701241:docs/recovery.md:25-67`).
+loss preserves dirty RAM.
 
 | Write | Reaches the card | A reset before then loses |
 | --- | --- | --- |
@@ -240,8 +225,7 @@ The starter boots with A logged. Its writes can be accepted into RAM, but
 an admitted outer BDOS, hardware or returning BIOS entry can attempt a queued
 line before its normal operation. Nested entries inherit that context rather
 than starting recursive workers. `OUTCHAR` and `READDIR` supply selected private
-opportunities (`0701241:src/hk.asm:124-202`,
-`0701241:src/cpm/bdoscon.asm:169-171`, `0701241:src/cpm/bdoslog.asm:17-22`).
+opportunities.
 A prompt after `Write pending` is not proof that the card is current.
 
 ## Writes off the logged drive
@@ -250,36 +234,33 @@ Off-drive coalescing begins in BIOS `WRITE`. After saving the type in
 `CWTYPE` and completing its checks, it reaches `BWGET`. A write to another
 block first flushes the pending block. `BWGET` then compares `BOOTDRV` with
 `DSKCUR`. An off-drive data write sets `CWTYPE` bit 5. Type-1 directory
-writes leave the bit clear. Both continue through `CWRBH`
-(`b95b2a9:src/bios.asm:329-358`).
+writes leave the bit clear. Both continue through `CWRBH`.
 
 `CWRBH` merges the record and marks its line dirty. With bit 5 set, `CWCO`
 stores the line number plus one in `CPEND` and returns. Zero means no pending
-block (`b95b2a9:src/cache.asm:519-549`, `b95b2a9:src/ram.asm:310-325`). This retains one
+block. This retains one
 pending-block boundary shared across drives. Required flush points include
-the following events; ordinary outer entry can attempt the line earlier (`b95b2a9:docs/recovery.md:25-67`):
+the following events; ordinary outer entry can attempt the line earlier:
 
 - the file's close and any other directory request: an open, make, search,
   delete, rename, attribute change, size, login or the extent change inside
   a write. `FNCLSE` and `READDIR` call `CPOUT` first, so the directory never
   names a block whose data is not on the card
-  (`b95b2a9:src/cpm/bdosfile.asm:215-216`, `b95b2a9:src/cpm/bdoslog.asm:17-20`)
+
 - a BIOS write to another block, on any drive. `BWGET` calls `CPMOVE`, which
   keeps the pending line when the new write is to the same block and
-  otherwise writes it with `CPFLSH` (`b95b2a9:src/bios.asm:343-347`,
-  `b95b2a9:src/cache.asm:572-601`)
+  otherwise writes it with `CPFLSH`
 - a console read: functions 1, 10 and 11, function 6 with `E = FFh` or
-  BIOS `CONIN`. All call `CKEY` (`b95b2a9:src/cpm/bdos.asm:282-289`, `b95b2a9:src/cpm/bdos.asm:331-340`,
-  `b95b2a9:src/cpm/bdos.asm:405-407`, `b95b2a9:src/cpm/bdos.asm:702-715`, `b95b2a9:src/console.asm:225`)
+  BIOS `CONIN`. All call `CKEY`
 - a drive change at the prompt, which calls `VFLUSH` before it moves the
-  logged drive (`b95b2a9:src/cpm/ccp.asm:286`)
+  logged drive
 - function 48, `CD`'s mount, an unmount and warm boot
 
 Received records still merge in a block and preserve their neighbours.
 Completed clean lines remain useful for program and directory reads. Ordinary
 entry service can end the merge interval between public record calls, however;
 there is no deliberate wait for future updates and no cross-call one-write-per-
-block guarantee (`0701241:docs/recovery.md:25-52`).
+block guarantee.
 
 Before the pending block reaches the card, power loss or a cold reset can
 discard its newest records: at most four records, or 512 bytes. Warm boot
@@ -288,8 +269,7 @@ directory request reports `Bad Sector` or returns function 45's error.
 Input still returns according to its own API. Failed acknowledged data stays
 queued through warm boot; the separate notice reporter does not borrow an
 unrelated call's result registers. An unmodified or read-only close need not
-globally drain every dirty line (`0701241:docs/recovery.md:69-84`,
-`0701241:src/cache.asm:638-649`).
+globally drain every dirty line.
 
 ### Historical off-drive SAVE costs
 
@@ -320,44 +300,41 @@ block more than once.
 
 The logged drive can retain several changed blocks instead of just the
 pending block used elsewhere. Four records fit each block, following the
-mapping in Chapter 18 (`b95b2a9:src/cache.asm:380-415`). Policy follows the logged
+mapping in Chapter 18. Policy follows the logged
 drive regardless of descriptor content. Descriptor byte 15 is reserved
-and `MNFILL` copies only the read-only bit into drive flags
-(`b95b2a9:src/vol.asm:597-598`, `b95b2a9:format/format.json:36`). After its checks, BIOS
-`WRITE` enters `CWRBH` with `CWTYPE` bit 5 clear for logged-drive data
-(`b95b2a9:src/bios.asm:343-358`).
+and `MNFILL` copies only the read-only bit into drive flags.
+After its checks, BIOS
+`WRITE` enters `CWRBH` with `CWTYPE` bit 5 clear for logged-drive data.
 
-The merge itself is common to every write (`b95b2a9:src/cache.asm:439-569`).
+The merge itself is common to every write.
 `CWRBH` uses the block's existing line or obtains a line through `CTAKE`.
 A new line normally requires a card pre-read. The new-allocation rule from
 Chapter 18 permits zero-fill instead when no existing records need
-preserving (`b95b2a9:src/cache.asm:462-488`).
+preserving.
 
 `CWRREC` copies 128 bytes from DMA and `CDSET` marks the line dirty.
 Logged-drive data writes then set `CANY` and return. Success means the
 record is cached. The call may also have evicted an older dirty line, so
-other card bytes may already have changed (`b95b2a9:src/cache.asm:519-541`).
+other card bytes may already have changed.
 
 Type 1, identified by `CWTYPE` bit 0, continues to directory publication on
-any drive (`b95b2a9:src/cache.asm:550-570`). `CFLUSH` writes every dirty line except
+any drive. `CFLUSH` writes every dirty line except
 the directory line. Only complete success permits `CWRITE` to write that
 line. On failure the directory line is dropped so the next read obtains
 the card's copy. Failed data lines remain dirty because they contain the
 newest records. The BDOS receives the error. A program using function 45
 can retry close and its retained dirty data. Close succeeds after those
-writes and the directory write succeed (`b95b2a9:src/cache.asm:265-306`,
-`b95b2a9:src/cache.asm:560-569`).
+writes and the directory write succeed.
 
 File creation and closing a changed FCB cause BDOS directory writes.
-Extent transitions also close changed state (`b95b2a9:src/cpm/bdosfile.asm:229-287`,
-`b95b2a9:src/cpm/bdosfile.asm:510-514`, `b95b2a9:src/cpm/bdosrec.asm:94-98`). Each successful
+Extent transitions also close changed state. Each successful
 directory write therefore brings changed cache data to the card first,
-on every drive (`b95b2a9:src/cpm/bdoslog.asm:83-88`).
+on every drive.
 
 Required input still attempts pending data. `CANY` selects a complete bounded
 pass when logged-drive lines may remain; otherwise `CPOUT` checks the single
 pending block. Ordinary entry service can commit a line even before these
-required boundaries (`0701241:src/cache.asm:603-636`).
+required boundaries.
 
 ### Historical logged-drive SAVE costs
 
@@ -393,28 +370,26 @@ A full pass snapshots first-dirty order and attempts each eligible line once,
 advancing past refusals so healthy lines can progress. New arrivals cannot
 extend a frozen round, and successful removal invalidates its old slot before
 reuse. `CFLUSH` excludes the caller's directory line; `CFLALL` is the same
-no-exclusion warm pass (`0701241:src/hk.asm:1-122`,
-`0701241:src/cache.asm:265-306`).
+no-exclusion warm pass.
 
 Directory publication remains after its data prerequisites. Either a failed
 prerequisite or a failed metadata write rejects and drops that unpublished
 directory image. It must never be replayed later. Failed acknowledged data has
 a different lifetime: it stays queued, including through warm boot. All-dirty
 allocation can use any clean slot its bounded pass freed; if none was freed it
-fails without discarding that data (`0701241:src/cache.asm:308-374`,
-`0701241:src/cache.asm:550-569`).
+fails without discarding that data.
 
 This ordering provides no rollback. Completed overwrites stay changed even if
 the directory update fails. Newly allocated data can be on SD without a completed
 file entry, and a cut during one block transfer can leave old, new or mixed bytes.
 A directory block can damage sixteen entries. Acknowledgement is not proof of
-physical power-loss durability (`0701241:docs/recovery.md:111-132`).
+physical power-loss durability.
 
 `CWRITE` still performs the individual transfer from the tagged line, with
 SDXB selecting EXPAND 1 for SDWRITE. A successful write makes the line clean;
 a refused write leaves acknowledged data dirty. The new queue removal and
 error-event bookkeeping accompany that transfer rather than replacing its
-physical byte path (`0701241:src/cache.asm:219-263`).
+physical byte path.
 
 <a id="seven-flush-occasions"></a>
 
@@ -425,8 +400,7 @@ line before their own work; nested calls inherit that operation. Selected
 OUTCHAR/READDIR points also attempt work. Required input, explicit function 48,
 warm boot, directory publication and valid selection changes keep their own
 bounded flush paths. Invalid or same-selection paths can return earlier.
-These are cooperative opportunities, not a timer or wall-clock deadline
-(`0701241:docs/recovery.md:33-67`).
+These are cooperative opportunities, not a timer or wall-clock deadline.
 
 <a id="a-failed-flush"></a>
 
@@ -445,8 +419,7 @@ through `CHPOS`. `HKNOTICE` reports the failure episode separately:
 
 Function 45's silent `FFh` mode defers notices without losing the event. A
 previously reported episode retains its own state; an operation's metadata
-error is not interchangeable with the queue notice
-(`0701241:src/cache.asm:638-649`, `0701241:src/hk.asm:204-237`).
+error is not interchangeable with the queue notice.
 
 `Cache clear` covers cached record writes. It does not close an FCB, repair
 rejected metadata, finish browser persistence or prove physical durability.
@@ -459,7 +432,7 @@ the bootstrap Enter-retry path run no `SDINIT`; Enter is not permission to
 replay the queue onto an inserted stranger. Resolve the original backend's
 failure, or accept cold reset's loss of queued RAM. Retention can make required
 polling slow and fill the cache; healthy lines may still progress, but allocation
-fails if a bounded pass frees no slot (`0701241:docs/recovery.md:206-222`).
+fails if a bounded pass frees no slot.
 
 ### Current retained-data observation
 
@@ -564,8 +537,7 @@ Close then fails to flush their data block and reports `Bad Sector`. After
 the recovery key, `x` here, warm boot retries the block then drops it with
 `Write lost`. The failed close never publishes the new record count or
 allocation map. The fixture's on-card file consequently still has no
-records (`57a8c38:src/cpm/ccpcmd.asm:266-390`, `57a8c38:src/cpm/bdosfile.asm:210-217`,
-`57a8c38:src/cache.asm:624-640`).
+records.
 
 DIR lists the name because creation of the empty entry succeeded. The
 listing establishes that earlier operation's result, not persistence of the
@@ -582,28 +554,25 @@ The same banking that enables caching creates an interrupt constraint.
 During EXPAND 1 access, `8000h–BFFFh` contains cache memory in place of the
 workspace and stacks. An interrupt could push its return address into the
 wrong bank and run with hidden workspace. BIOS `READ` and `WRITE` therefore
-mask interrupts across mapping and cache work (`b95b2a9:src/cache.asm:16-20`).
+mask interrupts across mapping and cache work.
 
 `CDI` saves the preceding interrupt state through `IFFGET`. Its `LD A,I`
 copies the interrupt flip-flop to P/V. An NMOS Z80 can clear that flag when
 accepting an interrupt during the instruction, so `IFFGET` repeats a clear
-result (`b95b2a9:src/bios.asm:367-371`). `CDI` then executes `DI` and saves flags
-in `CIFF` (`b95b2a9:src/bios.asm:379-386`).
+result. `CDI` then executes `DI` and saves flags
+in `CIFF`.
 
 On exit, `BRET` converts Z to `A` = 0 for success or 1 for error. `CEI`
 reenables interrupts only if `CIFF` records them enabled at entry. Calls
-made with interrupts off return with them off (`b95b2a9:src/bios.asm:424-449`,
-`b95b2a9:src/bios.asm:395-399`, `b95b2a9:src/bios.asm:418-422`). `VFLUSH` uses the same pair
-(`b95b2a9:src/volsvc.asm:373-389`). `MVCOPY` calls `IFFGET` and retains a separate
-state copy (`b95b2a9:src/cache.asm:668-670`).
+made with interrupts off return with them off. `VFLUSH` uses the same pair.
+`MVCOPY` calls `IFFGET` and retains a separate
+state copy.
 
 As described in Chapter 16, a program or service must enable maskable
 interrupts. The executable ROM `EI` sites restore saved state: `CEI`,
-`RXBITS`, `TXBYTE`, `MVEND` and PICO9918 `VPAIR` (`b95b2a9:src/bios.asm:440-449`,
-`b95b2a9:src/console.asm:306-331`, `b95b2a9:src/console.asm:363-393`, `b95b2a9:src/cache.asm:808-813`,
-`b95b2a9:src/pico.asm:443-454`). Boot also installs `EI` followed by `RETI` at
+`RXBITS`, `TXBYTE`, `MVEND` and PICO9918 `VPAIR`. Boot also installs `EI` followed by `RETI` at
 `0038h` when no resident jump is retained. That stub can run on an interrupt
-or a program's `RST 38h` (`b95b2a9:src/boot.asm:377-386`). `DI` cannot block NMI.
+or a program's `RST 38h`. `DI` cannot block NMI.
 The NMI conditions from Chapter 15 still apply.
 
 Programs that enable interrupts must schedule disk operations around
@@ -619,8 +588,7 @@ Avoiding explicit disk calls is insufficient for short interrupt response.
 An admitted light BDOS call, hardware query or returning BIOS call can perform
 SD work first; OUTCHAR and READDIR add selected private opportunities. The
 worker brackets its attempted write with CDI/CEI, so those calls can incur the
-same interrupt-off storage interval (`0701241:src/hk.asm:124-202`,
-`0701241:src/cpm/bdoscon.asm:169-171`, `0701241:src/cpm/bdoslog.asm:17-22`).
+same interrupt-off storage interval.
 Plan pending storage work before latency-sensitive intervals and account for
 ordinary opportunities as well as required drains and cache misses. Long
 raw-reader calls gain no new deadline or universal short-call guarantee.

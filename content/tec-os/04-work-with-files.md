@@ -7,11 +7,7 @@ nav_group: "Using the machine"
 
 # 4. Work with files
 
-<!-- Captures rerun on Tecos c8683f8 (ROM 7a3727a2, starter card 9d223325)
-     with scripts/recapture.py, each beside its recipe. Unprefixed source
-     citations use Tecos 57a8c38 (the retained recovery baseline); explicit
-     prefixes retain their stated revisions. Source-derived excerpts are
-     labelled separately from console captures. -->
+<!-- Checked against Tecos faabc28 and its starter card on 5 December 2026; captures are rerun with scripts/recapture.py. -->
 
 A saved source file can be read, copied or renamed without rebuilding its
 program. You can keep an original and edit a copy, then erase the copy

@@ -7,11 +7,7 @@ nav_group: "Reference"
 
 # Appendix J. Command reference
 
-<!-- Captures rerun on Tecos c8683f8 (ROM 7a3727a2, starter card 9d223325)
-     with scripts/recapture.py, each beside its recipe. Unprefixed source
-     citations use Tecos 57a8c38 (the retained recovery baseline); explicit
-     prefixes retain their stated revisions. Source-derived excerpts are
-     labelled separately from console captures. -->
+<!-- Checked against Tecos faabc28 and its starter card on 5 December 2026; captures are rerun with scripts/recapture.py. -->
 
 At the prompt you name an operation and its arguments. The exact form
 determines how Tecos handles a built-in command, a program or a resident
@@ -26,7 +22,7 @@ ends the line too. `^C` cancels only at the start. It is ignored later.
 The ROM runs the commands marked ROM below, and its line input keeps the
 recall history and its `TYPE` and `DIR` pause at `[more]`. The starter card
 installs the shell, `SHELL.SVC`, which adds the shell commands, multiple
-command pieces and `.CMD` scripts (`b95b2a9:docs/shell.md:1-51`). Command names and
+command pieces and `.CMD` scripts. Command names and
 ordinary program arguments become capitals before execution. ECHO and
 PAUSE retain their text's case, as does the echoed command.
 
@@ -45,15 +41,12 @@ name and type fields:
 
 A colon belongs to the optional drive prefix. A full stop or equals sign
 ends the current field. A field longer than its limit is rejected.
-The parser and delimiter checks are in `b95b2a9:src/cpm/ccpcmd.asm:457-569`,
-`b95b2a9:src/cpm/ccpcmd.asm:602-662` at the stated source revision.
 
 `?` matches one character, including a padding space. `*` fills the rest of its
 field with question marks. Thus `G*.*` is `G???????.???`. Text after a star in
 the same field is ignored so `D*X` and `D*` select the same pattern. A short
 field is padded with spaces. `????.COM` therefore matches names of up to four
-characters with type COM, not every name ending in COM
-(`b95b2a9:src/cpm/ccpcmd.asm:546-569`, `b95b2a9:src/cpm/ccpcmd.asm:624-645`).
+characters with type COM, not every name ending in COM.
 
 DIR and ERA use patterns to select files. TYPE and REN require
 unambiguous names. COPY requires an unambiguous source and resolved
@@ -96,8 +89,8 @@ the causes and recovery actions.
 
 The ROM holds eight built-ins: CD, DIR, TYPE, ERA, REN, CON, UNLOAD
 and CLS. The shell adds COPY, DEL, SERVICES, ECHO and PAUSE, and its
-own DIR, which lists sizes and hands `DIR /W` to the ROM's
-(`b95b2a9:src/tables.asm:53-78`, `b95b2a9:drivers/shell.asm:650-667`). Drive selection, program launch and service
+own DIR, which lists sizes and hands `DIR /W` to the ROM's.
+Drive selection, program launch and service
 installation have additional forms handled by the command processor.
 
 | Form | In | Operation |
@@ -135,12 +128,12 @@ run from the prompt. Named volumes and `CD` keep groups of files apart.
 Without the shell, `COPY`, `DEL`, `SERVICES`, `ECHO` and
 `PAUSE` follow ordinary program lookup. Unless a matching program exists,
 the result is the name followed by a question mark. `DIR` uses the ROM's
-wide listing (`b95b2a9:docs/shell.md:33-52`).
+wide listing.
 
 A built-in name must end at a space or the end of the command piece.
 `DIRX`, `DIR.COM` and `A:DIR` are program commands, not forms of built-in
 DIR. The last searches for `A:DIR.COM`. The keyword comparison uses the
-original command word (`b95b2a9:src/cpm/ccpcmd.asm:678-708`).
+original command word.
 
 ### DIR and TYPE
 
@@ -163,7 +156,6 @@ SAY.COM          128
 X.DAT         128128
 ```
 
-These rows are the example in `Tecos 02c98077b680e789e5c9d6e5f8bc4cc1e09f6fe5:docs/shell.md:200-212`.
 After the rows, the totals give the file count and combined byte length.
 Free space is function 46's record count times 128, on a final line that
 identifies the drive and its volume. Files
@@ -172,8 +164,7 @@ may have more. A G8M file exceeds a single entry above 32 KiB. On G1M the
 threshold is 16 KiB. A first search of the directory gathers each name's
 size in a table, so a large file costs no more than a small one: DIR takes
 about twice `DIR /W`'s time, 41.9 s against 21.5 s for 452 files on a G8M
-volume at 4 MHz on the serial console
-(`Tecos 02c98077b680e789e5c9d6e5f8bc4cc1e09f6fe5:docs/shell.md:223-235`).
+volume at 4 MHz on the serial console.
 
 `DIR /W`, and DIR without the shell, is the ROM's wide listing. Its last line
 gives the number listed and the free KiB on that drive. A displayed name has
@@ -192,7 +183,7 @@ last record. No name or no matching file produces `NO FILE`.
 ### COPY
 
 COPY operates in user area 0 on both drives. It is a shell
-command (`b95b2a9:drivers/shellcmd.asm:54-219`, `b95b2a9:docs/compatibility.md:125-133`).
+command.
 A source or destination without a drive uses the current drive. A drive-only
 destination takes the source's full name and type. A type-only destination
 also takes the full source name and type, ignoring the destination type.
@@ -202,7 +193,7 @@ The resolved source and destination must differ. A self-copy or an argument
 after the destination produces `COPY?` before either file is opened.
 A valid copy replaces any existing destination file, subject to protection.
 On success `COPIED` is followed by the number of 128-byte records copied,
-in hexadecimal (`b95b2a9:drivers/shellcmd.asm:54-154`).
+in hexadecimal.
 
 The type-only destination and self-copy cases below were captured on A
 with the starter card.
@@ -249,8 +240,7 @@ or specify the same drive. Thus `REN B:NEW.TXT=OLD.TXT` and
 `REN NEW.TXT=B:OLD.TXT` rename on B. Different drives are rejected.
 
 REN checks the new name first. If it already exists, `FILE EXISTS` is printed
-and nothing is renamed. An absent old name produces `NO FILE`
-(`b95b2a9:src/cpm/ccpmut.asm:81-149`).
+and nothing is renamed. An absent old name produces `NO FILE`.
 
 ### ERA
 
@@ -261,8 +251,8 @@ reads through the next Return and erases only when the answer's first
 character is Y or y. Other answers leave the files unchanged.
 
 A pattern whose eleven stored positions are not all question marks, such
-as `*.TXT`, is erased without confirmation. No match produces `NO FILE`
-(`b95b2a9:src/cpm/ccpmut.asm:10-67`). Protection and write failures can stop a
+as `*.TXT`, is erased without confirmation. No match produces `NO FILE`.
+Protection and write failures can stop a
 multi-file erase after some entries have already been erased. The exact
 partial-result cases are in [Appendix D](appendix-d-error-messages.md).
 
@@ -272,9 +262,7 @@ patterns and print the same `ALL (Y/N)?` question.
 
 Built-in matching precedes program lookup. Plain `DEL` under the shell
 therefore does not run `DEL.COM`, just as plain `ERA` does not run
-`ERA.COM`. `A:DEL` or `DEL.COM` explicitly selects the file
-(`b95b2a9:drivers/shell.asm:543-552`, `b95b2a9:docs/compatibility.md:121-124`,
-`b95b2a9:test/commands.test.mjs:163-213`).
+`ERA.COM`. `A:DEL` or `DEL.COM` explicitly selects the file.
 
 The following run starts with an empty B drive and copies one
 disposable file there. It records an `n` answer that leaves the file and a `y`
@@ -331,8 +319,7 @@ no system attribute.
 If no file is found, a plain command on a drive other than A continues on
 A. An explicit drive suppresses that fallback.
 A found file that cannot load stops the search rather than permitting
-another copy on a later drive. These paths are in `b95b2a9:src/cpm/ccp.asm:420-486`
-and `b95b2a9:src/cpm/ccp.asm:618-669`. [Chapter 5](05-drives-and-user-areas.md)
+another copy on a later drive. [Chapter 5](05-drives-and-user-areas.md)
 works through the resulting choices.
 
 ### CD
@@ -358,7 +345,7 @@ than 11 characters, a drive past D or text after the name or after `?` gives
 cache line the card will not take, gives `CD FAILED` and the drive keeps
 its volume. Each refusal sets return code `FF00h`. To take a volume off a
 drive, put another there. CD of the drive a script is read from is refused
-with `CD?` and the script goes on (`5cdf04e:docs/shell.md:168-223`).
+with `CD?` and the script goes on.
 
 The commands found on A follow its volume. A reset keeps the drives'
 selection, so after CD puts a volume with no `SHELL.SVC` on A, a reset gives
@@ -375,7 +362,7 @@ word to match a built-in, preserving the text that follows.
 
 `PAUSE` displays `[more]`. `PAUSE TEXT` displays the text instead. Both
 wait for a key. `^C` ends the script and the remaining line with `FF00h`.
-Any other key continues (`b95b2a9:docs/shell.md:236-246`).
+Any other key continues.
 
 ### CON
 
@@ -383,7 +370,7 @@ With no argument CON reports the console in effect. The device names are
 TTY, CRT, BAT and UC1, with PICO as an alias for CRT and GLCD for UC1.
 A colon may follow a device name. A width must be separated from CRT or PICO
 by a space and must be 80, 40 or 32. Other devices take no width.
-Extra text is rejected (`b95b2a9:src/cpm/ccpcmd.asm:58-214`).
+Extra text is rejected.
 
 The reply goes through the selected console and is discarded in BAT mode.
 Selecting an unavailable console can leave or restore another mode so the reply
@@ -420,11 +407,9 @@ rejection prints the command name with a question mark, as `MON3.SVC?`,
 and sets return code FF00h.
 
 The application ends through warm boot while the service stays installed.
-`UNLOAD` can then remove it as before (`b95b2a9:docs/services.md:83-90`,
-`b95b2a9:docs/services.md:102-131`, `b95b2a9:docs/services.md:158-181`,
-`b95b2a9:src/loader.asm:734-783`, `b95b2a9:docs/shell.md:334-349`). An older card's
+`UNLOAD` can then remove it as before. An older card's
 `MON3.SVC /E` line is still accepted: `/E` is only a command tail, and
-today's `MON3.SVC` installs without being entered (`b95b2a9:docs/mon3.md:44-45`).
+today's `MON3.SVC` installs without being entered.
 [Appendix H](appendix-h-service-file-format.md#the-execution-record)
 gives the record layout.
 
@@ -451,10 +436,7 @@ The historical recovery-baseline starter card and browser page use the
 same thirteen files on A. This table retains that recipe revision14 scope.
 Nine are programs or sources used by name at the prompt. `SHELL.SVC`,
 `GLCD.SVC` and `STARTUP.CMD` provide startup setup. BAZC reads `BAZC.RTL`
-and HELLO3.BIN is built from HELLO3.ASM before MRUN runs it
-(`57a8c38:tools/media.mjs:29-31`, `57a8c38:tools/media.mjs:203-231`,
-`57a8c38:tools/lib/starter.mjs:10-22`, `57a8c38:README.md:165-211`,
-`57a8c38:test/demo.test.mjs:1-4`, `57a8c38:test/starter.test.mjs:44-391`):
+and HELLO3.BIN is built from HELLO3.ASM before MRUN runs it:
 
 | File | Use |
 | --- | --- |
@@ -485,24 +467,18 @@ and debug conventions remain. For example, `TAS PIC PIC.HEX`, then
 `MON3.SVC` and `MRUN PIC.HEX` runs at the file's lowest loaded address;
 `MRUN PIC.HEX 5000` maps that lowest address to 5000h. Use position-independent
 code or assemble for the intended destination: moving bytes does not
-relocate embedded addresses
-(`Thorium 7a217f96c76f11641af3fa0b22d0b34be6e2a467:docs/language.md:167-185`,
-`Tecos 54f1b102f7031d563c13c465747bc92157c803da:test/tas-hex.test.mjs:105-137`).
+relocate embedded addresses.
 
 TED's Fn+9 builds an `.ASM` file with `TAS NAME.ASM` and compiles a `.BAS`
 file with `BAZC NAME.BAS`. Fn+5 runs an `.ASM` program, building it first if
 it is out of date, and runs a `.BAS` file in BAZ with `BAZ NAME.BAS`.
-On the matrix keyboard Fn+5 and Fn+9 are Fn with 5 and Fn with 9
-(`TED b2f98bc:README.md:22-27`, `TED b2f98bc:README.md:61-66`).
+On the matrix keyboard Fn+5 and Fn+9 are Fn with 5 and Fn with 9.
 A file name and `TED.PRJ`'s `ARGS` end at `!` or at `&` after a blank.
 Those are the shell's line separators. `ARGS X &Y` therefore gives the
-program the tail ` X` and runs nothing after it
-(`TED b2f98bc:README.md:79-84`).
+program the tail ` X` and runs nothing after it.
 `TAS` and `BAZC` both set the failure return code `FF00h` when a build
 fails. A failed BAZC compile leaves an existing `NAME.COM` unchanged, and a
-failed TAS build normally keeps its earlier outputs
-(`57a8c38:docs/compatibility.md:225-226`, `Baza 5f6b58d:README.md:32-38`,
-`Thorium f71cf3d:docs/language.md:17-20`).
+failed TAS build normally keeps its earlier outputs.
 [Make a small program](02-make-a-small-program.md) and
 [Build a BASIC program](03-build-a-basic-program.md) use them.
 
@@ -516,8 +492,7 @@ not echoed and leaves the code as it was, so in `A &B &C` a failing A skips
 B and C, and in `A &B !C` C runs. A run of separators and blanks is one
 separator, conditional when it holds only `&`. Empty pieces and spaces
 between pieces are ignored. The same 127-character bound applies to the
-whole line, typed, from a script or supplied by function 47
-(`b95b2a9:docs/shell.md:53-89`).
+whole line, typed, from a script or supplied by function 47.
 
 A program's command tail ends before the blanks in front of its piece's
 separator. Neither a file name nor an argument can contain a literal
@@ -528,7 +503,7 @@ provided, and a piece starting with `:` is refused as a bad name.
 
 Without the shell `!` and `&` are ordinary characters. `DIR!TYPE X` is then
 one word, refused as `DIR!TYPE?`, and a function 47 line runs whole as one
-command (`b95b2a9:docs/shell.md:33-51`).
+command.
 [Results and command chains](13-results-and-command-chains.md) gives the success
 interval, every drop path and function 47's replacement-line contract.
 
@@ -545,11 +520,10 @@ Each other line is echoed whole after the prompt and runs as a typed line.
 
 Scripts do not nest. A `NAME.CMD` piece inside a script is rejected as
 `NAME.CMD?` with FF00h. So is a script command followed by more pieces.
-A missing script produces the same rejection (`b95b2a9:docs/shell.md:98-120`).
+A missing script produces the same rejection.
 
 `STARTUP.CMD` is read the same way after the ROM has run its first line,
 when that line installs the shell. Typing `STARTUP.CMD` runs the whole file
 again as a typed script. Without the shell a typed `NAME.CMD` produces
-`NAME.CMD?` before any COM load (`9428374:src/cpm/ccp.asm`). Only the first
-line of `STARTUP.CMD` runs during ROM startup
-(`b95b2a9:docs/shell.md:122-140`).
+`NAME.CMD?` before any COM load. Only the first
+line of `STARTUP.CMD` runs during ROM startup.

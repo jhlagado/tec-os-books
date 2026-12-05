@@ -7,11 +7,7 @@ nav_group: "Writing programs"
 
 # 14. Write a resident service
 
-<!-- Captures rerun on Tecos c8683f8 (ROM 7a3727a2, starter card 9d223325)
-     with scripts/recapture.py, each beside its recipe. Unprefixed source
-     citations use Tecos 57a8c38 (the retained recovery baseline); explicit
-     prefixes retain their stated revisions. Source-derived excerpts are
-     labelled separately from console captures. -->
+<!-- Checked against Tecos faabc28 and its starter card on 5 December 2026; captures are rerun with scripts/recapture.py. -->
 
 Counting output across several program runs requires code that remains in
 memory after installation. `COUNT.SVC` reserves memory for that code and
@@ -271,9 +267,6 @@ no COUNT record
 B:WORK>
 ```
 
-
-
-
 COUNT has 100 header/image bytes and 11 relocation bytes. The PC writer below
 produces the same 111-byte total. SERVICES reports a single allocated page and
 AREA shows a 256-byte reduction, restored after UNLOAD. The shell had already
@@ -289,8 +282,8 @@ each program's warm boot.
 ### The PC file writer
 
 The PC makeSvc writer in `tools/lib/svc.mjs` assembles at `0100h` and `0200h`
-with TAS to derive relocation, as for a CP/M PRL file
-(`b95b2a9:tools/lib/svc.mjs:1-4`, `b95b2a9:tools/lib/prl.mjs:33-53`). It requires an indented
+with TAS to derive relocation, as for a CP/M PRL file.
+It requires an indented
 `ORG $0100` line without a trailing comment. Includes resolve relative to the
 source with case-insensitive path components. Copying abi.inc to the current
 directory is sufficient only with count.asm there too. Temporary copies under
@@ -529,7 +522,6 @@ B:WORK>
 SHELL declares no stack bytes, so CHEAT's declaration fails the limit on its
 own.
 
-
 Base declarations on calculated stack use. The loader sums declarations
 without inspecting the code's stack behaviour and cannot validate a transient
 client's private stack. Document the allowance each public routine requires.
@@ -541,7 +533,7 @@ Housekeeping notices can temporarily call a hook on the private worker
 stack. That physical switch does not permit BDOS recursion: callbacks retain
 the logical caller's restriction and must return normally. Header declarations
 still describe additional use on the same three public stacks and keep their
-existing limits (`0701241:docs/services.md:312-345`).
+existing limits.
 
 ## Publishing a record
 

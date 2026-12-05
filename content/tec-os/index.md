@@ -7,14 +7,7 @@ nav_exclude: true
 
 # Tecos on the TEC-1G
 
-<!-- Checked against Tecos 57a8c38 (retained recovery baseline), ROM ac86ad23:
-     15,312 bytes used and 1,072 free. Basic CD recovery is in ROM;
-     SHELL.SVC supplies the richer command environment. The starter has
-     thirteen files and supplies HELLO3.ASM for guest TAS compilation.
-     Actual console, host-tool and cache receipts are retained in Origo
-     studies/p3-tec-os/evidence/book-recovery-core/ and book-recovery-host/.
-     Explicit historical source/test excerpts retain their stated pins.
-     Viewer 1ad270f, published as 69e21e6, receives this firmware. -->
+<!-- Checked against Tecos faabc28 and its starter card on 5 December 2026; captures are rerun with scripts/recapture.py. -->
 
 Tecos is a CP/M-compatible disk operating system for the TEC-1G. It provides
 a working environment for developing and running software on the machine

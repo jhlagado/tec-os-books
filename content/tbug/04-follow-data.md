@@ -122,4 +122,4 @@ In **Memory**, put `>` on a byte and press `E` or `Enter`. The `>` before the by
 
 One safety fence guards edit mode: TBUG only writes inside program memory, from `0100h` up to the 128 bytes it keeps for the program's stack just below the lowest resident service. Page zero (`0000h–00FFh`), that stack space, TBUG itself and ROM are off limits; Stack's `Enter` can still edit the words on the stack. Trying to write there prints `Not writable` or `End of range` and leaves the byte alone so a stray hex digit cannot knock the debugger out from under you.
 
-_Checked against Tecos `2d2696d` with TBUG `04ceb4c`, on the starter card in the emulated TEC-1G, 1 December 2026._
+_Checked against the current Tecos starter card in the emulated TEC-1G, 5 December 2026._

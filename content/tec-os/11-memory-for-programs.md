@@ -7,11 +7,7 @@ nav_group: "Writing programs"
 
 # 11. Memory for programs
 
-<!-- Captures rerun on Tecos c8683f8 (ROM 7a3727a2, starter card 9d223325)
-     with scripts/recapture.py, each beside its recipe. Unprefixed source
-     citations use Tecos 57a8c38 (the retained recovery baseline); explicit
-     prefixes retain their stated revisions. Source-derived excerpts are
-     labelled separately from console captures. -->
+<!-- Checked against Tecos faabc28 and its starter card on 5 December 2026; captures are rerun with scripts/recapture.py. -->
 
 Before reserving a larger buffer or stack, a program needs its available
 memory limit. The program always begins at `0100h` but the upper boundary
@@ -339,7 +335,7 @@ Before launching a program the CCP writes the current drive to `0004h`,
 with a zero user nibble. Warm boot restores the drive from that byte so a
 program can supply a different exit drive there. The user nibble is not
 read: every prompt is in user area 0. A drive that is unavailable falls
-back to A (`b95b2a9:src/cpm/ccp.asm:352-370`, `b95b2a9:src/cpm/ccp.asm:32-100`).
+back to A.
 
 The command tail begins with a length byte followed by capitalised text,
 including the space after the command name. A read into the default DMA buffer
@@ -390,10 +386,9 @@ read it even while EXPAND 1 hides the workspace. Any program writing port
 stale bits. Leave both untouched unless changing the latch. Cold boot clears
 page zero and initialises the copy. Tecos leaves `0041h–004Fh` unused
 afterwards. MON3.SVC reserves those bytes during a session and releases them
-at `EXIT` or warm boot (`b95b2a9:docs/memory-map.md:34-41`).
+at `EXIT` or warm boot.
 
-Cold boot clears EXPAND 1 and prepares the following cache storage
-(`b95b2a9:docs/memory-map.md:83-96`):
+Cold boot clears EXPAND 1 and prepares the following cache storage:
 
 | Addresses | Contents |
 | --- | --- |
@@ -419,7 +414,7 @@ bytes are zero and execute through to ROM at `C000h`. The reset entry tests
 the high byte at `0002h` and selects warm boot instead of cold boot. Warm boot
 restores EXPAND 0 and attempts queued data. Failed acknowledged lines remain
 available; continuation is dropped and a separate reporter describes pending
-state (`0701241:src/cache.asm:638-649`). Chapter 10 explains the file-state limits.
+state. Chapter 10 explains the file-state limits.
 
 Recovery depends on the page-zero jump and bank bytes remaining intact. It
 cannot repair overwritten cache data. Reset and BIOS function 0 take the cold

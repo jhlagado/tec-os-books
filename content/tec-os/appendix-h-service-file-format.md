@@ -7,11 +7,7 @@ nav_group: "Reference"
 
 # Appendix H. The service file format
 
-<!-- Captures rerun on Tecos c8683f8 (ROM 7a3727a2, starter card 9d223325)
-     with scripts/recapture.py, each beside its recipe. Unprefixed source
-     citations use Tecos 57a8c38 (the retained recovery baseline); explicit
-     prefixes retain their stated revisions. Source-derived excerpts are
-     labelled separately from console captures. -->
+<!-- Checked against Tecos faabc28 and its starter card on 5 December 2026; captures are rerun with scripts/recapture.py. -->
 
 A resident service must fit into the RAM available when it is loaded.
 Its file records the bytes to install, required registry records and
@@ -38,40 +34,39 @@ Relocatable image addresses count from the header's first byte.
 The header and image are assembled together for page 0. At installation the loader places them at
 a page boundary and adds that page number at each relocation position.
 The card stores whole 128-byte records, but trailing record padding lies
-outside the relocation data. It is not decoded as another gap
-(`b95b2a9:src/loader.asm:267-299`, `b95b2a9:src/loader.asm:326-348`).
+outside the relocation data. It is not decoded as another gap.
 
 ## The header
 
-The loader's field definitions are at `b95b2a9:src/loader.asm:26-46`. The final
+The final
 column gives the check applied to each field. Any failed check rejects the
 load. A name has no content check.
 
 | Offset | Bytes | Contents | The loader's check |
 | ---: | ---: | --- | --- |
-| 0 | 1 | The letter `D`, `44h` | Offsets 0 and 1 together are the word `0444h` (`b95b2a9:src/loader.asm:146-149`) |
+| 0 | 1 | The letter `D`, `44h` | Offsets 0 and 1 together are the word `0444h` |
 | 1 | 1 | The format, 4 | See offset 0 |
-| 2 | 1 | The number of dependencies | The entries, 9 bytes each after the image, end within the records read (`b95b2a9:src/loader.asm:200-223`) |
-| 3 | 1 | Flags: bit 0 removable. Bit 7 claims `RST 7`. Bits 1 to 6 must be 0 | A claim of `RST 1` to `RST 6` is refused, and an `RST 7` claim is refused while `0038h` holds a `JP` already (`b95b2a9:src/loader.asm:308-329`) |
-| 4 | 2 | `REMOVE`, from the header's start | From 25 to below the size at offset 6 (`b95b2a9:src/loader.asm:166-168`, `b95b2a9:src/loader.asm:627-634`) |
-| 6 | 2 | The size of the header and image | The header and image end within the records read (`b95b2a9:src/loader.asm:153-156`, `b95b2a9:src/loader.asm:609-617`) |
-| 8 | 2 | Extra memory after the image, not cleared | The pages for the image and the extra memory start at a page from `7Ah` up and below the page containing the top of the transient program area (TPA) (`b95b2a9:src/loader.asm:185-195`) |
-| 10 | 2 | The size of the relocation data | The data ends within the records read (`b95b2a9:src/loader.asm:225-229`) |
-| 12 | 3 | Stack bytes added: BDOS, BIOS, CCP | Each is at most the room left on that stack, `SVCLIM`'s figure less what the services in have taken (`b95b2a9:src/loader.asm:230-258`) |
-| 15 | 2 | `INIT`, from the header's start | As `REMOVE` (`b95b2a9:src/loader.asm:160-162`) |
+| 2 | 1 | The number of dependencies | The entries, 9 bytes each after the image, end within the records read |
+| 3 | 1 | Flags: bit 0 removable. Bit 7 claims `RST 7`. Bits 1 to 6 must be 0 | A claim of `RST 1` to `RST 6` is refused, and an `RST 7` claim is refused while `0038h` holds a `JP` already |
+| 4 | 2 | `REMOVE`, from the header's start | From 25 to below the size at offset 6 |
+| 6 | 2 | The size of the header and image | The header and image end within the records read |
+| 8 | 2 | Extra memory after the image, not cleared | The pages for the image and the extra memory start at a page from `7Ah` up and below the page containing the top of the transient program area (TPA) |
+| 10 | 2 | The size of the relocation data | The data ends within the records read |
+| 12 | 3 | Stack bytes added: BDOS, BIOS, CCP | Each is at most the room left on that stack, `SVCLIM`'s figure less what the services in have taken |
+| 15 | 2 | `INIT`, from the header's start | As `REMOVE` |
 | 17 | 8 | The name, padded with spaces | None |
 
 The loader compares the first two bytes, as a word, with `DMAGIC`, which is
-`SVCFMT * 256 + 'D'` (`b95b2a9:src/loader.asm:26-28`). `SVCFMT` is 4, from `abi.inc`,
-and a file of any other format fails the load (`b95b2a9:src/abi.inc:242-247`).
+`SVCFMT * 256 + 'D'`. `SVCFMT` is 4, from `abi.inc`,
+and a file of any other format fails the load.
 
 The source supplies the service's name, flags, extra-memory request and
 stack declarations. `TAS` on the card or `makeSvc` on the PC fills the
-measured fields and routine offsets (`b95b2a9:tools/lib/svc.mjs:170-179`):
+measured fields and routine offsets:
 
 | Field | Written by |
 | --- | --- |
-| The letter `D` | The source, as `DB 'D',SVCFMT,0,1` with `abi.inc` included (`b95b2a9:drivers/glcd.asm:26-35`) |
+| The letter `D` | The source, as `DB 'D',SVCFMT,0,1` with `abi.inc` included |
 | The format | The source. `makeSvc` overwrites it with 4. Pinned TAS preserves it |
 | The number of dependencies | `makeSvc` writes the count. Pinned TAS writes it when `DEPS` exists |
 | The flags | The source |
@@ -83,29 +78,27 @@ measured fields and routine offsets (`b95b2a9:tools/lib/svc.mjs:170-179`):
 
 Leave the measured sizes, dependency count and routine-offset fields zero in the
 source. Supply `SVCFMT` in the format byte. `makeSvc` overwrites that byte with
-its own format value (`b95b2a9:tools/lib/svc-format.mjs:3`, `b95b2a9:tools/lib/svc.mjs:170`).
+its own format value.
 TAS at Thorium `dbee66a` preserves it. That TAS writes the dependency count only
 when the source has `DEPS` so the zero in a source without dependencies must
-already be correct (`Thorium dbee66a:src/tas/DRV.ASM:92-120`,
-`Thorium dbee66a:src/tas/DRV.ASM:252-258`).
+already be correct.
 
 ## The dependencies
 
 Each 9-byte dependency contains a minimum version followed by an 8-byte
-name padded with spaces (`b95b2a9:tools/lib/svc.mjs:165`). Dependencies follow the
+name padded with spaces. Dependencies follow the
 image and are not relocated. For each entry the loader searches the
 registry for that name at the requested version or later. An absent record
-or one below the minimum version rejects the load
-(`b95b2a9:src/loader.asm:200-223`). `makeSvc` takes them from its `deps` option and rejects a name of more than 8 bytes
-(`b95b2a9:tools/lib/svc.mjs:164`). `TAS` takes them from what follows a label named
+or one below the minimum version rejects the load.
+`makeSvc` takes them from its `deps` option and rejects a name of more than 8 bytes.
+`TAS` takes them from what follows a label named
 `DEPS` in the source, as whole 9-byte entries in `DB`.
 
 ## The execution record
 
 A service can carry an application that Tecos enters,
 as `SHELL.SVC` does. Its image then starts with a 16-byte
-*execution record*, at file offset 25, directly after the header
-(`b95b2a9:docs/services.md:133-144`):
+*execution record*, at file offset 25, directly after the header:
 
 | Offset | Bytes | Contents |
 | --- | --- | --- |
@@ -119,7 +112,7 @@ as `SHELL.SVC` does. Its image then starts with a 16-byte
 The entry is an offset, never a relocated label: Tecos adds the service's
 page itself, and the loader rejects a staged record whose entry lies
 outside the image. A format-4 service without a record must not start its
-image with `45h 58h 01h` (`b95b2a9:docs/services.md:146-158`).
+image with `45h 58h 01h`.
 
 Typing `NAME.SVC` compares `NAME` with the name in each installed service's
 ready record that has bit 1. One match is entered without reading a file.
@@ -127,48 +120,45 @@ None installs the file and, if its record has bit 1 and its INIT set it
 ready, enters it. An install that never became ready is removed again and
 the line is rejected. Two or more matches are rejected. A service with no
 record, or with bit 1 clear, only installs, and text after the name is the
-entry's command tail (`b95b2a9:docs/services.md:83-90`,
-`b95b2a9:docs/services.md:111-131`, `b95b2a9:src/loader.asm:734-783`). The
+entry's command tail. The
 entry receives A = `FFh` for a line of `STARTUP.CMD` and 0 otherwise, with
 HL its own address and page zero prepared as for a `.COM`. It returns with
-a warm boot, which leaves the service installed unless it set state bit 2
-(`b95b2a9:docs/services.md:165-181`). The shell's record is
+a warm boot, which leaves the service installed unless it set state bit 2.
+The shell's record is
 `DB "EX",1`, then the state byte 2, then the entry offset 41 and the name
-field (`b95b2a9:drivers/shell.asm:45-55`).
+field.
 
 ## The relocation data
 
 Relocation positions are encoded as one-byte gaps. At each fixup the loader adds
 the service's base page to an address's high byte. The first gap starts at
 header byte 24, immediately before the image. Each later gap starts at the
-previous fixup (`b95b2a9:tools/lib/svc.mjs:36-48`). A gap of 255 moves on 255 bytes with
+previous fixup. A gap of 255 moves on 255 bytes with
 nothing fixed and the next byte carries on from there. A distance of 255 or more
 is therefore written as bytes of 255 and then the rest:
 
 | Fixups, as image bytes | Gap list |
 | --- | --- |
-| 2 and 9 | `3 7` |
-| 600 | `255 255 91` |
-| 509 | `255 255 0` |
+| 2 and 9 |  |
+| 600 |  |
+| 509 |  |
 
 Image byte 600 is 601 bytes from header byte 24, which is 255 and 255 and 91
-more (`b95b2a9:test/svc.test.mjs:528-532`). When the rest is 0, as for image byte 509,
+more. When the rest is 0, as for image byte 509,
 the last byte is a gap of 0. That fixes the byte the 255s reached.
 
 Every position reached by a gap must remain inside the header and image,
 below the size at offset 6. This includes the positions reached by a 255
-gap. An out-of-bounds position rejects the load
-(`b95b2a9:src/loader.asm:267-299`).
+gap. An out-of-bounds position rejects the load.
 
 A first gap of 0 is different: it reaches header byte 24, the final name
 byte, so it passes the bounds check. The loader does not reject it.
 `makeSvc` produces no such gap because all its fixups lie in the image.
 The example below shows the resulting name change.
 
-The repository also has bitmap and 16-bit-offset encoders for comparison
-(`b95b2a9:tools/lib/svc.mjs:27-35`). `makeSvc` writes the gap list unless its options
-name another. The loader reads only the gap list
-(`b95b2a9:tools/lib/svc.mjs:101`, `b95b2a9:tools/lib/svc.mjs:152`).
+The repository also has bitmap and 16-bit-offset encoders for comparison.
+`makeSvc` writes the gap list unless its options
+name another. The loader reads only the gap list.
 
 ### A first gap of 0
 
@@ -209,7 +199,7 @@ B:WORK>
 In this run the service loaded at page `B0h`, below the shell. The inserted
 zero gap relocated header byte 24, adding that page to a space, `20h`, to
 give `D0h`. The shell's `PUTTRIM` masks bit 7
-(`57a8c38:drivers/shellio.asm:264-283`) so the name prints with a `P`.
+ so the name prints with a `P`.
 
 ## GLCD.SVC
 
@@ -239,14 +229,14 @@ The header's fields are:
 
 | Offset | Bytes | Field |
 | ---: | --- | --- |
-| 0 | `44 04` | `D` and format 4 |
-| 2 | `00` | No dependencies |
-| 3 | `01` | Removable, no restart vector claimed |
-| 4 | `59 00` | `REMOVE` at offset `0059h` |
-| 6 | `09 03` | Header and image, `0309h` or 777 bytes |
-| 8 | `00 00` | No extra memory |
-| 10 | `44 00` | Relocation data, `0044h` or 68 bytes |
-| 12 | `02 00 06` | Stack bytes over the base: 2 on the BDOS's, none on the BIOS's, 6 on the CCP's |
+| 0 |  | `D` and format 4 |
+| 2 |  | No dependencies |
+| 3 |  | Removable, no restart vector claimed |
+| 4 |  | `REMOVE` at offset `0059h` |
+| 6 |  | Header and image, `0309h` or 777 bytes |
+| 8 |  | No extra memory |
+| 10 |  | Relocation data, `0044h` or 68 bytes |
+| 12 |  | Stack bytes over the base: 2 on the BDOS's, none on the BIOS's, 6 on the CCP's |
 | 15 | `2b 00` | `INIT` at offset `002Bh` |
 | 17 | `47 4c 43 44 20 20 20 20` | The name, `GLCD` |
 
@@ -261,5 +251,4 @@ of the next five 2s reaches the next word's high byte. None of the 68 gaps is
 bit for each of the 752 image bytes would take 94 bytes.
 
 The driver contains no font. It takes each character's rows from the ROM
-through service 17, `GLYPH`, and its `INIT` checks for that service first
-(`6c31d32:drivers/glcd.asm:59-66`, `6c31d32:drivers/glcd.asm:377-390`).
+through service 17, `GLYPH`, and its `INIT` checks for that service first.

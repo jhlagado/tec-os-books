@@ -7,11 +7,7 @@ nav_group: "Writing programs"
 
 # 9. Call Tecos
 
-<!-- Captures rerun on Tecos c8683f8 (ROM 7a3727a2, starter card 9d223325)
-     with scripts/recapture.py, each beside its recipe. Unprefixed source
-     citations use Tecos 57a8c38 (the retained recovery baseline); explicit
-     prefixes retain their stated revisions. Source-derived excerpts are
-     labelled separately from console captures. -->
+<!-- Checked against Tecos faabc28 and its starter card on 5 December 2026; captures are rerun with scripts/recapture.py. -->
 
 A program that prints a prompt and reads an answer needs console input and
 output. The BDOS supplies both through the selected console. Your program can
@@ -242,6 +238,4 @@ installed services and console selection. It flushes pending card writes
 before another program loads. A successful flush puts those bytes on the card.
 A failed acknowledged line stays queued; continuation is cancelled and
 separate notices describe pending data and later completion. This does not
-close an unclosed file (`0701241:src/cache.asm:638-649`,
-`0701241:src/hk.asm:204-237`). Chapter 16 traces that sequence.
-
+close an unclosed file. Chapter 16 traces that sequence.

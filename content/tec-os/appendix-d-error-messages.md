@@ -7,11 +7,7 @@ nav_group: "Reference"
 
 # Appendix D. Error messages
 
-<!-- Captures rerun on Tecos c8683f8 (ROM 7a3727a2, starter card 9d223325)
-     with scripts/recapture.py, each beside its recipe. Unprefixed source
-     citations use Tecos 57a8c38 (the retained recovery baseline); explicit
-     prefixes retain their stated revisions. Source-derived excerpts are
-     labelled separately from console captures. -->
+<!-- Checked against Tecos faabc28 and its starter card on 5 December 2026; captures are rerun with scripts/recapture.py. -->
 
 A failed command may have changed nothing or left part of a file written.
 Recovery depends on where it stopped. The tables pair each printed message
@@ -34,7 +30,7 @@ display or on the LCD.
 
 | Message | Cause | Remedy | See |
 | --- | --- | --- | --- |
-| `Tecos needs 64K RAM` | The bank window at `8000h–BFFFh` failed the RAM patterns or the bank probe did not find EXPAND 1 behind it. | Fit the required 32 KiB RAM chip in U9 and check the configuration, then reset. | [Appendix G](appendix-g-tec-1g.md), `b95b2a9:src/boot.asm:435-488`, `b95b2a9:src/text.asm:11` |
+| `Tecos needs 64K RAM` | The bank window at `8000h–BFFFh` failed the RAM patterns or the bank probe did not find EXPAND 1 behind it. | Fit the required 32 KiB RAM chip in U9 and check the configuration, then reset. | [Appendix G](appendix-g-tec-1g.md) |
 
 ## The diagnostic prompt
 
@@ -47,67 +43,62 @@ R retry>
 
 The prompt uses the ROM PICO9918 console when the PICO9918 responded at cold
 boot and the Matrix switch enabled the matrix keyboard. Otherwise it uses
-serial. This is a switch-enable test, not a keyboard-presence probe
-(`b95b2a9:src/console.asm:42-45`, `b95b2a9:src/video.asm:18-24`, `b95b2a9:src/pico.asm:53-68`).
-The LCD's last row shows `CARD?` (`b95b2a9:src/boot.asm:650-658`, `b95b2a9:src/text.asm:14-16`).
+serial. This is a switch-enable test, not a keyboard-presence probe.
+The LCD's last row shows `CARD?`.
 `R` starts the LCD, card and mount again. A corrected or newly inserted card
 can therefore mount without reset. The key is echoed as typed and `r`
-retries too. Any other key gives the prompt again
-(`b95b2a9:src/boot.asm:92-101`, `b95b2a9:src/boot.asm:646-657`).
+retries too. Any other key gives the prompt again.
 [Chapter 28](28-diagnose-the-machine.md) explains the prompt.
 
-Codes `01h` to `04h` and `0Bh` come from `SDINIT`, the start of the card
-(`b95b2a9:src/boot.asm:97-101`):
+Codes `01h` to `04h` and `0Bh` come from `SDINIT`, the start of the card:
 
 | Code | Cause | Remedy | See |
 | --- | --- | --- | --- |
-| `01` | `CMD0` did not return idle reply `01h` in 10 tries. An empty socket gives this code. | Insert a card and press `R`. | [Chapter 18](18-card-blocks-and-volumes.md), `b95b2a9:src/sd.asm:190-217` |
-| `02` | `ACMD41` did not return ready in 256 tries or `CMD55` returned an error bit. | Retry with `R`. If the fault persists, use another card. | [Chapter 18](18-card-blocks-and-volumes.md), `b95b2a9:src/sd.asm:250-286` |
-| `03` | `CMD58`, which reads the addressing type from the OCR, failed. | Retry, then use another card if it still fails. | `b95b2a9:src/sd.asm:296-325` |
-| `04` | `CMD16` failed to set a standard-capacity card's block length to 512 bytes. | Retry, then use another card if it still fails. | `b95b2a9:src/sd.asm:311-322` |
-| `0B` | The `CMD8` reply echoed a voltage range other than 2.7 to 3.6 V or a check pattern other than `AAh`. | Use another card. | `b95b2a9:src/sd.asm:228-247` |
+|  | `CMD0` did not return idle reply `01h` in 10 tries. An empty socket gives this code. | Insert a card and press `R`. | [Chapter 18](18-card-blocks-and-volumes.md) |
+|  | `ACMD41` did not return ready in 256 tries or `CMD55` returned an error bit. | Retry with `R`. If the fault persists, use another card. | [Chapter 18](18-card-blocks-and-volumes.md) |
+|  | `CMD58`, which reads the addressing type from the OCR, failed. | Retry, then use another card if it still fails. |  |
+|  | `CMD16` failed to set a standard-capacity card's block length to 512 bytes. | Retry, then use another card if it still fails. |  |
+| `0B` | The `CMD8` reply echoed a voltage range other than 2.7 to 3.6 V or a check pattern other than `AAh`. | Use another card. |  |
 
-Codes `05h` to `0Ah` are the SD card driver's codes for a block read or write
-(`b95b2a9:src/sd.asm:18-26`, `b95b2a9:src/sd.asm:336-347`). They do not reach this prompt directly.
+Codes `05h` to `0Ah` are the SD card driver's codes for a block read or write.
+They do not reach this prompt directly.
 The driver stores them in `SDERR`, with no later reader in the ROM. A failed
 table read during mounting becomes code `20h`. A failed BDOS transfer gives
 a disk error; failed acknowledged warm-flush data remains queued with separate
-pending/clear/error notices (`0701241:src/cache.asm:638-649`). The
+pending/clear/error notices. The
 `CD` command's refusals are in their own table below.
 
 | Code | Meaning |
 | --- | --- |
-| `05` | The card rejected the command |
-| `06` | No read data token arrived within 65,536 polls |
-| `07` | The write response was not accepted, including no response within 16 polls |
-| `08` | The card stayed busy for 65,536 polls |
-| `09` | The block is 4 GiB or more into a standard-capacity card, rejected before any command |
+|  | The card rejected the command |
+|  | No read data token arrived within 65,536 polls |
+|  | The write response was not accepted, including no response within 16 polls |
+|  | The card stayed busy for 65,536 polls |
+|  | The block is 4 GiB or more into a standard-capacity card, rejected before any command |
 | `0A` | A non-`FFh` byte other than the `FEh` start token arrived while waiting for read data |
 
-These are polling bounds, not measured deadlines (`b95b2a9:src/sd.asm:397-431`,
-`b95b2a9:src/sd.asm:664-736`). Code 05 precedes block-data transfer. Codes 07 and 08 can follow
+These are polling bounds, not measured deadlines. Code 05 precedes block-data transfer. Codes 07 and 08 can follow
 transmission of all 512 bytes so neither establishes rollback of a write.
 
 Codes `20h` to `2Ah` come from the ROM's `MOUNT` routine, its check of the
-container. The first check to fail stops the mount and no drive stays mounted
-(`b95b2a9:src/vol.asm:360-365`, `b95b2a9:src/volutil.asm:10-20`).
+container. The first check to fail stops the mount and no drive stays mounted.
 [Appendix E](appendix-e-container-format.md#the-checks-and-their-codes) gives
 every check in order and
 [Chapter 18](18-card-blocks-and-volumes.md) explains them.
 
 | Code | Cause | Constant |
 | --- | --- | --- |
-| `20` | Block 0 or an extension block of the volume table could not be read. | `b95b2a9:src/vol.asm:46-48`, `b95b2a9:src/vol.asm:165-171`, `b95b2a9:src/vol.asm:200-204` |
-| `21` | Block 0 does not begin with `TECOSVOL`. | `b95b2a9:src/vol.asm:51-62` |
-| `22` | The container's major version is unsupported. | `b95b2a9:src/vol.asm:64-71` |
-| `23` | The header or descriptor size is wrong or the applicable drives field exceeds 4. | `b95b2a9:src/vol.asm:74-87`, `b95b2a9:src/vol.asm:143-147` |
-| `24` | The volume count is zero, above 8 for format 1.0 or above 127. | `b95b2a9:src/vol.asm:89-106` |
-| `25` | The header checksum or applicable extension-table sum differs. | `b95b2a9:src/vol.asm:112-115`, `b95b2a9:src/vol.asm:152-182` |
-| `26` | Bad descriptor fields: zero id, invalid flags or geometry, length differing from its geometry or a zero/misaligned start. | `b95b2a9:src/vol.asm:204-244`, `b95b2a9:src/vol.asm:357-360` |
-| `27` | A volume's exclusive end overflows 32 bits, exceeds the declared container or exceeds `800000h` on a standard-capacity card. That card's last addressable block is `7FFFFFh`, within its first 4 GiB. | `b95b2a9:src/vol.asm:254-296` |
-| `28` | A volume starts before the preceding volume's end. | `b95b2a9:src/vol.asm:245-252` |
-| `29` | A drive is invalid, exceeds the header's requested drive count or is assigned twice. | `b95b2a9:src/vol.asm:307-329` |
-| `2A` | No volume is assigned to drive A. | `b95b2a9:src/vol.asm:343-353` |
+|  | Block 0 or an extension block of the volume table could not be read. |  |
+|  | Block 0 does not begin with `TECOSVOL`. |  |
+|  | The container's major version is unsupported. |  |
+|  | The header or descriptor size is wrong or the applicable drives field exceeds 4. |  |
+|  | The volume count is zero, above 8 for format 1.0 or above 127. |  |
+|  | The header checksum or applicable extension-table sum differs. |  |
+|  | Bad descriptor fields: zero id, invalid flags or geometry, length differing from its geometry or a zero/misaligned start. |  |
+|  | A volume's exclusive end overflows 32 bits, exceeds the declared container or exceeds `800000h` on a standard-capacity card. That card's last addressable block is `7FFFFFh`, within its first 4 GiB. |  |
+|  | A volume starts before the preceding volume's end. |  |
+|  | A drive is invalid, exceeds the header's requested drive count or is assigned twice. |  |
+| `2A` | No volume is assigned to drive A. |  |
 
 `R` retries a read that failed with `20h`. A repeated read failure or a
 structural fault requires inspection of the card. Preserve a copy before
@@ -117,15 +108,13 @@ changing it, following the procedure in
 `tecvol verify` checks both container and directory faults. `get` validates
 the container before extracting anything, so a failed container check
 prevents a file read. It does not perform `verify`'s complete directory
-check. `create` and `put`, or a starter recipe, can construct a fresh image
-(`b95b2a9:tools/tecvol.mjs:71-81`, `b95b2a9:tools/tecvol.mjs:113-137`, `b95b2a9:tools/tecvol.mjs:157-164`).
+check. `create` and `put`, or a starter recipe, can construct a fresh image.
 
 The browser uses a high-capacity card model and rejects truncated images
 before opening them. It therefore does not reproduce the standard-capacity
 limit or Chapter 6's short-image failure through Open image. Other code
 27 causes remain ROM checks, including end overflow and the declared
-container bound (`b95b2a9:host/machine.mjs:49`, `b95b2a9:web/src/main.mjs:604-630`,
-`b95b2a9:tools/lib/container.mjs:146-149`, `b95b2a9:tools/lib/container.mjs:171`, `b95b2a9:src/vol.asm:254-296`).
+container bound.
 
 ## The LCD's words
 
@@ -136,28 +125,27 @@ explains when they are written and cleared.
 
 | Word | Cause | Remedy | See |
 | --- | --- | --- | --- |
-| `CARD?` | Cold boot stopped at the diagnostic prompt. | `R` clears the LCD before retrying. A successful retry leaves the word cleared. | [Chapter 28](28-diagnose-the-machine.md), `b95b2a9:src/boot.asm:92-101`, `b95b2a9:src/boot.asm:636-656`, `b95b2a9:src/text.asm:16` |
-| `GLCD?` | `CON UC1` received a failure from loading or installing `A:GLCD.SVC`. Examples include a missing or invalid file, insufficient service space, a failed controller probe or a disabled Matrix switch. The old console mode is restored. A fatal BDOS disk error instead aborts the command before this path. | Check the file on A, board configuration and installed services. A successful GLCD load, a later console take or reset clears the ROM's word. Program text on that row has separate ownership. | [Chapter 26](26-startup-inside-the-ccp.md#recovery-words-and-row-ownership), `b95b2a9:src/loader.asm:873-943`, `b95b2a9:drivers/glcd.asm:60-73`, `b95b2a9:src/video.asm:142-166` |
+| `CARD?` | Cold boot stopped at the diagnostic prompt. | `R` clears the LCD before retrying. A successful retry leaves the word cleared. | [Chapter 28](28-diagnose-the-machine.md) |
+| `GLCD?` | `CON UC1` received a failure from loading or installing `A:GLCD.SVC`. Examples include a missing or invalid file, insufficient service space, a failed controller probe or a disabled Matrix switch. The old console mode is restored. A fatal BDOS disk error instead aborts the command before this path. | Check the file on A, board configuration and installed services. A successful GLCD load, a later console take or reset clears the ROM's word. Program text on that row has separate ownership. | [Chapter 26](26-startup-inside-the-ccp.md#recovery-words-and-row-ownership) |
 
 ## The CCP's failures
 
 Each failure in this section sets the return code to `FF00h`. Under the
-shell an `&` piece after it is then skipped, and a `!` piece still runs
-(`b95b2a9:src/cpm/ccp.asm:609-616`, `b95b2a9:src/cpm/ccp.asm:256-273`, `b95b2a9:docs/shell.md:53-89`).
+shell an `&` piece after it is then skipped, and a `!` piece still runs.
 [Chapter 13](13-results-and-command-chains.md)
 explains the code. COPY, DEL and SERVICES are the
 shell's commands, and the shell prints its own refusals in the same form,
-the word and a question mark (`b95b2a9:drivers/shell.asm:554-602`).
+the word and a question mark.
 
 | Message | Cause | Remedy | See |
 | --- | --- | --- | --- |
-| `NO FILE` | `TYPE` found no file or had no name. `ERA` matched nothing. `REN` found no old name. | Check the name and drive. A file a program left in another user area is not found from the prompt. | [Chapter 4](04-work-with-files.md), `b95b2a9:src/cpm/ccpfile.asm:98-104`, `b95b2a9:src/cpm/ccpfile.asm:203-207`, `b95b2a9:src/cpm/ccpfile.asm:347-361`, `b95b2a9:src/cpm/ccpfile.asm:412-420`, `b95b2a9:src/cpm/ccpmut.asm:57-61`, `b95b2a9:src/cpm/ccpmut.asm:134-137`, `b95b2a9:src/text.asm:25-26` |
-| `FILE EXISTS` | `REN` found the new name already on that drive. | Choose another name or erase the unwanted file first. | [Chapter 4](04-work-with-files.md), `b95b2a9:src/cpm/ccpmut.asm:126-149`, `b95b2a9:src/text.asm:52-53` |
-| `NO SOURCE` | `COPY` did not find its source on the specified drive. No destination has changed. | Check the name and drive. | [Chapter 4](04-work-with-files.md), `b95b2a9:drivers/shellcmd.asm:93-99`, `b95b2a9:drivers/shellcmd.asm:215` |
-| `CANNOT MAKE DEST` | `COPY` could not allocate the destination's directory entry. An old destination has already been erased. | Free directory space or copy to another drive. | `b95b2a9:drivers/shellcmd.asm:100-106`, `b95b2a9:drivers/shellcmd.asm:216` |
-| `WRITE ERROR` | `COPY` received a nonzero sequential-write result, such as no free block or no entry for the next extent. It attempts to close the destination before printing this message. That close can also fail. A successful close preserves the records already copied. | Inspect or erase the partial destination, free space and copy again. | `b95b2a9:drivers/shellcmd.asm:113-121`, `b95b2a9:drivers/shellcmd.asm:148-154`, `b95b2a9:src/cpm/bdosrec.asm:94-135`, `b95b2a9:drivers/shellcmd.asm:217` |
-| `CLOSE ERROR` | After reading the source, `COPY` received `FFh` from close because no directory entry matched the destination file control block (FCB). A fatal disk error aborts through the BDOS instead. | Inspect the destination and repeat the copy after correcting the cause. | `b95b2a9:drivers/shellcmd.asm:130-135`, `b95b2a9:src/cpm/bdosfile.asm:252-287`, `b95b2a9:drivers/shellcmd.asm:218` |
-| `NO OVERLAY` | `COPY` or `SERVICES` could not read its code from the file the shell was installed from, on that drive and user area, or the file is another shell's. Nothing is copied. `DIR` in the same case runs the ROM's listing instead. | Put the loaded `SHELL.SVC` back, or reset so that the shell on the card is loaded. | `faabc28:drivers/shellovl.asm:83-92`, `faabc28:drivers/shellovl.asm:194-214` |
+| `NO FILE` | `TYPE` found no file or had no name. `ERA` matched nothing. `REN` found no old name. | Check the name and drive. A file a program left in another user area is not found from the prompt. | [Chapter 4](04-work-with-files.md) |
+| `FILE EXISTS` | `REN` found the new name already on that drive. | Choose another name or erase the unwanted file first. | [Chapter 4](04-work-with-files.md) |
+| `NO SOURCE` | `COPY` did not find its source on the specified drive. No destination has changed. | Check the name and drive. | [Chapter 4](04-work-with-files.md) |
+| `CANNOT MAKE DEST` | `COPY` could not allocate the destination's directory entry. An old destination has already been erased. | Free directory space or copy to another drive. |  |
+| `WRITE ERROR` | `COPY` received a nonzero sequential-write result, such as no free block or no entry for the next extent. It attempts to close the destination before printing this message. That close can also fail. A successful close preserves the records already copied. | Inspect or erase the partial destination, free space and copy again. |  |
+| `CLOSE ERROR` | After reading the source, `COPY` received `FFh` from close because no directory entry matched the destination file control block (FCB). A fatal disk error aborts through the BDOS instead. | Inspect the destination and repeat the copy after correcting the cause. |  |
+| `NO OVERLAY` | `COPY` or `SERVICES` could not read its code from the file the shell was installed from, on that drive and user area, or the file is another shell's. Nothing is copied. `DIR` in the same case runs the ROM's listing instead. | Put the loaded `SHELL.SVC` back, or reset so that the shell on the card is loaded. |  |
 
 A host-model run of `COPY STARTUP.CMD B:NOTES.TXT` that changed the first
 letter of the destination's name in the FCB just before the close printed
@@ -168,42 +156,41 @@ exhaustively tested.
 ### `NAME?`
 
 The CCP prints the word it stopped at, up to the next space, with a question
-mark and a blank line (`b95b2a9:src/cpm/ccp.asm:582-616`). For a program, a service,
+mark and a blank line. For a program, a service,
 `COPY` and `UNLOAD` the word is the command's own. Other built-ins normally
 print the first argument even when a later argument was wrong. CON updates
 that position when it starts parsing a separated width so a width error
-names the width (`b95b2a9:src/cpm/ccpcmd.asm:105-118`, `b95b2a9:src/cpm/ccp.asm:529-537`).
+names the width.
 A missing required argument normally gives the question mark alone. TYPE
-instead gives `NO FILE` (`b95b2a9:src/cpm/ccpfile.asm:354-361`).
+instead gives `NO FILE`.
 [Chapter 4](04-work-with-files.md) has examples. Each row for a program or
 service gives a distinct cause.
 
 | Word or command | Cause | Remedy | See |
 | --- | --- | --- | --- |
-| A program's name | No `NAME.COM` was found on the named/current drive, nor `NAME.SVC` for a name given without a type. A command with no explicit drive can also fall back to A. An unsupported explicit type also produces this error before any COM load, so `PICO.DRV` cannot run `PICO.COM` (`9428374:src/cpm/ccp.asm`). | Check the name and drive or use an explicit drive such as `B:NAME`. See the [old-card procedure](#a-card-from-an-older-tecos) for obsolete display files. | [Chapter 21](21-from-prompt-to-program.md), `b95b2a9:src/cpm/ccp.asm:468-486`, `b95b2a9:src/cpm/ccp.asm:648-673` |
-| A program's name | An ambiguous, empty, overlong or invalid name or a drive beyond P. | Correct the name. | [Appendix J](appendix-j-command-reference.md), `b95b2a9:src/cpm/ccpcmd.asm:457-592`, `b95b2a9:src/cpm/ccpcmd.asm:618-636` |
-| A program's name | The COM image would extend into the page containing the BDOS entry at `0006h`. | Remove a removable service with `UNLOAD` if that provides enough space or use a smaller program. | `b95b2a9:src/cpm/ccp.asm:681-730` |
-| `NAME.SVC` | The file is missing or its load returns a failure before installation. A default-mode BDOS disk error instead prints its disk message and aborts through `CHDROP`. | Check the name, drive and card. A service named without a drive is also looked for on A, as a program is. | [Chapter 25](25-loading-and-removing-services.md), `b95b2a9:src/loader.asm:901-907`, `b95b2a9:src/cpm/ccp.asm:431-455`, `b95b2a9:src/cpm/bdoscon.asm:47-64` |
-| `NAME.SVC` | The file lacks the service magic or format 4 or fails another loader check before `INIT`, such as size, entry, space, dependency, relocation or stack checks. A format-4 file is not rejected merely for its former `.DRV` type. | Use a matching service file. See the old-card procedure before replacing a whole card. | `b95b2a9:src/loader.asm:140-258`, `b95b2a9:src/loader.asm:251-301`, `b95b2a9:src/abi.inc:247` |
-| `NAME.SVC` | `INIT` returned carry. Failed cleanup can retain reserved pages without published records. | Check the board and `SERVICES` before retrying. | `b95b2a9:src/loader.asm:365-370`, `b95b2a9:src/loader.asm:422-466` |
-| `GLCD.SVC` | Its controller did not respond, the Matrix switch disabled the keyboard, the UC1 table is occupied or the ROM's application binary interface (ABI) major version is not 6. These are INIT failures, not an exhaustive list of load failures. | Check the configuration and `SERVICES`. | `b95b2a9:drivers/glcd.asm:60-73`, `b95b2a9:src/services.asm:543-575`, `b95b2a9:src/video.asm:142-166` |
-| `PICO.SVC` | An old driver passed a CRT table to `DRVR`, which accepts only UC1. | Remove its startup line. The ROM supplies the PICO console. | `b95b2a9:src/services.asm:543-549` |
-| `NAME.SVC` | Record validation failed after successful `INIT`. The status is cleared so startup also prints the name regardless of INIT's returned `A`. | Check `SERVICES`. The cleanup outcome determines whether pages remain reserved. | `b95b2a9:src/loader.asm:373-480` |
-| `UNLOAD` | The newest service cannot be removed or none exists. Reasons include an active INIT/REMOVE, a mismatched top, a non-removable flag or carry from REMOVE. | Remove services newest first and investigate the retained service. | [Chapter 5](05-drives-and-user-areas.md), `b95b2a9:src/cpm/ccpcmd.asm:13-18`, `b95b2a9:src/loader.asm:97-114` |
-| `COPY` | A missing/ambiguous name, identical source and destination or text after the destination. The shell checks these conditions. Without the shell `COPY` is an unknown program name. | Give one source and a different destination with no further operand. | `b95b2a9:drivers/shellcmd.asm:54-92` |
-| `ERA` | A missing, extra or invalid name. `DEL`, the shell's other name for ERA, fails on the same conditions with the same output. | `ERA NAME` or `DEL NAME`. | `b95b2a9:src/cpm/ccpmut.asm:10-14`, `b95b2a9:drivers/shell.asm:543-552` |
-| `&WORD` | A typed, script or startup line whose first piece starts with `&`. None of the line runs. | Remove the `&`: a new line runs whatever the last line returned. | `b95b2a9:docs/shell.md:75-77` |
-| `:WORD` | A piece starting with CP/M 3's `:` prefix, which Tecos does not provide. | Join the pieces with ` &` instead. | `b95b2a9:docs/shell.md:91-96` |
-| `NAME.CMD` | Under the shell: no such script in user area 0 of the named or current drive, a script named inside another script, or a script name with further pieces after it. With no shell an explicit `.CMD` is unsupported and produces this error before any COM load (`9428374:src/cpm/ccp.asm`). | Check the name and drive, and run a script from its own line. | `b95b2a9:docs/shell.md:98-120`, `b95b2a9:drivers/shell.asm:609-645` |
-| `REN` | Invalid `NEW=OLD` syntax, a missing/ambiguous name or two different explicit drives. | Put a drive on one name or the same drive on both. | `b95b2a9:src/cpm/ccpmut.asm:81-116` |
-| `CON` | The device name is not TTY, CRT, BAT, UC1, PICO or GLCD, optionally followed by a colon, or the remaining text is invalid. CRT/PICO may take a separated width. | Use a supported name and width form. | [Chapter 7](07-choose-a-console.md), `b95b2a9:src/cpm/ccpcmd.asm:55-211` |
-| `CON`, the width | An unsupported width after CRT/PICO or a width joined to the name. `CON CRT80` prints `CRT80?`, not `80?`. | Separate a width of 80, 40 or 32 with a space, as in `CON PICO 40`. | `b95b2a9:src/cpm/ccpcmd.asm:105-168`, `b95b2a9:src/pico.asm:104-118` |
-| `CON`, the width | A width follows another device name. | Put a width only after CRT or PICO. | `b95b2a9:src/cpm/ccpcmd.asm:111-115` |
-| `CON`, the width | The ROM PICO console did not start or an active claim prevents the width change. | The PICO must respond and the Matrix switch must enable the keyboard at cold boot. Release a program's claim before changing width. | `b95b2a9:src/console.asm:42-45`, `b95b2a9:src/pico.asm:53-68`, `b95b2a9:src/pico.asm:81-94` |
-| `DIR` or `TYPE` | Invalid or extra operands. TYPE also rejects a wildcard or an empty name part. With no operand TYPE gives `NO FILE`. | Use one filename for TYPE or one pattern for DIR. | [Chapter 4](04-work-with-files.md), `b95b2a9:src/cpm/ccpfile.asm:17-20`, `b95b2a9:src/cpm/ccpfile.asm:347-361` |
+| A program's name | No `NAME.COM` was found on the named/current drive, nor `NAME.SVC` for a name given without a type. A command with no explicit drive can also fall back to A. An unsupported explicit type also produces this error before any COM load, so `PICO.DRV` cannot run `PICO.COM`. | Check the name and drive or use an explicit drive such as `B:NAME`. See the [old-card procedure](#a-card-from-an-older-tecos) for obsolete display files. | [Chapter 21](21-from-prompt-to-program.md) |
+| A program's name | An ambiguous, empty, overlong or invalid name or a drive beyond P. | Correct the name. | [Appendix J](appendix-j-command-reference.md) |
+| A program's name | The COM image would extend into the page containing the BDOS entry at `0006h`. | Remove a removable service with `UNLOAD` if that provides enough space or use a smaller program. |  |
+| `NAME.SVC` | The file is missing or its load returns a failure before installation. A default-mode BDOS disk error instead prints its disk message and aborts through `CHDROP`. | Check the name, drive and card. A service named without a drive is also looked for on A, as a program is. | [Chapter 25](25-loading-and-removing-services.md) |
+| `NAME.SVC` | The file lacks the service magic or format 4 or fails another loader check before `INIT`, such as size, entry, space, dependency, relocation or stack checks. A format-4 file is not rejected merely for its former `.DRV` type. | Use a matching service file. See the old-card procedure before replacing a whole card. |  |
+| `NAME.SVC` | `INIT` returned carry. Failed cleanup can retain reserved pages without published records. | Check the board and `SERVICES` before retrying. |  |
+| `GLCD.SVC` | Its controller did not respond, the Matrix switch disabled the keyboard, the UC1 table is occupied or the ROM's application binary interface (ABI) major version is not 6. These are INIT failures, not an exhaustive list of load failures. | Check the configuration and `SERVICES`. |  |
+| `PICO.SVC` | An old driver passed a CRT table to `DRVR`, which accepts only UC1. | Remove its startup line. The ROM supplies the PICO console. |  |
+| `NAME.SVC` | Record validation failed after successful `INIT`. The status is cleared so startup also prints the name regardless of INIT's returned `A`. | Check `SERVICES`. The cleanup outcome determines whether pages remain reserved. |  |
+| `UNLOAD` | The newest service cannot be removed or none exists. Reasons include an active INIT/REMOVE, a mismatched top, a non-removable flag or carry from REMOVE. | Remove services newest first and investigate the retained service. | [Chapter 5](05-drives-and-user-areas.md) |
+| `COPY` | A missing/ambiguous name, identical source and destination or text after the destination. The shell checks these conditions. Without the shell `COPY` is an unknown program name. | Give one source and a different destination with no further operand. |  |
+| `ERA` | A missing, extra or invalid name. `DEL`, the shell's other name for ERA, fails on the same conditions with the same output. | `ERA NAME` or `DEL NAME`. |  |
+| `&WORD` | A typed, script or startup line whose first piece starts with `&`. None of the line runs. | Remove the `&`: a new line runs whatever the last line returned. |  |
+| `:WORD` | A piece starting with CP/M 3's `:` prefix, which Tecos does not provide. | Join the pieces with ` &` instead. |  |
+| `NAME.CMD` | Under the shell: no such script in user area 0 of the named or current drive, a script named inside another script, or a script name with further pieces after it. With no shell an explicit `.CMD` is unsupported and produces this error before any COM load. | Check the name and drive, and run a script from its own line. |  |
+| `REN` | Invalid `NEW=OLD` syntax, a missing/ambiguous name or two different explicit drives. | Put a drive on one name or the same drive on both. |  |
+| `CON` | The device name is not TTY, CRT, BAT, UC1, PICO or GLCD, optionally followed by a colon, or the remaining text is invalid. CRT/PICO may take a separated width. | Use a supported name and width form. | [Chapter 7](07-choose-a-console.md) |
+| `CON`, the width | An unsupported width after CRT/PICO or a width joined to the name. `CON CRT80` prints `CRT80?`, not `80?`. | Separate a width of 80, 40 or 32 with a space, as in `CON PICO 40`. |  |
+| `CON`, the width | A width follows another device name. | Put a width only after CRT or PICO. |  |
+| `CON`, the width | The ROM PICO console did not start or an active claim prevents the width change. | The PICO must respond and the Matrix switch must enable the keyboard at cold boot. Release a program's claim before changing width. |  |
+| `DIR` or `TYPE` | Invalid or extra operands. TYPE also rejects a wildcard or an empty name part. With no operand TYPE gives `NO FILE`. | Use one filename for TYPE or one pattern for DIR. | [Chapter 4](04-work-with-files.md) |
 
-The bad characters in a name are `<>,;:[]%|()/\`, from `BADCHARS`
-(`b95b2a9:src/text.asm:58-59`).
+The bad characters in a name are `<>,;:[]%|()/\`, from `BADCHARS`.
 
 Startup suppresses an installation failure only when INIT returned `TN_ENODV`
 and cleanup left nothing resident: `SVCRC` is 1 and `SVCRA` is 2. A missing
@@ -211,12 +198,10 @@ graphics controller can take that path. Startup registration while CRT is
 active returns the same absent-device status so that line installs nothing
 and prints nothing. With both displays and the matrix keyboard enabled, a
 successful typed GLCD load keeps the active PICO console selected. It does
-not select that console again (`b95b2a9:src/cpm/ccp.asm:449-458`,
-`b95b2a9:src/services.asm:551-567`, `b95b2a9:src/loader.asm:901-922`).
+not select that console again.
 
 A startup width line is also quiet when FIND returns no PICO console.
-The typed equivalent prints the width with `?`
-(`b95b2a9:src/cpm/ccpcmd.asm:134-150`).
+The typed equivalent prints the width with `?`.
 [Chapter 26](26-startup-inside-the-ccp.md#startup-origin-and-quiet-results)
 derives both conditions. The browser's missing-driver notice is a separate
 host check, described in [Appendix I](appendix-i-web-page.md).
@@ -229,7 +214,7 @@ with a question mark so a board with the graphics LCD keeps its console on
 the serial terminal until a usable driver is installed and selected. A
 responding PICO9918 with the Matrix switch enabled has its console from cold
 boot without a card driver. The web page reports an old GLCD driver for a
-GLCD display choice, as Appendix I describes (`b95b2a9:host/card.mjs:26-48`).
+GLCD display choice, as Appendix I describes.
 
 New starter card on the web page or a new image from `npm run media`
 replaces the card's contents. The other way keeps the card: rename
@@ -295,7 +280,7 @@ driver. The new file comes from `tecvol put` on a PC or "Copy file to drive"
 on the web page. A successful Power cycle preparation also removes display
 lines of either type. The page checks the chosen driver and stages the
 rewrite so missing/old drivers or protected/full storage can leave the
-startup file unchanged (`b95b2a9:host/card.mjs:30-53`, `b95b2a9:host/card.mjs:109-146`, `b95b2a9:host/card.mjs:205-220`).
+startup file unchanged.
 A `GLCD.SVC` of an older format fails under the new name too, as
 `GLCD.SVC?`. A matching copy from a new starter card or one put on the card
 with `tecvol` replaces it.
@@ -305,29 +290,28 @@ with `tecvol` replaces it.
 The BDOS prints these messages when a disk operation can't be done at all.
 Each starts a new line. By default the BDOS then waits for a key and ends the
 program or command by warm boot with the rest of a chained line dropped,
-whatever the key returned by input (`b95b2a9:src/cpm/bdos.asm:103-105`,
-`b95b2a9:src/cpm/bdoscon.asm:47-64`, `b95b2a9:src/cpm/bdoscon.asm:99-127`). An ordinary key retained during
+whatever the key returned by input. An ordinary key retained during
 message output can satisfy that wait. Output-time `^S` and `^P` still have
-their separate console effects (`b95b2a9:src/cpm/bdoscon.asm:300-331`).
+their separate console effects.
 A program can take the errors itself with BDOS function 45. With `E` = `FFh`
 the error returns with `A` = `FFh`, `H` the code in the table and no message.
 With `FEh` the message is printed first and the error returns the same way.
 Returning an error preserves the remaining chain. A sequential read or write
 that returns an error leaves
 the FCB on the record it didn't read or write. Every warm boot puts the default
-back (`b95b2a9:src/cpm/bdos.asm:225-237`, `b95b2a9:src/ram.asm:222-223`).
+back.
 [Chapter 20](20-a-file-through-the-bdos.md#errors-returned-or-reported) explains them and
 [Appendix A](appendix-a-bdos-functions.md#the-errors) lists them by function.
 
 | Message | Code | Cause | Remedy | See |
 | --- | ---: | --- | --- | --- |
-| `Bdos Err On d: Select` | 4 | No volume on the drive, a drive past D or `?` in an FCB drive byte outside function 17. On warm entry the CCP falls back to A if the saved drive has no volume. | Mount a volume on a usable drive or select another. | [Chapter 5](05-drives-and-user-areas.md), `b95b2a9:src/bios.asm:61-92`, `b95b2a9:src/cpm/bdosfile.asm:176-195`, `b95b2a9:src/cpm/ccp.asm:50-64`, `b95b2a9:src/text.asm:73` |
-| `Bdos Err On d: R/O` | 2 | A write, make, delete, rename or attribute change on a drive protected by function 28. Close instead succeeds without writing. | Warm boot clears temporary protection. Correct a program that protects a drive before changing it. | `b95b2a9:src/cpm/bdosfn.asm:122-135`, `b95b2a9:src/cpm/bdosfile.asm:30-35`, `b95b2a9:src/cpm/bdosfile.asm:247-253`, `b95b2a9:src/cpm/bdoslog.asm:741-750` |
-| `Bdos Err On d: R/O` | 2 | A change to a volume marked read-only, including ERA, REN or COPY's destination. That volume is not written. | Use a writable volume. Its protection is an on-card property, reapplied at login. | `b95b2a9:src/cpm/bdoslog.asm:211-216`, `b95b2a9:src/cpm/bdoslog.asm:733-750`, `b95b2a9:src/text.asm:75` |
-| `Bdos Err On d: File R/O` | 3 | Delete, rename or sequential/random write reached a read-only file. ERA, REN and COPY can reach this check. Earlier matching entries in a wildcard ERA remain erased. | Set attributes with BDOS 30 or extract the file with tecvol and put it back with --force and without --ro. The CCP has no attribute-setting command. | `b95b2a9:src/cpm/bdosfile.asm:355-366`, `b95b2a9:src/cpm/bdosfile.asm:393-413`, `b95b2a9:src/cpm/bdosfile.asm:539-545`, `b95b2a9:src/cpm/bdosfile.asm:556-560`, `b95b2a9:src/cpm/bdosfile.asm:592-599`, `b95b2a9:src/cpm/bdosrec.asm:274-283`, `b95b2a9:tools/lib/cpmfs.mjs:157-191`, `b95b2a9:src/text.asm:76-77` |
-| `Bdos Err On d: Bad Sector` | 1 | A data or directory transfer failed. ERA's earlier successful directory writes remain applied, including entries of the same file or earlier wildcard matches. The failing entry and later entries are not confirmed erased. A physical partial write can damage the failing card block. | Copy first and run tecvol verify on the copy. Inspect recoverable files and replace a persistently failing card. | [Chapter 6](06-cards-on-the-pc.md#recovery-after-a-power-cut), `b95b2a9:src/cpm/bdosfile.asm:387-407`, `b95b2a9:src/cpm/bdoslog.asm:83-108`, `b95b2a9:src/cpm/bdosrec.asm:69-82`, `b95b2a9:src/cpm/bdosrec.asm:222-225` |
-| `Bdos Err On d: Bad Sector` | 1 | A volume extends beyond the card and the card rejects the command. The ROM reports that rejection before transferring block data. The source of a host-model test checks that no image byte changes in this case. | Use a card large enough for the container or build a smaller container with create. | [Chapter 18](18-card-blocks-and-volumes.md), `b95b2a9:src/sd.asm:397-405`, `b95b2a9:src/sd.asm:437-454`, `b95b2a9:src/sd.asm:664-672`, `b95b2a9:test/sd-range.test.mjs:86-107` |
-| `Bdos Err On d: Bad Sector` | 1 | A file's allocation map names a block beyond the volume. Login and delete skip that invalid reference rather than indexing outside the vector. Access to the block fails. | ERA can remove the damaged entry if the required directory writes succeed. Verify a copy before further changes. | [Chapter 20](20-a-file-through-the-bdos.md), `b95b2a9:src/cpm/bdosrec.asm:699-700`, `b95b2a9:src/cpm/bdoslog.asm:577-605`, `b95b2a9:src/cpm/bdoscon.asm:76-92` |
+| `Bdos Err On d: Select` | 4 | No volume on the drive, a drive past D or `?` in an FCB drive byte outside function 17. On warm entry the CCP falls back to A if the saved drive has no volume. | Mount a volume on a usable drive or select another. | [Chapter 5](05-drives-and-user-areas.md) |
+| `Bdos Err On d: R/O` | 2 | A write, make, delete, rename or attribute change on a drive protected by function 28. Close instead succeeds without writing. | Warm boot clears temporary protection. Correct a program that protects a drive before changing it. |  |
+| `Bdos Err On d: R/O` | 2 | A change to a volume marked read-only, including ERA, REN or COPY's destination. That volume is not written. | Use a writable volume. Its protection is an on-card property, reapplied at login. |  |
+| `Bdos Err On d: File R/O` | 3 | Delete, rename or sequential/random write reached a read-only file. ERA, REN and COPY can reach this check. Earlier matching entries in a wildcard ERA remain erased. | Set attributes with BDOS 30 or extract the file with tecvol and put it back with --force and without --ro. The CCP has no attribute-setting command. |  |
+| `Bdos Err On d: Bad Sector` | 1 | A data or directory transfer failed. ERA's earlier successful directory writes remain applied, including entries of the same file or earlier wildcard matches. The failing entry and later entries are not confirmed erased. A physical partial write can damage the failing card block. | Copy first and run tecvol verify on the copy. Inspect recoverable files and replace a persistently failing card. | [Chapter 6](06-cards-on-the-pc.md#recovery-after-a-power-cut) |
+| `Bdos Err On d: Bad Sector` | 1 | A volume extends beyond the card and the card rejects the command. The ROM reports that rejection before transferring block data. The source of a host-model test checks that no image byte changes in this case. | Use a card large enough for the container or build a smaller container with create. | [Chapter 18](18-card-blocks-and-volumes.md) |
+| `Bdos Err On d: Bad Sector` | 1 | A file's allocation map names a block beyond the volume. Login and delete skip that invalid reference rather than indexing outside the vector. Access to the block fails. | ERA can remove the damaged entry if the required directory writes succeed. Verify a copy before further changes. | [Chapter 20](20-a-file-through-the-bdos.md) |
 
 <a id="write-lost"></a>
 
@@ -344,28 +328,24 @@ operation's return registers:
 | `Write error` | An otherwise unreported failure has no dirty retry left, such as rejected metadata; not successful recovery |
 
 Silent function-45 `FFh` mode defers reporting without losing the event.
-An operation's metadata error is separate from the queue's episode state
-(`0701241:src/hk.asm:204-237`, `0701241:src/text.asm:94-96`).
+An operation's metadata error is separate from the queue's episode state.
 
 Warm boot cancels continuation on failed flushing but retains acknowledged data.
 Rejected directory metadata is still dropped and cannot later be published by
 queue retries. Cache clear is not file closure, repaired rejected metadata,
-browser persistence or physical power-loss durability
-(`0701241:src/cache.asm:550-569`, `0701241:src/cache.asm:638-649`).
+browser persistence or physical power-loss durability.
 
 After Write pending, a prompt alone is insufficient. Resolve the original
 initialised backend failure and await successful completion; cold reset still
 discards pending RAM. Card reinsertion does not initialise or identify it and
-Enter does not authorise replay onto a stranger
-(`0701241:docs/recovery.md:206-222`).
+Enter does not authorise replay onto a stranger.
 
 ## `Disk reset failed` and `Enter retries`
 
 These words belong to the bootstrap recovery console after returned disk-reset
 or saved-drive selection failure. Incomplete LOGINV/WARMV and command
 continuation are cleared, while acknowledged data survives. No normal command,
-shell LINE or program starts until disk defaults are valid
-(`0701241:src/cpm/ccp.asm:75-134`).
+shell LINE or program starts until disk defaults are valid.
 
 Only CR retries reset. LF, ordinary keys and input Ctrl-C are ignored. Existing
 Ctrl-S output pause followed by Ctrl-C remains the deliberate warm-boot escape.
@@ -377,30 +357,26 @@ This console is distinct from cold mount's diagnostic R retry prompt.
 ## `CD`
 
 A failed `CD` leaves the drive's volume in place. Each rejection sets the
-return code to `FF00h`, so a following `&` piece is skipped
-(`b95b2a9:drivers/shellcd.asm:17-165`, `b95b2a9:docs/shell.md:142-198`). CD is a ROM
+return code to `FF00h`, so a following `&` piece is skipped.
+CD is a ROM
 built-in and the CCP prints the messages below, with or without the shell.
 Under the shell, the shell itself refuses a CD of the running script's drive.
 [Chapter 5](05-drives-and-user-areas.md#changing-a-drive-s-volume) gives the
 operator commands and [Chapter 18](18-card-blocks-and-volumes.md) explains
 the volume services.
 
-| Message | Cause | Remedy | See |
-| --- | --- | --- | --- |
-| `CD?` | A name of more than 11 characters, a drive past D, text after the name or after `?`, or CD of the drive the running script is read from. A script goes on to its next line. | `CD ?` lists the card's volumes. In a script, put the volume on another drive. | `b95b2a9:drivers/shellcd.asm:17-82`, `b95b2a9:docs/shell.md:194-198` |
-| `NAME?` | No volume on the card has that label. | List the labels with `CD ?`. | `b95b2a9:drivers/shellcd.asm:99-103`, `b95b2a9:drivers/shellcd.asm:143-152` |
-| `NAME is on B:` | The volume is already on another drive. A volume is never on two drives. | Use that drive, or put another volume there first. | `b95b2a9:drivers/shellcd.asm:104-109`, `b95b2a9:drivers/shellcd.asm:154-163` |
-| `CD FAILED` | The ROM's `MOUNT` service refused: the volume is too large for the drive's slot, or the flush before the change failed. Failed acknowledged data stays queued; notice reporting retains its own episode policy (`0701241:docs/recovery.md:69-84`, `0701241:src/hk.asm:204-237`). | Choose a drive whose slot fits, or recover the card if a write failed. | `b95b2a9:drivers/shellcd.asm:110-117`, `b95b2a9:drivers/shellcd.asm:164`, `b95b2a9:src/volsvc.asm:211-265`, `b95b2a9:src/volsvc.asm:360-389` |
+| Message | Cause | Remedy |
+| --- | --- | --- |
+| `CD?` | A name of more than 11 characters, a drive past D, text after the name or after `?`, or CD of the drive the running script is read from. A script goes on to its next line. | `CD ?` lists the card's volumes. In a script, put the volume on another drive. |
+| `NAME?` | No volume on the card has that label. | List the labels with `CD ?`. |
+| `NAME is on B:` | The volume is already on another drive. A volume is never on two drives. | Use that drive, or put another volume there first. |
+| `CD FAILED` | The ROM's `MOUNT` service refused: the volume is too large for the drive's slot, or the flush before the change failed. Failed acknowledged data stays queued; notice reporting retains its own episode policy. | Choose a drive whose slot fits, or recover the card if a write failed. |
 
 ## TED's load error
 
-The starter card's TED (Thorium `02b63d8`) prints this
+The starter card's TED prints this
 line and returns to the prompt when the file it is opening holds a byte it
-rejects
-(`Thorium 02b63d8:README.md:25-30`, `b95b2a9:docs/compatibility.md:231`,
-`b95b2a9:test/ted.test.mjs:94-122`). An older TED, Thorium `fc874ce`, also rejects `00h` padding at the end of a file and gives
-error 03 without a line or column
-(`Thorium fc874ce:ted/src/load.asm:48-53`, `121-125`).
+rejects.
 
 | Message | Cause | Action |
 | --- | --- | --- |
@@ -430,14 +406,14 @@ indicate a fault and need no recovery action.
 
 | Line | Meaning | See |
 | --- | --- | --- |
-| `Tecos 0.1 for TEC-1G` | The cold-boot console banner. The LCD banner is `Tecos 0.1  TEC-1G`. | [Chapter 1](01-first-session.md), `b95b2a9:src/text.asm:12`, `b95b2a9:src/text.asm:79`, `b95b2a9:tools/build.mjs:28` |
-| `d: LABEL` | A mounted drive and volume at cold boot, with ` (read-only)` for a protected volume. LCD rows 1 and 2 show A and B without that suffix. | `b95b2a9:src/boot.asm:500-527`, `b95b2a9:src/lcd.asm:104-168`, `b95b2a9:src/text.asm:13` |
-| `n files, nK free` | The ROM's DIR, `DIR /W` under the shell: its listed-file count and free space. The singular is `1 file, nK free`. With nothing listed it prints `0 files, nK free`. | [Chapter 4](04-work-with-files.md), `b95b2a9:src/cpm/ccpfile.asm:198-254`, `b95b2a9:src/text.asm:27-32` |
-| `n files, n bytes` and `n free on d:LABEL` | The shell's DIR: the count and bytes of the files listed, and the drive's free bytes with its volume. | [Appendix J](appendix-j-command-reference.md#dir-and-type), `b95b2a9:drivers/shelldir.asm:240-280` |
-| `[more]` | DIR or TYPE paused at a screenful. An ordinary key continues. Esc, Q, q and `;` stop the listing. `^C` and `#` also drop the remaining line because the comparison clears bit 5. The pager is the ROM's, so DIR and TYPE pause with or without the shell. | `b95b2a9:drivers/shellio.asm:450-502` |
-| `ALL (Y/N)?` | ERA's or DEL's pattern is all wildcards. A line starting with Y or y confirms the erase, which is of user area 0's files. Other lines and Return alone cancel without failure. Confirming does not override file/volume protection or disk errors. | `b95b2a9:src/cpm/ccpmut.asm:18-67`, `b95b2a9:src/text.asm:56-57` |
-| `COPIED nnnn` | COPY completed and closed its destination. The four hexadecimal digits count records. | `b95b2a9:drivers/shellcmd.asm:130-143`, `b95b2a9:drivers/shellcmd.asm:219` |
-| `CON: TTY:`, `CON: CRT:`, `CON: UC1:` | The effective console after CON. An unavailable CRT falls back to TTY. A returned UC1 load failure leaves the previous mode. `CON: BAT:` is generated but discarded. | [Chapter 7](07-choose-a-console.md), `b95b2a9:src/cpm/ccpcmd.asm:187-211`, `b95b2a9:src/loader.asm:873-887`, `b95b2a9:src/console.asm:75-133`, `b95b2a9:src/console.asm:345-353` |
-| `NAME n` | SERVICES lists names and resident pages, newest first. SERVICES is the shell's command. | [Chapter 5](05-drives-and-user-areas.md), `b95b2a9:drivers/shellcmd.asm:15-50` |
-| `d:LABEL` from CD | The drive and the volume now on it, also when it was already there. `CD NAME` for the current drive prints nothing, since the prompt shows the volume. | `b95b2a9:drivers/shellcd.asm:118-133` |
-| `LABEL d:` from `CD ?` | One of the card's volumes and its drive, in the card's order. | `b95b2a9:drivers/shellcd.asm:135-141`, `b95b2a9:drivers/shellcd.asm:166-258` |
+| `Tecos 0.1 for TEC-1G` | The cold-boot console banner. The LCD banner is `Tecos 0.1  TEC-1G`. | [Chapter 1](01-first-session.md) |
+| `d: LABEL` | A mounted drive and volume at cold boot, with ` (read-only)` for a protected volume. LCD rows 1 and 2 show A and B without that suffix. |  |
+| `n files, nK free` | The ROM's DIR, `DIR /W` under the shell: its listed-file count and free space. The singular is `1 file, nK free`. With nothing listed it prints `0 files, nK free`. | [Chapter 4](04-work-with-files.md) |
+| `n files, n bytes` and `n free on d:LABEL` | The shell's DIR: the count and bytes of the files listed, and the drive's free bytes with its volume. | [Appendix J](appendix-j-command-reference.md#dir-and-type) |
+| `[more]` | DIR or TYPE paused at a screenful. An ordinary key continues. Esc, Q, q and `;` stop the listing. `^C` and `#` also drop the remaining line because the comparison clears bit 5. The pager is the ROM's, so DIR and TYPE pause with or without the shell. |  |
+| `ALL (Y/N)?` | ERA's or DEL's pattern is all wildcards. A line starting with Y or y confirms the erase, which is of user area 0's files. Other lines and Return alone cancel without failure. Confirming does not override file/volume protection or disk errors. |  |
+| `COPIED nnnn` | COPY completed and closed its destination. The four hexadecimal digits count records. |  |
+| `CON: TTY:`, `CON: CRT:`, `CON: UC1:` | The effective console after CON. An unavailable CRT falls back to TTY. A returned UC1 load failure leaves the previous mode. `CON: BAT:` is generated but discarded. | [Chapter 7](07-choose-a-console.md) |
+| `NAME n` | SERVICES lists names and resident pages, newest first. SERVICES is the shell's command. | [Chapter 5](05-drives-and-user-areas.md) |
+| `d:LABEL` from CD | The drive and the volume now on it, also when it was already there. `CD NAME` for the current drive prints nothing, since the prompt shows the volume. |  |
+| `LABEL d:` from `CD ?` | One of the card's volumes and its drive, in the card's order. |  |

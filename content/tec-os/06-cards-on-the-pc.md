@@ -44,8 +44,7 @@ Close files normally and wait for the prompt before card removal. After
 `Write pending`, preserve RAM while resolving the original initialised backend
 failure and await `Cache clear`: the prompt alone is insufficient. Warm boot
 retains acknowledged data but cold reset discards it. Queue clearance does not
-close an FCB or guarantee physical durability
-(`0701241:docs/recovery.md:69-117`).
+close an FCB or guarantee physical durability.
 
 Never change a card on a PC while Tecos is using it. Its cached blocks and
 free-space maps would no longer match the card. Reset after returning a
@@ -334,13 +333,10 @@ record with `^Z`. Binary files receive zero padding. The CP/M directory
 still records whole records, not the PC file's original byte length.
 
 Without `--text`, a text file receives zero padding instead of `^Z`.
-TED on the starter card, `jhlagado/ted` `716ce03`, recognises trailing `00h`
+TED on the starter card recognises trailing `00h`
 through the rest of the last record as the file's end. It opens this
 form without an error. A rejected byte elsewhere ends the editor with
-`EDIT error 03` and its line and column, such as `EDIT error 03 L3 C5`
-(`9ade2fe:docs/compatibility.md`, `Thorium 02b63d8:README.md`).
-The older Thorium `fc874ce` TED rejects that padding with error 03
-and reports no position.
+`EDIT error 03` and its line and column, such as `EDIT error 03 L3 C5`.
 
 `era` erases a named file. Like `get`, `put` and `era` use user area 0 unless
 `--user N` selects another.
@@ -488,8 +484,8 @@ page's card and `dist/starter.img` therefore have the same inputs and
 checks. Its revision 36 places fifteen files on SYSTEM, including
 SHELL.SVC, MON3.SVC, MRUN.COM, SAMPLE.ASM and TIMES.BAS, and the same
 core set on ASM, BASIC, MON3 and GAMES with each volume's own programs.
-Media preparation writes no separate page recipe
-(`a6417c9:tools/media.mjs`, `a6417c9:web/build.mjs`). The browser checks
+Media preparation writes no separate page recipe.
+The browser checks
 the same sizes and SHA-256 hashes.
 
 ## A protection example
@@ -596,8 +592,7 @@ saves that card as a file that the PC tools can inspect or install. Download
 it after closing guest files and successful guest writes. A prompt after
 Write pending is insufficient; resolve the original backend refusal and await
 Cache clear. Downloading does not flush the guest cache or complete its file
-metadata, and browser storage is a separate stage
-(`0701241:docs/recovery.md:69-117`).
+metadata, and browser storage is a separate stage.
 
 The page also prepares `STARTUP.CMD` for its selected display when it can.
 Keep an untouched copy if you need the original startup text. The exact
@@ -627,14 +622,14 @@ Off the logged drive, all volumes share one pending-block boundary. The
 logged drive can hold several dirty blocks. Ordinary outer OS calls now attempt
 one eligible line before their own work, so a next same-block record call can
 commit the previous update. Received updates still merge, but four separate
-calls no longer promise a single SD write (`0701241:docs/recovery.md:25-67`).
+calls no longer promise a single SD write.
 
 A cut loses uncommitted RAM; earlier physical writes are not undone. New data
 blocks may have no completed directory entry, and an existing file can contain
 mixed old/new blocks under its old length. A directory image rejected because
 its own write or a prerequisite failed is dropped, never replayed later.
 Acknowledged data stays queued through warm boot while RAM survives, but that
-does not finish an unclosed FCB (`0701241:docs/recovery.md:111-132`).
+does not finish an unclosed FCB.
 
 A cut during a single block write can leave old, new or mixed contents in
 that block. A directory block holds sixteen 32-byte entries, any of which
