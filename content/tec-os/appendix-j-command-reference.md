@@ -318,8 +318,9 @@ A through D are available. CP/M letters E through P parse as drives but
 selection fails.
 
 The prompt shows the drive and its volume, as in `A:SYSTEM>` and
-`B:GAMES>`, with the shell or without it. A drive with no
-volume appears as `C:>` (`b95b2a9:src/cpm/ccp.asm:161-191`).
+`B:GAMES>`, with the shell or without it. Selecting a drive with no
+volume, such as `C:` on the starter card, prints `Bdos Err On C: Select`,
+and a key returns to the prompt on A.
 
 A program command with no type looks for COM, then SVC, then, under the
 shell, CMD. An explicit `.COM` or `.SVC` selects only that type, and another
