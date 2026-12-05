@@ -334,7 +334,7 @@ record with `^Z`. Binary files receive zero padding. The CP/M directory
 still records whole records, not the PC file's original byte length.
 
 Without `--text`, a text file receives zero padding instead of `^Z`.
-TED on the starter card, Thorium `02b63d8`, recognises trailing `00h`
+TED on the starter card, `jhlagado/ted` `716ce03`, recognises trailing `00h`
 through the rest of the last record as the file's end. It opens this
 form without an error. A rejected byte elsewhere ends the editor with
 `EDIT error 03` and its line and column, such as `EDIT error 03 L3 C5`
@@ -485,7 +485,7 @@ to all its files independently of their attributes.
 
 The browser's New starter card uses `starter.recipe.json` too. The
 page's card and `dist/starter.img` therefore have the same inputs and
-checks. Its revision 27 places fifteen files on SYSTEM, including
+checks. Its revision 36 places fifteen files on SYSTEM, including
 SHELL.SVC, MON3.SVC, MRUN.COM, SAMPLE.ASM and TIMES.BAS, and the same
 core set on ASM, BASIC, MON3 and GAMES with each volume's own programs.
 Media preparation writes no separate page recipe

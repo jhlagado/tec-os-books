@@ -314,10 +314,10 @@ add(
 add(
   'views',
   'Switching views and stepping with Fn+6 to Fn+8',
-  'C, R, L, S and M jump straight to Code, Registers, Labels, Stack and Memory, and Tab cycles through them in that order. Every stop opens in Code. A opens Memory at the selection\'s address, Enter follows a branch or opens a stack slot, Esc goes back and Q quits. Fn+8 steps into, Fn+7 steps over and Fn+6 steps out.',
+  'C, R, L, S, M and T jump straight to Code, Registers, Labels, Stack, Memory and Text, and Tab cycles through them in that order. Every stop opens in Code. A opens Memory at the selection\'s address, Enter follows a branch or opens a stack slot, Esc goes back and Q quits. Fn+8 steps into, Fn+7 steps over and Fn+6 steps out.',
   434,
   [
-    eyebrow(40, 30, 'Five views · press key to jump or Tab / Shift+Tab to cycle'),
+    eyebrow(40, 30, 'Six views · press key to jump or Tab / Shift+Tab to cycle'),
 
     // Row 1: 3 spacious cards (w=198, gap=23 => 40, 261, 482 .. 680)
     card({
@@ -337,7 +337,7 @@ add(
       h: 86,
       key: 'R',
       title: 'Registers',
-      lines: ['PC, SP and pairs', 'Flags and stop reason'],
+      lines: ['PC, SP, pairs, flags', "Down to AF' to HL'"],
     }),
     card({
       x: 482,
@@ -349,24 +349,33 @@ add(
       lines: ['Labels and symbols', 'Loaded from .TBG'],
     }),
 
-    // Row 2: 2 cards centred neatly below (w=220, gap=28 => 126, 374 .. 594)
+    // Row 2: 3 cards under row 1 (w=198, gap=23)
     card({
-      x: 126,
+      x: 40,
       y: 154,
-      w: 220,
+      w: 198,
       h: 86,
       key: 'S',
       title: 'Stack',
       lines: ['Four 16-bit words', 'From SP downward'],
     }),
     card({
-      x: 374,
+      x: 261,
       y: 154,
-      w: 220,
+      w: 198,
       h: 86,
       key: 'M',
       title: 'Memory',
       lines: ['16-byte hex window', 'Fixed, moved by A or G'],
+    }),
+    card({
+      x: 482,
+      y: 154,
+      w: 198,
+      h: 86,
+      key: 'T',
+      title: 'Text',
+      lines: ['Memory as characters', 'Eight to a row'],
     }),
 
     hrule(264),
@@ -515,7 +524,7 @@ add(
 add(
   'breakpoint',
   'Software breakpoint patch and restore using RST 30h',
-  'Pressing Space in Code registers a breakpoint at 0104h (POP DE, opcode D1h). While the program runs under Fn+5, TBUG patches 0104h with F7h (RST 30h) and saves D1h. When the CPU hits F7h, TBUG restores D1h, stops at PC 0104 and keeps the breakpoint registered.',
+  'Pressing Space in Code records a breakpoint at 0104h (POP DE, opcode D1h). When Fn+5 runs the program, TBUG saves D1h and patches 0104h with F7h (RST 30h). When the CPU hits F7h, TBUG restores D1h, stops at PC 0104 and keeps the breakpoint registered.',
   316,
   [
     eyebrow(40, 30, 'Software breakpoint lifecycle · RST 30h'),
@@ -529,7 +538,7 @@ add(
       title: 'Mark with Space',
       lines: [
         { text: '0104h · POP DE', mono: true },
-        'Saves opcode D1h',
+        'Records the address',
       ],
     }),
     line('ln', 230, 94, 261, 94, 'ar'),
@@ -656,7 +665,7 @@ add(
 add(
   'memory-follow',
   'Moving Memory to HL across the FILL.COM buffer',
-  'In FILL.COM, A on HL in Registers opens Memory at 010Ah, marked FIX. LD (HL),B writes 04h there. INC HL advances HL to 010Bh while Memory stays at 010Ah, until H moves it to 010Bh. Editing with E or Enter writes only from 0100h up to the lowest resident service.',
+  'In FILL.COM, A on HL in Registers opens Memory at 010Ah, marked FIX. LD (HL),B writes 04h there. INC HL advances HL to 010Bh while Memory stays at 010Ah, until H moves it to 010Bh. Editing with E or Enter in Memory writes only from 0100h up to 128 bytes below the lowest resident service.',
   354,
   [
     eyebrow(40, 30, 'After LD (HL),B · fixed at 010A'),
@@ -710,8 +719,8 @@ add(
     text('dim', 599, 248, 'Protected', 'middle'),
 
     rect('bxs', 162, 202, 356, 62, 0),
-    text('nb on-sig', 340, 228, 'Writable (0100h to lowest service)', 'middle'),
-    text('ns', 340, 248, 'Program code, data and stack · EDT mode', 'middle'),
+    text('nb on-sig', 340, 228, 'Writable (0100h to service − 128)', 'middle'),
+    text('ns', 340, 248, 'Code and data; Stack edits the stack', 'middle'),
 
     text(
       'dimn',

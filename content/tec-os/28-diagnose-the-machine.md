@@ -61,8 +61,8 @@ the container table rather than using earlier cached metadata
 (`b95b2a9:src/vol.asm:42-47`, `b95b2a9:src/vol.asm:376-418`).
 [Appendix D](appendix-d-error-messages.md) gives causes and remedies.
 
-The banner locates failure after several earlier checks. RAM validation,
-console initialisation and clock probe precede it (`b95b2a9:src/boot.asm:60-77`).
+The banner locates failure after earlier checks. RAM validation and
+console initialisation precede it (`b95b2a9:src/boot.asm:60-77`).
 Missing required RAM instead prints `Tecos needs 64K RAM` on serial
 (`b95b2a9:src/boot.asm:435-488`, `b95b2a9:src/text.asm:11`), as
 [Chapter 16](16-reset-and-boot.md#ram-before-the-workspace) explains.

@@ -79,12 +79,11 @@ trying TYPE again changes no file.
 
 ## Read a screenful
 
-SAMPLE.ASM needs more than a screenful. The startup shell pauses TYPE
-and DIR at `[more]` so you can read before continuing. On the prepared
+SAMPLE.ASM needs more than a screenful. Tecos pauses TYPE and DIR at
+`[more]` so you can read before continuing. On the prepared
 40-column PICO console, 23 listing rows precede the pause. A long source
-line can wrap across several rows. Without `SHELL.SVC`, as after the
-startup bypass in Chapter 8, these commands continue to the end without
-pausing.
+line can wrap across several rows. The pause is in ROM, so these commands
+still pause without `SHELL.SVC`, as after the startup bypass in Chapter 8.
 
 The first paused screen contains these 24 rows. The typed command has
 already scrolled off the display:
@@ -192,7 +191,7 @@ A:SYSTEM>
 ```
 
 The hexadecimal count `0023` means 35 records of 128 bytes. These
-records contain the 4,479-byte SAMPLE.ASM, including line endings and
+records contain the 4,437-byte SAMPLE.ASM, including line endings and
 its end marker. The source stays on A. `TYPE B:SAMPLE.ASM` displays
 the copy without selecting B as the current drive.
 

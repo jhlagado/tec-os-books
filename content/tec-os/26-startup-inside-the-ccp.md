@@ -84,7 +84,7 @@ pressed hex-keypad key (`b95b2a9:src/layout.asm:14`, `b95b2a9:src/cpm/ccpcmd.asm
 key through reset covers the sample.
 
 In the host model, the web-page board with the starter card reaches it
-5,821,320 T-states after reset, about 1.46 seconds. This timing is not a
+10,678,639 T-states after reset, about 2.67 seconds. This timing is not a
 physical-board deadline. Held-key recovery is exercised by hanging-INIT
 and repeated-cold-boot tests (`57a8c38:test/startup.test.mjs:57-69`,
 `57a8c38:test/startup.test.mjs:260-273`, `57a8c38:test/startup.test.mjs:320-324`).
@@ -122,8 +122,8 @@ closes the file. `STLINE` extracts its command from the available 128 bytes.
 The command is taken at the ordinary input boundary. Without a shell,
 `MLBARE` prints the prompt and first checks function 47 input. `STLINE`
 then precedes keyboard input, returning carry clear for a line or set
-for none. Keyboard function 10 runs with `HFLAG` clear, so startup adds
-no history (`b95b2a9:src/cpm/ccp.asm:184-204`). If the line installs the shell,
+for none. Only the keyboard path sets `HFLAG` before function 10, so
+startup adds no history (`b95b2a9:src/cpm/ccp.asm:184-204`). If the line installs the shell,
 that hook supplies later prompts and bypasses `STLINE` until reset.
 
 Extraction consumes the pending state before scanning. `STLINE` requires
@@ -318,14 +318,16 @@ Display startup combines ROM detection with optional service loading.
 PICO9918 starts from ROM when its probe succeeds and the Matrix switch
 enables the keyboard, requiring no service line (`b95b2a9:src/console.asm:42-45`,
 `b95b2a9:src/video.asm:18-24`, `b95b2a9:src/pico.asm:53-68`). The supplied service line
-loads `GLCD.SVC`. The CCP sends exact type SVC to `SVCGO`. Other suffixes
-use COM search (`b95b2a9:src/cpm/ccp.asm:431-468`).
+loads `GLCD.SVC`. The CCP sends exact type SVC to `SVCRUN`, which installs
+through `SVCGO`. Type COM uses COM search, a name without a type tries COM,
+then SVC, and any other explicit type is refused (`b95b2a9:src/cpm/ccp.asm:431-468`).
 [Chapter 21](21-from-prompt-to-program.md) explains lookup.
 
-`SVCGO` calls `LOADCOM` and `SVCLOAD`, returning carry on either failure
-(`b95b2a9:src/loader.asm:901-907`). Within `GLCD.SVC`, `INIT` first calls
-`GLYPH`, service 17, for a space. A ROM before ABI 5.2 rejects that number
-and the driver returns with carry. Next it calls `GLCWAIT`. An unanswered
+`SVCGO` calls `FINDCOM` and `SVCLOAD`, returning carry on either failure
+(`b95b2a9:src/loader.asm:901-907`). Within `GLCD.SVC`, `INIT` first requires
+ABI major 6 and otherwise returns `TN_EBAD` with carry. It then calls
+`GLYPH`, service 17, for a space. A ROM without that service rejects the
+number and the driver returns with carry. Next it calls `GLCWAIT`. An unanswered
 controller returns `TN_ENODV`. Finally it passes its table through `DRVR`,
 service 12, with `B` at 3 for `UC1:` (`6c31d32:drivers/glcd.asm:59-75`).
 [Chapter 25](25-loading-and-removing-services.md) covers the loader's
@@ -386,7 +388,6 @@ at `BFE7h`. Its stored bits are
 | 0 | `CDMTX` | The Matrix switch is on so the matrix keyboard is read |
 | 1 | `CDTMS` | The PICO9918 answered at cold boot |
 | 2 | `CDGLC` | `GLCD.SVC` is in |
-| 3 | `CDRTC` | The DS1302 clock answered at cold boot |
 | 7 | `CDWRD` | One of the ROM's words is on the LCD's row 3 |
 
 `VCLAIM` separately stores `CDCLM` (`10h`) while a program has claimed the

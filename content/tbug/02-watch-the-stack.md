@@ -31,21 +31,22 @@ B:WORK>tbug step
 
 TBUG stops before the first instruction and opens Code, with `>→0100 LD HL,1234` under the `START:` label.
 
-## Five views and direct jumps
+## Six views and direct jumps
 
-Eighty character cells cannot fit registers, disassembly, stack, memory and labels at once, so TBUG splits them into five views:
+Eighty character cells cannot fit registers, disassembly, stack, memory and labels at once, so TBUG splits them into six views:
 
 1. **`C` · Code** disassembles instructions around `PC`. Every stop opens here.
-2. **`R` · Registers** shows `PC`, `SP`, the six 16-bit pairs, flags and the stop code.
+2. **`R` · Registers** shows `PC`, `SP`, the six 16-bit pairs and the flags, with the alternate `AF'` to `HL'` below them, where `Down` scrolls.
 3. **`L` · Labels** lists the program's labels and symbols whenever a matching `.TBG` file is present.
 4. **`S` · Stack** lists four 16-bit words starting at `SP`.
 5. **`M` · Memory** displays sixteen raw bytes as four rows of four.
+6. **`T` · Text** shows the same memory as characters, eight a row.
 
-Pressing `C`, `R`, `L`, `S` or `M` jumps directly to that view from any inspection screen. `Tab` also cycles forward in that order, from Memory back round to Code, and `Shift+Tab` cycles backward. Without a matching `.TBG` file, `Tab` passes Labels by. Each switch flashes the view's name (`CODE`, `STACK`, `MEMORY`) on the bottom row for about half a second before its real fourth row returns. Any key pressed during that flash clears the title immediately and acts at once, so you never wait on the banner once you know the layout.
+Pressing `C`, `R`, `L`, `S`, `M` or `T` jumps directly to that view from any inspection screen. `Tab` also cycles forward in that order, from Text back round to Code, and `Shift+Tab` cycles backward. Without a matching `.TBG` file, `Tab` passes Labels by. Each switch flashes the view's name (`CODE`, `STACK`, `MEMORY`) on the bottom row for about half a second before its real fourth row returns. Any key pressed during that flash clears the title immediately and acts at once, so you never wait on the banner once you know the layout.
 
-![C, R, L, S and M jump directly to Code, Registers, Labels, Stack and Memory while Tab and Shift+Tab cycle through them in that order. Fn+8 steps into, Fn+7 steps over and Fn+6 steps out.](/images/tbug/views.svg)
+![C, R, L, S, M and T jump directly to Code, Registers, Labels, Stack, Memory and Text while Tab and Shift+Tab cycle through them in that order. Fn+8 steps into, Fn+7 steps over and Fn+6 steps out.](/images/tbug/views.svg)
 
-You can also jump from a selection straight to the memory it points at. In any view, `A` opens Memory at the address the selection gives: in Registers, the selected pair's value; in Code, the selected instruction's own address; in Labels, the label's address; in Stack, the word in the selected slot. `Esc` goes back to where you were before such a jump, and TBUG remembers the last four. `P` puts `PC` back in view wherever you are. To leave TBUG at any time, press `Q` and confirm `Quit TBUG? Y/N` with `Y` or `Q`; any other key keeps you in TBUG. `Fn+1` opens help for the view you are in.
+You can also jump from a selection straight to the memory it points at. In any view, `A` opens Memory at the address the selection gives: in Registers, the selected pair's value; in Code, the selected instruction's own address; in Labels, the label's address; in Stack, the word in the selected slot. `Esc` goes back to where you were before such a jump, and TBUG remembers the last four. In Code, Registers and Memory, `P` puts `PC` back in view. To leave TBUG at any time, press `Q` and confirm `Quit TBUG? Y/N` with `Y` or `Q`; any other key keeps you in TBUG. `Fn+1` opens help for the view you are in.
 
 ## Reading disassembled code
 
@@ -71,7 +72,7 @@ TAKE:              .
 
 Press `Down` twice and `>` moves on to `0105` while `→` stays on `0103`, because browsing never moves `PC`.
 
-Without a `.TBG` file, `0104 POP DE` sits directly below `0103 PUSH HL`. Numbers in Code are hexadecimal with no `$` prefix. Two markers keep selection and execution separate so neither ever hides the other: `→` in the first column marks `PC`, and `>` after the address marks the row you are browsing. On `0103`, both sit together as `→0103>PUSH HL`. The column of dots at the right edge is the four flags, as in Registers.
+Without a `.TBG` file, `0104 POP DE` sits directly below `0103 PUSH HL`. Numbers in Code are hexadecimal with no `$` prefix, except that a jump to an unlabelled address within a `JR`'s reach shows its distance in decimal, as `DJNZ -2`. Two markers keep selection and execution separate so neither ever hides the other: `→` in the first column marks `PC`, and `>` after the address marks the row you are browsing. On `0103`, both sit together as `→0103>PUSH HL`. The column of dots at the right edge is the four flags, as in Registers.
 
 `Up` and `Down` move `>` through decoded instructions and scroll freely before or after `PC` without changing where the program stopped. Near `PC`, stepping backwards lands cleanly on instruction starts. Farther back, TBUG works out instruction boundaries from the preceding bytes. Whenever you have scrolled away and want to snap straight back to `PC`, press `P`: it brings `>` back to `PC` and puts `PC` on the top row.
 
@@ -125,9 +126,9 @@ Press `C` to return to Code, where `→` now sits on `0104 POP DE`. Tap `Fn+8` t
 
 Tapping `Fn+8` one instruction at a time works on six bytes, not when your code calls a print helper or the BDOS. Stepping into a routine that formats a string would trap you in hundreds of instructions you already trust. TBUG places three stepping scopes side by side on `Fn+8`, `Fn+7` and `Fn+6`:
 
-- **`Fn+8` (Step Into):** Executes one instruction. On a `CALL` inside your program, TBUG stops at the routine's first instruction so you can trace inside it. On `RST 08h` to `RST 28h` it steps into the restart: `PC` shows the slot's entry in page zero, with the return address on the stack. `RST 0`, `RST 30h`, which TBUG uses for breakpoints, and `RST 38h` are stepped over.
+- **`Fn+8` (Step Into):** Executes one instruction. On a `CALL` inside your program, TBUG stops at the routine's first instruction so you can trace inside it. On `RST 08h` to `RST 28h` it steps into the restart: `PC` shows the slot's entry in page zero, with the return address on the stack. `RST 0` and `RST 38h` are stepped over. TBUG will not step `RST 30h`, which it uses for breakpoints: it says `RST 30h` and stays put.
 - **`Fn+7` (Step Over):** Runs a `CALL` or a restart at full speed until it returns and stops on the instruction right after it. On any other instruction, it acts just like `Fn+8`.
-- **`Fn+6` (Step Out):** Steps over nested calls until a `RET` lifts `SP` above its starting value, counting steps along the bottom row. If a routine loops for a long time before returning, any key interrupts the trace and hands control back.
+- **`Fn+6` (Step Out):** Steps over nested calls until a `RET` lifts `SP` above its starting value, then shows the number of steps on the bottom row. If a routine loops for a long time before returning, any key interrupts the trace and hands control back.
 
 `Fn+5` to `Fn+8` all wait for every key to be released before resuming the CPU. That release guard prevents a debugger keypress from leaking into a program polling the matrix keyboard.
 

@@ -151,12 +151,13 @@ the word and a question mark (`b95b2a9:drivers/shell.asm:554-602`).
 
 | Message | Cause | Remedy | See |
 | --- | --- | --- | --- |
-| `NO FILE` | `DIR` matched no visible file, including a match consisting only of system files. `TYPE` found no file or had no name. `ERA` matched nothing. `REN` found no old name. | Check the name and drive. A file a program left in another user area is not found from the prompt. | [Chapter 4](04-work-with-files.md), `b95b2a9:src/cpm/ccpfile.asm:98-104`, `b95b2a9:src/cpm/ccpfile.asm:203-207`, `b95b2a9:src/cpm/ccpfile.asm:347-361`, `b95b2a9:src/cpm/ccpfile.asm:412-420`, `b95b2a9:src/cpm/ccpmut.asm:57-61`, `b95b2a9:src/cpm/ccpmut.asm:134-137`, `b95b2a9:src/text.asm:25-26` |
+| `NO FILE` | `TYPE` found no file or had no name. `ERA` matched nothing. `REN` found no old name. | Check the name and drive. A file a program left in another user area is not found from the prompt. | [Chapter 4](04-work-with-files.md), `b95b2a9:src/cpm/ccpfile.asm:98-104`, `b95b2a9:src/cpm/ccpfile.asm:203-207`, `b95b2a9:src/cpm/ccpfile.asm:347-361`, `b95b2a9:src/cpm/ccpfile.asm:412-420`, `b95b2a9:src/cpm/ccpmut.asm:57-61`, `b95b2a9:src/cpm/ccpmut.asm:134-137`, `b95b2a9:src/text.asm:25-26` |
 | `FILE EXISTS` | `REN` found the new name already on that drive. | Choose another name or erase the unwanted file first. | [Chapter 4](04-work-with-files.md), `b95b2a9:src/cpm/ccpmut.asm:126-149`, `b95b2a9:src/text.asm:52-53` |
 | `NO SOURCE` | `COPY` did not find its source on the specified drive. No destination has changed. | Check the name and drive. | [Chapter 4](04-work-with-files.md), `b95b2a9:drivers/shellcmd.asm:93-99`, `b95b2a9:drivers/shellcmd.asm:215` |
 | `CANNOT MAKE DEST` | `COPY` could not allocate the destination's directory entry. An old destination has already been erased. | Free directory space or copy to another drive. | `b95b2a9:drivers/shellcmd.asm:100-106`, `b95b2a9:drivers/shellcmd.asm:216` |
 | `WRITE ERROR` | `COPY` received a nonzero sequential-write result, such as no free block or no entry for the next extent. It attempts to close the destination before printing this message. That close can also fail. A successful close preserves the records already copied. | Inspect or erase the partial destination, free space and copy again. | `b95b2a9:drivers/shellcmd.asm:113-121`, `b95b2a9:drivers/shellcmd.asm:148-154`, `b95b2a9:src/cpm/bdosrec.asm:94-135`, `b95b2a9:drivers/shellcmd.asm:217` |
 | `CLOSE ERROR` | After reading the source, `COPY` received `FFh` from close because no directory entry matched the destination file control block (FCB). A fatal disk error aborts through the BDOS instead. | Inspect the destination and repeat the copy after correcting the cause. | `b95b2a9:drivers/shellcmd.asm:130-135`, `b95b2a9:src/cpm/bdosfile.asm:252-287`, `b95b2a9:drivers/shellcmd.asm:218` |
+| `NO OVERLAY` | `COPY` or `SERVICES` could not read its code from the file the shell was installed from, on that drive and user area, or the file is another shell's. Nothing is copied. `DIR` in the same case runs the ROM's listing instead. | Put the loaded `SHELL.SVC` back, or reset so that the shell on the card is loaded. | `faabc28:drivers/shellovl.asm:83-92`, `faabc28:drivers/shellovl.asm:194-214` |
 
 A host-model run of `COPY STARTUP.CMD B:NOTES.TXT` that changed the first
 letter of the destination's name in the FCB just before the close printed
@@ -179,13 +180,13 @@ service gives a distinct cause.
 
 | Word or command | Cause | Remedy | See |
 | --- | --- | --- | --- |
-| A program's name | No `NAME.COM` was found on the named/current drive. A command with no explicit drive can also fall back to A. An unsupported explicit type also produces this error before any COM load, so `PICO.DRV` cannot run `PICO.COM` (`9428374:src/cpm/ccp.asm`). | Check the name and drive or use an explicit drive such as `B:NAME`. See the [old-card procedure](#a-card-from-an-older-tecos) for obsolete display files. | [Chapter 21](21-from-prompt-to-program.md), `b95b2a9:src/cpm/ccp.asm:468-486`, `b95b2a9:src/cpm/ccp.asm:648-673` |
+| A program's name | No `NAME.COM` was found on the named/current drive, nor `NAME.SVC` for a name given without a type. A command with no explicit drive can also fall back to A. An unsupported explicit type also produces this error before any COM load, so `PICO.DRV` cannot run `PICO.COM` (`9428374:src/cpm/ccp.asm`). | Check the name and drive or use an explicit drive such as `B:NAME`. See the [old-card procedure](#a-card-from-an-older-tecos) for obsolete display files. | [Chapter 21](21-from-prompt-to-program.md), `b95b2a9:src/cpm/ccp.asm:468-486`, `b95b2a9:src/cpm/ccp.asm:648-673` |
 | A program's name | An ambiguous, empty, overlong or invalid name or a drive beyond P. | Correct the name. | [Appendix J](appendix-j-command-reference.md), `b95b2a9:src/cpm/ccpcmd.asm:457-592`, `b95b2a9:src/cpm/ccpcmd.asm:618-636` |
 | A program's name | The COM image would extend into the page containing the BDOS entry at `0006h`. | Remove a removable service with `UNLOAD` if that provides enough space or use a smaller program. | `b95b2a9:src/cpm/ccp.asm:681-730` |
-| `NAME.SVC` | The file is missing or its load returns a failure before installation. A default-mode BDOS disk error instead prints its disk message and aborts through `CHDROP`. | Check the name, drive and card. Services have no area-0 or drive-A lookup fallback. | [Chapter 25](25-loading-and-removing-services.md), `b95b2a9:src/loader.asm:901-907`, `b95b2a9:src/cpm/ccp.asm:431-455`, `b95b2a9:src/cpm/bdoscon.asm:47-64` |
+| `NAME.SVC` | The file is missing or its load returns a failure before installation. A default-mode BDOS disk error instead prints its disk message and aborts through `CHDROP`. | Check the name, drive and card. A service named without a drive is also looked for on A, as a program is. | [Chapter 25](25-loading-and-removing-services.md), `b95b2a9:src/loader.asm:901-907`, `b95b2a9:src/cpm/ccp.asm:431-455`, `b95b2a9:src/cpm/bdoscon.asm:47-64` |
 | `NAME.SVC` | The file lacks the service magic or format 4 or fails another loader check before `INIT`, such as size, entry, space, dependency, relocation or stack checks. A format-4 file is not rejected merely for its former `.DRV` type. | Use a matching service file. See the old-card procedure before replacing a whole card. | `b95b2a9:src/loader.asm:140-258`, `b95b2a9:src/loader.asm:251-301`, `b95b2a9:src/abi.inc:247` |
 | `NAME.SVC` | `INIT` returned carry. Failed cleanup can retain reserved pages without published records. | Check the board and `SERVICES` before retrying. | `b95b2a9:src/loader.asm:365-370`, `b95b2a9:src/loader.asm:422-466` |
-| `GLCD.SVC` | Its controller did not respond, the Matrix switch disabled the keyboard, the UC1 table is occupied or the ROM predates application binary interface (ABI) 5.1. These are INIT failures, not an exhaustive list of load failures. | Check the configuration and `SERVICES`. | `b95b2a9:drivers/glcd.asm:60-73`, `b95b2a9:src/services.asm:543-575`, `b95b2a9:src/video.asm:142-166` |
+| `GLCD.SVC` | Its controller did not respond, the Matrix switch disabled the keyboard, the UC1 table is occupied or the ROM's application binary interface (ABI) major version is not 6. These are INIT failures, not an exhaustive list of load failures. | Check the configuration and `SERVICES`. | `b95b2a9:drivers/glcd.asm:60-73`, `b95b2a9:src/services.asm:543-575`, `b95b2a9:src/video.asm:142-166` |
 | `PICO.SVC` | An old driver passed a CRT table to `DRVR`, which accepts only UC1. | Remove its startup line. The ROM supplies the PICO console. | `b95b2a9:src/services.asm:543-549` |
 | `NAME.SVC` | Record validation failed after successful `INIT`. The status is cleared so startup also prints the name regardless of INIT's returned `A`. | Check `SERVICES`. The cleanup outcome determines whether pages remain reserved. | `b95b2a9:src/loader.asm:373-480` |
 | `UNLOAD` | The newest service cannot be removed or none exists. Reasons include an active INIT/REMOVE, a mismatched top, a non-removable flag or carry from REMOVE. | Remove services newest first and investigate the retained service. | [Chapter 5](05-drives-and-user-areas.md), `b95b2a9:src/cpm/ccpcmd.asm:13-18`, `b95b2a9:src/loader.asm:97-114` |
@@ -204,7 +205,7 @@ service gives a distinct cause.
 The bad characters in a name are `<>,;:[]%|()/\`, from `BADCHARS`
 (`b95b2a9:src/text.asm:58-59`).
 
-Startup suppresses an installation failure only when INIT returned `TNENODV`
+Startup suppresses an installation failure only when INIT returned `TN_ENODV`
 and cleanup left nothing resident: `SVCRC` is 1 and `SVCRA` is 2. A missing
 graphics controller can take that path. Startup registration while CRT is
 active returns the same absent-device status so that line installs nothing
@@ -377,8 +378,9 @@ This console is distinct from cold mount's diagnostic R retry prompt.
 
 A failed `CD` leaves the drive's volume in place. Each rejection sets the
 return code to `FF00h`, so a following `&` piece is skipped
-(`b95b2a9:drivers/shellcd.asm:17-165`, `b95b2a9:docs/shell.md:142-198`). The shell prints the
-messages below.
+(`b95b2a9:drivers/shellcd.asm:17-165`, `b95b2a9:docs/shell.md:142-198`). CD is a ROM
+built-in and the CCP prints the messages below, with or without the shell.
+Under the shell, the shell itself refuses a CD of the running script's drive.
 [Chapter 5](05-drives-and-user-areas.md#changing-a-drive-s-volume) gives the
 operator commands and [Chapter 18](18-card-blocks-and-volumes.md) explains
 the volume services.
@@ -430,12 +432,12 @@ indicate a fault and need no recovery action.
 | --- | --- | --- |
 | `Tecos 0.1 for TEC-1G` | The cold-boot console banner. The LCD banner is `Tecos 0.1  TEC-1G`. | [Chapter 1](01-first-session.md), `b95b2a9:src/text.asm:12`, `b95b2a9:src/text.asm:79`, `b95b2a9:tools/build.mjs:28` |
 | `d: LABEL` | A mounted drive and volume at cold boot, with ` (read-only)` for a protected volume. LCD rows 1 and 2 show A and B without that suffix. | `b95b2a9:src/boot.asm:500-527`, `b95b2a9:src/lcd.asm:104-168`, `b95b2a9:src/text.asm:13` |
-| `n files, nK free` | The ROM's DIR, `DIR /W` under the shell: its listed-file count and free space. The singular is `1 file, nK free`. | [Chapter 4](04-work-with-files.md), `b95b2a9:src/cpm/ccpfile.asm:198-254`, `b95b2a9:src/text.asm:27-32` |
+| `n files, nK free` | The ROM's DIR, `DIR /W` under the shell: its listed-file count and free space. The singular is `1 file, nK free`. With nothing listed it prints `0 files, nK free`. | [Chapter 4](04-work-with-files.md), `b95b2a9:src/cpm/ccpfile.asm:198-254`, `b95b2a9:src/text.asm:27-32` |
 | `n files, n bytes` and `n free on d:LABEL` | The shell's DIR: the count and bytes of the files listed, and the drive's free bytes with its volume. | [Appendix J](appendix-j-command-reference.md#dir-and-type), `b95b2a9:drivers/shelldir.asm:240-280` |
-| `[more]` | DIR or TYPE paused at a screenful. An ordinary key continues. Esc, Q, q and `;` stop the listing. `^C` and `#` also drop the remaining line because the comparison clears bit 5. The pause is the shell's, and without the shell DIR and TYPE do not pause. | `b95b2a9:drivers/shellio.asm:450-502` |
+| `[more]` | DIR or TYPE paused at a screenful. An ordinary key continues. Esc, Q, q and `;` stop the listing. `^C` and `#` also drop the remaining line because the comparison clears bit 5. The pager is the ROM's, so DIR and TYPE pause with or without the shell. | `b95b2a9:drivers/shellio.asm:450-502` |
 | `ALL (Y/N)?` | ERA's or DEL's pattern is all wildcards. A line starting with Y or y confirms the erase, which is of user area 0's files. Other lines and Return alone cancel without failure. Confirming does not override file/volume protection or disk errors. | `b95b2a9:src/cpm/ccpmut.asm:18-67`, `b95b2a9:src/text.asm:56-57` |
 | `COPIED nnnn` | COPY completed and closed its destination. The four hexadecimal digits count records. | `b95b2a9:drivers/shellcmd.asm:130-143`, `b95b2a9:drivers/shellcmd.asm:219` |
 | `CON: TTY:`, `CON: CRT:`, `CON: UC1:` | The effective console after CON. An unavailable CRT falls back to TTY. A returned UC1 load failure leaves the previous mode. `CON: BAT:` is generated but discarded. | [Chapter 7](07-choose-a-console.md), `b95b2a9:src/cpm/ccpcmd.asm:187-211`, `b95b2a9:src/loader.asm:873-887`, `b95b2a9:src/console.asm:75-133`, `b95b2a9:src/console.asm:345-353` |
 | `NAME n` | SERVICES lists names and resident pages, newest first. SERVICES is the shell's command. | [Chapter 5](05-drives-and-user-areas.md), `b95b2a9:drivers/shellcmd.asm:15-50` |
-| `d:LABEL` from CD | The drive and the volume now on it, also when it was already there. | `b95b2a9:drivers/shellcd.asm:118-133` |
+| `d:LABEL` from CD | The drive and the volume now on it, also when it was already there. `CD NAME` for the current drive prints nothing, since the prompt shows the volume. | `b95b2a9:drivers/shellcd.asm:118-133` |
 | `LABEL d:` from `CD ?` | One of the card's volumes and its drive, in the card's order. | `b95b2a9:drivers/shellcd.asm:135-141`, `b95b2a9:drivers/shellcd.asm:166-258` |

@@ -135,10 +135,10 @@ These command-line actions let you correct a name or start again:
 
 Recall lets you repeat a command such as `DIR` after changing a file.
 Return runs the recalled line. Before that you can remove its last
-characters with Backspace or discard it with `^X`. The shell stores these
-command lines and supplies `^W` and `^N` at the prompt. Other programs
-have their own input rules. Bypassing startup in Chapter 8 leaves recall
-unavailable, while the other correction keys still work.
+characters with Backspace or discard it with `^X`. Tecos stores these
+command lines and supplies `^W` and `^N` at the prompt, with or without
+the shell. Other programs have their own input rules. After bypassing
+startup in Chapter 8, recall and the other correction keys still work.
 
 A question mark after a command name can indicate a typing error. You can
 enter the corrected command at the next prompt. `^C` at an empty prompt

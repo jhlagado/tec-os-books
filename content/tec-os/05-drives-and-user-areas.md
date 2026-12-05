@@ -191,10 +191,9 @@ so its command fails. `A:STARTUP.CMD` would run A's script again.
 Without the shell, `.CMD` produces a command error and cannot run a COM file
 (`9428374:src/cpm/ccp.asm`, `9428374:docs/shell.md`).
 
-SVC files have a narrower search. A service command reads only the
-named or current drive. At `B:WORK>` you must
-therefore name the starter driver as `A:GLCD.SVC`. `CON UC1` also names
-A's driver explicitly when loading it. The resident-service examples
+SVC files follow the same search. A service command without a drive reads
+the current drive and then A, so at `B:WORK>` plain `GLCD.SVC` installs
+A's driver. `CON UC1` names A's driver explicitly when loading it. The resident-service examples
 below explain installation and removal.
 
 Lookup stops when a file is found but cannot load. A `TOOL.COM` too large
@@ -268,10 +267,9 @@ a card reserves slots only for the drives it asks for at cold boot ([Chapter 15]
 `CD` changes assignments in memory while leaving the card header
 unchanged. The next access rereads the changed drive's directory. A
 change to the current drive immediately reselects it to use the new
-volume. The shell fills its prompt-label table at its first prompt
-and updates it through `CD`. A program using ROM mount calls can
-therefore leave an old label displayed. `CD` alone rereads the card
-and updates it (`b95b2a9:docs/shell.md:142-198`).
+volume. Each prompt reads the drive's label from Tecos's volume table in
+memory, so a program using ROM mount calls is shown at the next prompt.
+`CD` alone rereads the label from the card (`b95b2a9:docs/shell.md:142-198`).
 
 ### CD on drive A
 
@@ -319,8 +317,8 @@ A:ASM>CD A:SYSTEM
 A:SYSTEM>
 ```
 
-A volume on A without a `STARTUP.CMD` starts at the bare prompt `A>`
-instead; `CD A:SYSTEM` and `SHELL.SVC` restore the shell there. CD preserves
+A volume on A without a `STARTUP.CMD` starts at the bare prompt, such as
+`A:WORK>`, without the shell; `CD A:SYSTEM` and `SHELL.SVC` restore the shell there. CD preserves
 the current drive. Power cycle restores the
 card's default drive
 assignments and startup. A `CD` in a script cannot change the drive the script
@@ -421,14 +419,14 @@ after installation and through later program exits. Reset or a successful
 the space available for programs. [Chapter 11](11-memory-for-programs.md)
 explains this memory boundary.
 
-The card contains three service files. `SHELL.SVC` reads command lines,
+The card contains four service files. `SHELL.SVC` reads command lines,
 as in [Chapter 1](01-first-session.md). `GLCD.SVC` handles the graphics
-LCD and `MON3.SVC` runs MON-3 programs. Startup installs the shell
+LCD, `MON3.SVC` runs MON-3 programs and `TBUG.SVC` is the debugger. Startup installs the shell
 and the driver if the graphics LCD is the console. The PICO9918
 console is in ROM and needs no SVC file.
 
-`GLCD.SVC` at `A:SYSTEM>` installs that driver. The extension is required
-because `GLCD` alone searches for GLCD.COM. A prefix can name the
+`GLCD.SVC` at `A:SYSTEM>` installs that driver. `GLCD` alone also installs
+it when no GLCD.COM is found, because a bare name tries COM before SVC. A prefix can name the
 drive explicitly, as in `A:GLCD.SVC` or `B:NAME.SVC`.
 
 `SERVICES` lists installed services newest first, giving each name and
@@ -468,7 +466,7 @@ UNLOAD?
 A:SYSTEM>
 ```
 
-The driver occupies three pages and the shell seventeen. The first `UNLOAD`
+The driver occupies four pages and the shell eight. The first `UNLOAD`
 removed the driver, the newest service, and the second removed the shell.
 `SERVICES` then had no shell to run it and became an unknown command. The
 last `UNLOAD` had nothing to remove. `UNLOAD?` also appears when the newest
@@ -478,11 +476,12 @@ the restart after a program ends, retains the installed services. Reset
 empties the list, and the startup file then installs the shell again.
 
 A service can include an application that starts immediately after
-installation. `MON3.SVC` installs and starts its application. Repeating
-that command starts the installed copy without reading the file again.
-Its application ends by warm boot, leaving the service installed for
-re-entry or `UNLOAD`. `SHELL.SVC` also starts this way. `GLCD.SVC` only installs. Text after the name becomes the application's command tail,
-so an older `MON3.SVC /E` line still starts a session.
+installation. `SHELL.SVC` installs and starts its application, the
+prompt. Repeating that command starts the installed copy without reading
+the file again. `GLCD.SVC` and `MON3.SVC` only install. Typing `MON3.SVC`
+again installs a second copy, and `SERVICES` then lists `MON3 12` twice.
+Text after the name becomes the application's command tail, so an older
+`MON3.SVC /E` line now only installs the service.
 [Appendix J](appendix-j-command-reference.md) gives the rules.
 
 A missing service file, a wrong format or a failed installation normally

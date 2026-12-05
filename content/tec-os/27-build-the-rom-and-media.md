@@ -27,15 +27,17 @@ Building the system also requires the pinned assembler host below.
 
 Preparation supplies two groups of inputs. Node.js 20 or later runs the
 host tools and `npm ci` installs locked dependencies. `npm run inputs`
-prepares Thorium TED.COM and TAS.COM plus Baza's BAZC.COM, BAZC.RTL
-and BOUNCE.BAS. It also fetches MON-3's `MON3.BIN` and thirteen program
+prepares TAS's TAS.COM, TED's TED.COM, Baz's BAZC.COM, BAZC.RTL, BAZ.COM,
+BOUNCE.BAS and LIFE.BAS, tecos-mon3's MON3.SVC and MRUN.COM, and TBUG's
+TBUG.SVC and TBUG.HLP. It also fetches MON-3's `MON3.BIN` and thirteen program
 and library sources. Only tests read those MON-3 inputs when comparing
 `MON3.SVC` with the original (`b95b2a9:test/inputs.json:3-193`,
 `b95b2a9:docs/mon3.md:13-16`, `b95b2a9:docs/mon3.md:360-367`).
 
 The current product build selects TAS for every assembly: main ROM,
-board diagnostics, `GLCD.SVC`, `SHELL.SVC`, `DEMO.COM`, `MON3.SVC` and test
-programs and services. The starter supplies HELLO3.ASM as source.
+board diagnostics, `GLCD.SVC`, `SHELL.SVC`, `DEMO.COM`, `SNAKE9.BIN` and test
+programs and services. `MON3.SVC` and `MRUN.COM` are pinned builds from
+tecos-mon3. The starter supplies HELLO3.ASM as source.
 `TAS HELLO3 HELLO3.BIN` builds its binary on the guest before MON3 runs it.
 The build has no atom-z80 dependency or alternate assembler selection. Historical trees from before the TAS
 ROM build require manual atom-z80 0.3.7 installation
@@ -43,19 +45,19 @@ ROM build require manual atom-z80 0.3.7 installation
 `b95b2a9:tools/media.mjs:213-250`, `b95b2a9:README.md:91-102`).
 
 Binary and host pins are checked independently. TAS.COM is pinned to
-Thorium `7a217f96c76f11641af3fa0b22d0b34be6e2a467` and its prepared host
-to `3d16b30cb8ed7deccc0a8b0b04f1b961e29f5689`. The source README's
+TAS `9f3fa5c1a640fe43a82a2ea75711741f501c4fae` and its prepared host
+to `e153f0ba9a7034210cb7e1efa2f85d5ac2e830de`. The source README's
 Build and test procedure creates a temporary host, installs locked
 dependencies and verifies it before moving it to `.inputs/tas-host`.
 Repeating preparation validates an existing host. Checks cover the runner,
-lock file, locked Z80 runtime and 11,013-byte TAS binary
+lock file, locked Z80 runtime and 11,173-byte TAS binary
 (`Tecos 02c98077b680e789e5c9d6e5f8bc4cc1e09f6fe5:tools/lib/tas-rom.mjs:10-11`,
 `Tecos 02c98077b680e789e5c9d6e5f8bc4cc1e09f6fe5:test/inputs.json:4-13`).
 
 This TAS also writes Intel HEX when the output name ends in `.HEX`, as in
 `TAS NAME NAME.HEX`: data records at the source's own 16-bit addresses with
 their checksums, a gap left where the source leaves one, and the end record.
-Its `.COM`, `.BIN`, `.SVC` and `.DBG` output is as before
+Its `.COM`, `.BIN` and `.SVC` output and its `.TBG` symbol file are as before
 (`Thorium 7a217f96c76f11641af3fa0b22d0b34be6e2a467:docs/language.md:167-185`).
 The header above names the revision of this chapter's captures; this
 paragraph and the one before it describe the TAS pinned now.
@@ -75,9 +77,10 @@ rejects a `\` outside quotes and comments in ROM source
 (`57a8c38:tools/lib/tas-d8.mjs:105-121`,
 `57a8c38:tools/lib/tas-d8.mjs:155-157`).
 
-Selection uses an explicit `TAS_COM`, `TED_COM`, `BAZC_COM`, `BAZC_RTL`
-or `BOUNCE_BAS` first, followed by `.inputs/NAME`, then legacy sibling
-files in `../thorium/dist/`, `../baza/dist/` or `../baza/examples/`
+Selection uses an explicit `TAS_COM`, `TED_COM`, `BAZC_COM`, `BAZC_RTL`,
+`BOUNCE_BAS` or other variable named in `test/inputs.json` first, followed
+by `.inputs/NAME`, then legacy sibling files such as `../tas/dist/`,
+`../ted/dist/`, `../baz/dist/` or `../baz/examples/`
 (`b95b2a9:README.md:81-90`). Every selected file must match size and SHA-256.
 Empty overrides or mismatched binaries stop the operation rather than
 falling through (`b95b2a9:tools/lib/pins.mjs:10-48`). Input preparation can fetch
@@ -153,7 +156,8 @@ GLCD takes each glyph through numbered service 17
 
 Assembly order distinguishes declarations from emitted image bytes.
 The following complete include sequence is the historical `57a8c38` source
-excerpt. Current source also includes `hk.asm` before `loader.asm`
+excerpt. Current source also includes `cpm/ccpdir.asm` after `cpm/ccp.asm`,
+`cpm/ccpterm.asm` after `cpm/ccpcmd.asm` and `hk.asm` before `loader.asm`
 (`b95b2a9:src/rom.asm:42-46`); the retained excerpt is not relabelled:
 
 ```asm
@@ -260,12 +264,12 @@ and code. Unused space forms a final gap (`b95b2a9:src/reset.asm:1-13`,
 | `FBD0h–FFFFh` | 1,072 | Free |
 
 The table and raw build output here retain their historical recovery-build
-identity. Housekeeping source instead uses 16,016/free 368, ROM
+identity. The housekeeping source at `0701241` instead used 16,016/free 368, ROM
 `c95862634ee002bb9a5ef1d3d0ee8ea831e12fda4e96792b36454170aafabf7f`,
 data C00Bh–C61Fh (1,557), code C620h–FE8Fh (14,448), free FE90h–FFFFh
 (368). These identities do not constitute fresh native-book captures or final
 integration qualification (`0701241:docs/memory-map.md:24-32`). Without the
-SAVE and USER commands the source uses 15,717/free 667, ROM
+SAVE and USER commands that source used 15,717/free 667, ROM
 `35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8`,
 data C00Bh–C608h (1,534), code C609h–FD64h (14,172), free FD65h–FFFFh (667).
 
@@ -278,10 +282,10 @@ In the historical `57a8c38` ROM, `JP RSTENT` at `C000h` transfers
 control into the code at `C5D6h`. The interface at `C003h` contains `TNA`, major 5, minor 1 and a
 jump at `C008h` to `SVCDSP`. Its exclusive end is `C00Bh`
 (`57a8c38:src/reset.asm:12-13`, `57a8c38:src/abi.asm:9-14`). In the current ROM,
-`c8683f8`, the table holds `TNA`, major 6 and minor 4, and `C008h` keeps three
+`faabc28`, the table holds `TNA`, major 6 and minor 4, and `C008h` keeps three
 bytes that return `TN_EBAD` with carry: the entry moved to `TEC_SVC`, a jump at
 `BF40h` in RAM that boot sets (`c8683f8:src/abi.asm`, `c8683f8:src/boot.asm:307-338`).
-That ROM holds 16,136 bytes with 248 free. The boot overlay and entry path
+That ROM holds 16,148 bytes with 236 free. The boot overlay and entry path
 are explained in [Chapter 16](16-reset-and-boot.md).
 
 Read-only data spans `ROMDATA` through exclusive `ROMCODE`. It groups
@@ -310,8 +314,8 @@ start with `placement check failed:` (`b95b2a9:tools/build.mjs:194-202`):
   Data and code have valid order, with exclusive `CODEEND` at or below
   `10000h`
   (`b95b2a9:tools/build.mjs:231-241`).
-- The interface contains `TNA`, version 5.1 and `JP SVCDSP`, with an
-  eight-byte extent. `SVCFMT` equals the PC writer's format constant.
+- The interface contains `TNA`, version 6.4 and, at `C008h`, a jump to
+  `HWSNO` that refuses calls, with an eight-byte extent. `SVCFMT` equals the PC writer's format constant.
   Every `SVTAB` target is in the code and interface device bits equal their
   `CONDEV` definitions (`b95b2a9:tools/build.mjs:143-155`).
 - PICO table offsets name the intended entries in `PITPL`. Debugger-visible
@@ -359,11 +363,11 @@ prepares distribution outputs from the selected build
 Media preparation validates the font package before preparing or replacing
 outputs (`b95b2a9:tools/media.mjs:197-198`). It checks that the map was
 generated by TAS, then checks ROM length and SHA-256 against the census.
-It assembles GLCD.SVC, SHELL.SVC, DEMO and MON3.SVC with TAS. Recipe
-preparation also requires valid pinned TED, TAS, BAZC.COM, BAZC.RTL and
-BOUNCE.BAS (`b95b2a9:tools/media.mjs:197-250`). HELLO3 is supplied as source only.
+It assembles GLCD.SVC, SHELL.SVC, DEMO and SNAKE9.BIN with TAS. Recipe
+preparation also requires valid pinned TED, TAS, BAZC.COM, BAZC.RTL, BAZ.COM,
+BOUNCE.BAS, LIFE.BAS, MON3.SVC, MRUN.COM, TBUG.SVC and TBUG.HLP (`b95b2a9:tools/media.mjs:197-250`). HELLO3 is supplied as source only.
 At the CP/M prompt, `TAS HELLO3 HELLO3.BIN` builds its flat image with
-`ORG 4000h` for MON-3 to load (`b95b2a9:test/programs/hello3.asm:1-8`). For GLCD.SVC, SHELL.SVC and MON3.SVC, the TAS service writer compares
+`ORG 4000h` for MON-3 to load (`b95b2a9:test/programs/hello3.asm:1-8`). For GLCD.SVC and SHELL.SVC, the TAS service writer compares
 flat assemblies at `0100h` and `0200h`. It checks headers and relative
 symbols then packs relocation data (`b95b2a9:tools/lib/tas-distribution.mjs:6-59`). The distribution
 COM writer checks DEMO's declared zero-filled buffers

@@ -199,15 +199,16 @@ ignored while the line contains characters. On an empty line it ends the
 program by warm boot and drops the remaining command chain. Deleting or
 clearing all characters restores that abort condition
 (`b95b2a9:src/cpm/bdos.asm:501-542`, `b95b2a9:src/cpm/bdos.asm:555-624`).
-[Chapter 23](23-the-history-ring.md) explains the history storage. The recall works only for the first function 10 after the shell's
-`LINE` call, and the history is the shell's (`b95b2a9:src/cpm/bdos.asm:475-492`,
-`b95b2a9:docs/shell.md:308-322`). With no shell installed `^W` and `^N` are
-characters at the prompt too.
+[Chapter 23](23-the-history-ring.md) explains the history storage. The recall works only for the one function 10 that reads a prompt's
+line, the bare CCP's own or the one after the shell's `LINE` call, and the
+history ring is the ROM's (`b95b2a9:src/cpm/bdos.asm:475-492`,
+`b95b2a9:docs/shell.md:308-322`). With no shell installed `^W` and `^N` still
+recall lines at the prompt.
 
 Function 10 consumes terminal key sequences before storing or echoing them.
-At the shell prompt plain Up/Down recalls older/newer commands, like
-Ctrl-W/Ctrl-N. Recall replaces partial input; down past the newest gives
-an empty line. Bare CCP and program line input ignore navigation. A lone Escape is
+At the prompt, with or without the shell, plain Up/Down recalls older/newer
+commands, like Ctrl-W/Ctrl-N. Recall replaces partial input; down past the newest gives
+an empty line. Program line input ignores navigation. A lone Escape is
 ignored. `ESC [` and `ESC O` begin sequences, including when typed manually.
 CR and editing controls recover from an incomplete prefix. Raw character
 input remains available to editors and games
@@ -494,7 +495,7 @@ encounter the following differences.
 - Function 10 uses `^W` and `^N` for history only at the CCP's prompt. A
   program receives those keys as characters (`b95b2a9:src/cpm/bdos.asm:484-488`).
 - Function 10 discards CSI and SS3 terminal key sequences rather than storing
-  their escape bytes. Plain Up/Down invokes shell history at its prompt.
+  their escape bytes. Plain Up/Down invokes the history at the prompt.
   Other prompt and program navigation is ignored. Raw
   BIOS and BDOS character input retain their byte behaviour
   (`44dda1e:src/cpm/bdos.asm:722-762`).

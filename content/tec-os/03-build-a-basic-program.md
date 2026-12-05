@@ -256,9 +256,9 @@ also include `XOR`, `WAIT port, mask` for waiting on a port bit and
 `SWAP a, b` for exchanging variables
 (`Baza 5f6b58d:docs/mbasic.md:10-12`, `:38-50`).
 
-`BAZC.COM` is a 13,440-byte packed file. Each invocation unpacks it into
-the 17,408-byte compiler image. The compiler uses the same 20,679 bytes of
-memory as before (`Baza eee4ee6:dist/compiler-build.json`,
+`BAZC.COM` is an 18,048-byte packed file. Each invocation unpacks it into
+the 24,064-byte compiler image. The compiler uses 26,390 bytes of
+memory, from 0100h to 6815h (`Baza eee4ee6:dist/compiler-build.json`,
 `Baza eee4ee6:docs/size-account.md`).
 
 TIMES.BAS uses capital keywords, lower-case variable names and spaces
@@ -276,12 +276,10 @@ quotes is preserved, so its greeting prints in capitals
 capitals, but lower case also works. The host-model test types
 `bazc times` (`57a8c38:test/times.test.mjs:79`).
 
-On the four-drive starter card TED has 28,182 bytes of text room with
-the shell loaded. Leaving a MON-3 session with `EXIT` keeps `MON3.SVC`
-installed, and TED then has 23,318 bytes, or 22,550 with the GLCD driver
-too. Unload MON3.SVC before editing a larger source. These are host-model
-measurements with the seventeen-page shell and the nineteen-page monitor
-(`Tecos 1cded94eed6a077bd0cddea4554c2a2245c40a5a:docs/compatibility.md:233`).
+TED reads the file from the card as it needs it and keeps only the text
+you type in RAM, so a source can be up to 65,535 bytes long. The room for
+typed text is the TPA above TED, so every installed service makes it
+smaller: the shell takes 8 pages, the GLCD driver 4 and `MON3.SVC` 12.
 
 ## Machine code from BASIC
 
@@ -296,18 +294,20 @@ BOUNCE.BAS, a sprite game on the card, does all its drawing this
 way. Three of its lines show the pattern
 (`Baza 5f6b58d:examples/BOUNCE.BAS:6`, `11`, `18`):
 
-<!-- Baza 5f6b58d examples/BOUNCE.BAS file lines 6, 11 and 18, as the
-     card holds it (Tecos de6216f tools/media.mjs:224-227). -->
+<!-- The starter card's BOUNCE.BAS on the BASIC volume (Tecos faabc28),
+     file lines 6, 16 and 23. -->
 ```text
-50 DEF CALL vi = ROM 3: DEF CALL bp = ROM 4: DEF CALL ft = ROM 15
+50 DEF CALL vi = ROM 3: DEF CALL gl = ROM 17
 100 CALL vi, b = 1
-170 CALL ft: f = REG("HL"): CALL vw, hl = 256, de = f, bc = 768
+170 g$ = "12345678": FOR c% = 32 TO 127: CALL gl, b = c%, hl = g$: CALL vw, hl = 256 + 8 * (c% - 32), de = g$, bc = 8: NEXT
 ```
 
 The colons separate statements written on the same source line.
 
-`ROM 3` selects the video service, `ROM 4` the tone service and
-`ROM 15` the font service. A call definition can also name an address
+`ROM 3` selects the video service and `ROM 17` the glyph service, which
+gives one character's rows. The old tone and font services, 4 and 15, are
+retired, so BOUNCE's tone, `bp`, is a short routine it keeps in an integer
+array (lines 51 to 55). A call definition can also name an address
 or a quoted service record with its version and entry number. The
 record is found when `DEF CALL` executes
 (`Baza 5f6b58d:docs/call.md:16-26`).

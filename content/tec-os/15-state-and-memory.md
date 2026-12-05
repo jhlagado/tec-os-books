@@ -28,9 +28,9 @@ ROM holds the CCP's command processing, BDOS file and console operations and
 BIOS device routines. RAM holds their changing state. EXPAND 1 stores cache
 buffers outside the TPA
 (`b95b2a9:src/rom.asm:17-45`, `b95b2a9:src/layout.asm:78-87`, `b95b2a9:format/format.json:20-25`,
-`b95b2a9:src/services.asm:1-20`, `b95b2a9:src/abi.inc:65-106`). SHELL.SVC reserves seventeen
-pages from the TPA and places its 256-byte history ring in the last
-page (`Tecos 02c98077b680e789e5c9d6e5f8bc4cc1e09f6fe5:docs/shell.md:23-31`, `Tecos 02c98077b680e789e5c9d6e5f8bc4cc1e09f6fe5:drivers/shell.asm:791-798`).
+`b95b2a9:src/services.asm:1-20`, `b95b2a9:src/abi.inc:65-106`). SHELL.SVC reserves eight
+pages from the TPA. The prompt's 96-byte history ring is in the CCP's
+workspace, below the span warm boot clears (`Tecos 02c98077b680e789e5c9d6e5f8bc4cc1e09f6fe5:docs/shell.md:23-31`, `Tecos 02c98077b680e789e5c9d6e5f8bc4cc1e09f6fe5:drivers/shell.asm:791-798`).
 
 ## Two banks at the same addresses
 
@@ -59,7 +59,7 @@ keyboard toggling updates both LATCHV and the port (`b95b2a9:src/layout.asm:64-6
 
 CP/M assigns `0040h–004Fh` to BIOS scratch. Tecos uses only `0040h` and
 leaves the remaining fifteen bytes zero after cold boot. Console state is
-above the BIOS table. MVCOPY can reach buffers below `8000h` directly while
+in the workspace. MVCOPY can reach buffers below `8000h` directly while
 the cache bank is selected because fixed RAM stays visible
 (`b95b2a9:src/layout.asm:64-69`, `b95b2a9:src/abi.inc:307-309`, `b95b2a9:src/ram.asm:428-445`,
 `b95b2a9:src/cache.asm:701-708`).
@@ -141,16 +141,18 @@ requires 256 (`b95b2a9:format/format.json:46-58`, `b95b2a9:src/cpm/bdoslog.asm:1
 
 A drive's 16-byte disk parameter header, DPH, includes the vector pointer set
 by ALVINIT after mount. ALVINIT subtracts slot sizes from WSBASE in drive
-order. Format 1.1 may specify a nonzero drive count. That reserves 256-byte
-slots from A for the stated count, including unmounted drives. Each slot then
-fits either geometry (`b95b2a9:src/layout.asm:114-116`, `b95b2a9:src/ram.asm:57-68`,
+order. Format 1.1 may specify a nonzero drive count. That reserves slots from
+A for the stated count, including unmounted drives: 256 bytes each when the
+card holds a G8M volume, otherwise 64. Each slot then fits any volume on the
+card (`b95b2a9:src/layout.asm:114-116`, `b95b2a9:src/ram.asm:57-68`,
 `b95b2a9:src/boot.asm:540-567`).
 
 Without a drives field, as on format 1.0 cards, only mounted drives receive
 slots sized to their DSM. DRVSLOT records 0 for absent, 1 for 64 bytes and 2
 for 256. Later mounts must fit the cold-boot slot. G1M on A and G8M on B need
-320 bytes. The starter card reserves four full slots, 1,024 bytes, using 704
-more so any volume fits any drive (`b95b2a9:src/boot.asm:573-637`,
+320 bytes. The starter card holds only G2M volumes and asks for four drives,
+so it reserves four 64-byte slots, 256 bytes, and any of its volumes fits any
+drive (`b95b2a9:src/boot.asm:573-637`,
 `b95b2a9:src/volsvc.asm:254-265`).
 
 ALVINIT subtracts another three bytes below the lowest vector for the BDOS
@@ -161,18 +163,16 @@ BENTRY and lowers `0006h` to its base page (`b95b2a9:src/boot.asm:106-107`,
 `b95b2a9:src/boot.asm:633-638`, `b95b2a9:src/boot.asm:304-319`, `b95b2a9:src/loader.asm:1-10`,
 `b95b2a9:src/loader.asm:337-350`, `b95b2a9:src/loader.asm:499-504`).
 
-On the starter card workspace begins at `BACBh`. Four 256-byte vectors occupy
-`B6CBh–BACAh` and the stub occupies `B6C8h–B6CAh`. This leaves 46,536 TPA
-bytes at `0100h–B6C7h`. A two-volume G1M/G8M card without a drives field needs
-320 vector bytes. Its stub at `B988h` leaves 47,240 bytes. Startup's
-seventeen-page SHELL.SVC lowers the starter boundary to `A500h`, or 41,984
+On the starter card workspace begins at `BA33h`. Four 64-byte vectors occupy
+`B933h–BA32h` and the stub occupies `B930h–B932h`. This leaves 47,152 TPA
+bytes at `0100h–B92Fh`. A two-volume G1M/G8M card without a drives field needs
+320 vector bytes. Its stub at `B8F0h` leaves 47,088 bytes. Startup's
+eight-page SHELL.SVC lowers the starter boundary to `B100h`, or 45,056
 bytes (`Tecos 02c98077b680e789e5c9d6e5f8bc4cc1e09f6fe5:docs/memory-map.md:18-19`). [Appendix C](appendix-c-memory-map.md#the-cpu-s-address-space) records
-these layouts. The workspace below `BF00h` is 1,077 bytes and warm boot clears
+these layouts. The workspace below `BF00h` is 1,229 bytes and warm boot clears
 347 at `BDA5h–BEFFh`. Above the table 205 bytes occupy `BF33h–BFFFh`
 (`b95b2a9:docs/memory-map.md:8-22`, `b95b2a9:docs/memory-map.md:47-58`,
-`b95b2a9:docs/compatibility.md:3-16`). The cited revision's figures are three
-bytes lower or larger: its ROM still had SAVE, whose three workspace bytes
-have since gone. The offered build also enforces the older
+`b95b2a9:docs/compatibility.md:3-16`). The offered build also enforces the older
 minimum starter TPA of 45,830 bytes (`b95b2a9:tools/build.mjs:204-213`,
 `b95b2a9:tools/build.mjs:271-273`).
 
@@ -183,10 +183,10 @@ Page zero supplies entry points at fixed addresses. After cold boot clears all
 Warm boot repeats them and rewrites the stub while retaining IOBYTE at `0003h`
 and the drive at `0004h` (`b95b2a9:src/boot.asm:52-59`, `b95b2a9:src/boot.asm:304-319`).
 
-Restart slots have a separate lifetime rule. A sweep retains a JP only above
-PZTOP, in resident memory or ROM. Other slots become seven zero bytes and RET.
-At `0038h` the default instead uses EI and RETI unless a qualifying jump
-survives. Cold boot's interrupt mode 1 routes maskable interrupts to that
+Restart slots have a separate lifetime rule. A sweep gives RST 1–6, `0008h`
+to `0037h`, seven zero bytes and RET whatever they hold. At `0038h` it retains
+a JP only above PZTOP, in resident memory or ROM, and otherwise writes EI,
+RETI and zeros. Cold boot's interrupt mode 1 routes maskable interrupts to that
 address (`b95b2a9:src/boot.asm:336-386`, `b95b2a9:src/boot.asm:40`).
 
 Before launching a program the CCP fills the `005Ch` FCB and `0080h` tail,
@@ -235,8 +235,9 @@ limits add 8 BDOS bytes, 12 BIOS bytes and 6 CCP bytes to their bases. With a
 two-byte NMI return-frame reserve the totals are 40 of 64, 32 of 48 and 34 of
 48 respectively, leaving at least a quarter free. These reservations do not
 cover an arbitrary interrupt handler or an interrupt-initiated OS call
-(`57a8c38:docs/services.md:309-333`). SHELL's LINE and PAGE switch immediately to its
-private 48-byte stack. HREC and HSTORE account for its declared 6 BDOS bytes
+(`57a8c38:docs/services.md:309-333`). SHELL's LINE switches immediately to its
+
+private 48-byte stack. Its header declares no BDOS, BIOS or CCP stack bytes
 (`b95b2a9:docs/services.md:347-354`).
 Housekeeping temporarily uses a fifth physical stack: 56 bytes at
 BFADh–BFE4h, guarded by BFABh–BFACh. Writes and notices run there before
@@ -275,12 +276,11 @@ ordinary use (`b95b2a9:test/stacks.test.mjs:8-11`).
 The cache bank holds 30 lines of 512 bytes at `8000h–BBFFh`. Four-byte block
 keys occupy `BC00h–BC77h` and dirty bytes occupy `BC80h–BC9Dh`. `FFFFFFFFh`
 marks an empty key. A nonzero dirty byte means the line is newer than the
-card. History is in SHELL.SVC so the final 768 bank bytes at `BD00h–BFFFh` are
-unused. Source fixes these cache addresses (`b95b2a9:src/cache.asm:1-20`,
+card. The final 768 bank bytes at `BD00h–BFFFh` are unused. Source fixes these cache addresses (`b95b2a9:src/cache.asm:1-20`,
 `b95b2a9:src/layout.asm:39-42`, `b95b2a9:docs/memory-map.md:90-96`).
 
 Cold boot clears the 16 KiB bank and empties the cache. Warm boot retains its
-storage and flushes writes while history survives in the shell's pages. No
+storage and flushes writes while history survives in the CCP's workspace. No
 public BDOS, BIOS or numbered hardware call allocates an EXPAND 1 program
 buffer. Direct writes can corrupt a cached block that is later sent to the
 card (`b95b2a9:src/boot.asm:239-256`, `b95b2a9:src/cache.asm:265-306`).

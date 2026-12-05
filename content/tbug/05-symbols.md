@@ -46,12 +46,12 @@ BUF:               .
 Three details jump out on those four lines:
 
 - **Label rows:** Any label defined at an address sits on its own row right above it (`START:`, `FILL:`, `BUF:`), while the instruction below keeps its hex address.
-- **Named jumps, calls and indirects:** Branch targets (`DJNZ FILL`), calls and bracketed addresses (`(nn)`) show label names when a match exists. Immediate 16-bit loads like `LD HL,010A` stay numeric because a 16-bit literal could be a plain constant like `$1234` rather than an address.
+- **Named jumps, calls and indirects:** Branch targets (`DJNZ FILL`), calls, bracketed addresses (`(nn)`) and immediate 16-bit values show label names when a match exists, as `LD HL,BUF` does at the first stop. A plain constant that happens to equal a label's address shows that label too.
 - **Data still disassembles:** On row 4, `010A INC B` sits right under `BUF:`. The `04h` you just stored in `BUF` happens to be the Z80 opcode for `INC B`. Seeing `BUF:` directly above `010A` tells you at once that those bytes are your data buffer, not code.
 
-## The fifth view: Labels and symbols
+## The Labels view
 
-Whenever TBUG matches a `.TBG` file, a fifth view, **Labels**, becomes active. It lists the program's labels. An `EQU` is a symbol too, but TBUG doesn't list it, and Find and Code's operand names leave it out as well. Jump straight to it with `L` (or with `Tab` from Registers) on `FILL`:
+Whenever TBUG matches a `.TBG` file, the **Labels** view becomes active. It lists the program's labels. An `EQU` is a symbol too, but TBUG doesn't list it, and Find and Code's operand names leave it out as well. Jump straight to it with `L` (or with `Tab` from Registers) on `FILL`:
 
 <!-- Tecos 2d2696d with TBUG 04ceb4c, starter card 00983ede: TECOS=<checkout> node scripts/tbug-capture.mjs --card tbug.img '>b:' '>tas fill' '!tbug fill' R F8 F8 F8 F8 C L R Tab L F B Enter F X Enter Esc, where tbug.img holds this book's HELLO.ASM, STEP.ASM and FILL.ASM on B. The LCD after L; Tab from Registers shows the same. -->
 ```text

@@ -56,7 +56,7 @@ ceiling.
 ## The inherited stack and a private stack
 
 The inherited stack is a small reservation in resident workspace above the
-TPA. The CCP places `0000h` on it before program entry, leaving 30 bytes below
+TPA. The CCP places `0000h` on it before program entry, leaving 46 bytes below
 that word. Balanced calls and saves preserve the final `RET` exit described in
 Chapter 9.
 
@@ -359,21 +359,21 @@ explains how those commands are supplied.
 ## Restart vectors and interrupts
 
 Restart vectors are available to a running program or debugger. Warm boot
-sweeps the eight-byte slots at `0008h–003Fh`. It preserves a `JP` only when
-the target is strictly above the boundary word at `0006h`, in resident memory
-or ROM. The jump's three bytes stay and its remaining five are cleared. Every
-other slot receives seven zero bytes and `RET`, allowing a later restart
-through that slot to return.
+sweeps the eight-byte slots at `0008h–003Fh`. Every slot from `0008h` to
+`0037h` receives seven zero bytes and `RET`, whatever it held, allowing a
+later restart through that slot to return.
 
-The default at `0038h` is instead `EI` followed by `RETI`. A qualifying jump
-there is preserved. Cold boot selects interrupt mode 1 so maskable interrupts
+The slot at `0038h` is the exception. Warm boot preserves a `JP` there only
+when the target is strictly above the boundary word at `0006h`, in resident
+memory or ROM. The jump's three bytes stay and its remaining five are
+cleared. Otherwise the slot receives `EI` followed by `RETI`. Cold boot selects interrupt mode 1 so maskable interrupts
 enter at `0038h`. The default returns without device work while a retained
 handler performs its own operation.
 
 Warm boot starts programs with maskable interrupts disabled. Programs may
 enable them. Tecos temporarily masks them for card-block I/O, serial-byte
 transfers and PICO9918 control-port byte pairs. It restores the entry state
-afterwards. The shell's history occupies its resident pages and requires no
+afterwards. The prompt's history occupies resident workspace and requires no
 bank switch.
 
 The non-maskable interrupt entry, NMI at `0066h`, is inside the default FCB. A
@@ -401,8 +401,8 @@ Cold boot clears EXPAND 1 and prepares the following cache storage
 | `BC00h–BC9Dh` | the cache's table: the card block each line holds and whether it has changes |
 | `BD00h–BFFFh` | free |
 
-The 256-byte command-history ring occupies SHELL.SVC's last page rather than
-this bank.
+The prompt's 96-byte command-history ring occupies resident workspace rather
+than this bank.
 
 Unused bank storage is not additional TPA. Tecos supplies no program
 bank-allocation interface for the free range.

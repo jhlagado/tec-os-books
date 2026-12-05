@@ -23,8 +23,9 @@ Spaces separate the command from its arguments. Return or `^J` ends the
 line. The limit is 127 characters, and entering the last available character
 ends the line too. `^C` cancels only at the start. It is ignored later.
 
-The ROM runs the commands marked ROM below. The starter card installs the
-shell, `SHELL.SVC`, which adds the shell commands, recall, `[more]`, multiple
+The ROM runs the commands marked ROM below, and its line input keeps the
+recall history and its `TYPE` and `DIR` pause at `[more]`. The starter card
+installs the shell, `SHELL.SVC`, which adds the shell commands, multiple
 command pieces and `.CMD` scripts (`b95b2a9:docs/shell.md:1-51`). Command names and
 ordinary program arguments become capitals before execution. ECHO and
 PAUSE retain their text's case, as does the echoed command.
@@ -83,8 +84,8 @@ DIR?
 A:SYSTEM>
 ```
 
-For built-ins other than COPY and UNLOAD, the word before `?` is the first
-argument, even when a later argument is wrong. A missing required argument
+For the ROM's built-ins other than CD and UNLOAD, the word before `?` is the first
+argument, even when a later argument is wrong. The shell's DIR prints `DIR?`. A missing required argument
 usually produces `?` alone. TYPE with no name instead prints `NO FILE`.
 CON is another exception: when a separated width is invalid, as in
 `CON PICO 50`, it prints `50?`. COPY and UNLOAD print their own names. An unknown or unloadable program
@@ -93,8 +94,8 @@ the causes and recovery actions.
 
 ## Command forms
 
-The ROM holds seven built-ins: CD, DIR, TYPE, ERA, REN, CON and
-UNLOAD. The shell adds COPY, DEL, SERVICES, CLS, ECHO and PAUSE, and its
+The ROM holds eight built-ins: CD, DIR, TYPE, ERA, REN, CON, UNLOAD
+and CLS. The shell adds COPY, DEL, SERVICES, ECHO and PAUSE, and its
 own DIR, which lists sizes and hands `DIR /W` to the ROM's
 (`b95b2a9:src/tables.asm:53-78`, `b95b2a9:drivers/shell.asm:650-667`). Drive selection, program launch and service
 installation have additional forms handled by the command processor.
@@ -111,7 +112,7 @@ installation have additional forms handled by the command processor.
 | `CON [DEVICE [WIDTH]]` | ROM | Report or change the console |
 | `SERVICES` | Shell | List installed services, newest first |
 | `CD [D:][NAME]`, `CD ?` | ROM | Put a volume on a drive, show a drive's volume or list the card's volumes |
-| `CLS` | Shell | Clear the screen |
+| `CLS` | ROM | Clear the screen |
 | `ECHO TEXT` | Shell | Print the text as typed |
 | `PAUSE [TEXT]` | Shell | Print the text or `[more]` and wait for a key |
 | `UNLOAD` | ROM | Attempt to remove the newest service |
@@ -131,7 +132,7 @@ command processor works in user area 0 only. A program may select another
 area while it runs, but a file it leaves there cannot be listed, erased or
 run from the prompt. Named volumes and `CD` keep groups of files apart.
 
-Without the shell, `COPY`, `DEL`, `SERVICES`, `CLS`, `ECHO` and
+Without the shell, `COPY`, `DEL`, `SERVICES`, `ECHO` and
 `PAUSE` follow ordinary program lookup. Unless a matching program exists,
 the result is the name followed by a question mark. `DIR` uses the ROM's
 wide listing (`b95b2a9:docs/shell.md:33-52`).
@@ -170,7 +171,7 @@ represented by a single directory entry are listed first, then those that
 may have more. A G8M file exceeds a single entry above 32 KiB. On G1M the
 threshold is 16 KiB. A first search of the directory gathers each name's
 size in a table, so a large file costs no more than a small one: DIR takes
-about twice `DIR /W`'s time, 40.6 s against 21.5 s for 452 files on a G8M
+about twice `DIR /W`'s time, 41.9 s against 21.5 s for 452 files on a G8M
 volume at 4 MHz on the serial console
 (`Tecos 02c98077b680e789e5c9d6e5f8bc4cc1e09f6fe5:docs/shell.md:223-235`).
 
@@ -180,8 +181,8 @@ a 13-column field except at the end of a row. The number of names per row
 follows the console width and is at least one. Serial uses the 80-column
 layout. This differs from Digital Research's DIR layout.
 
-Under the shell both DIR and TYPE pause at `[more]`, one row before a full
-screen. Without it they list to the end. The practical continuation and stop
+Both DIR and TYPE pause at `[more]`, one row before a full screen, with the
+shell or without it. The practical continuation and stop
 keys are in [Chapter 4](04-work-with-files.md).
 
 TYPE takes one name without wildcards and no extra argument. It prints
@@ -316,12 +317,13 @@ A drive selection consists of a letter and colon, with no other argument.
 A through D are available. CP/M letters E through P parse as drives but
 selection fails.
 
-The shell's prompt shows the drive and its volume, as in `A:SYSTEM>` and
-`B:GAMES>`. A drive with no
-volume appears as `C:>`. Without the shell the prompt is `A>` on
-A (`b95b2a9:src/cpm/ccp.asm:161-191`).
+The prompt shows the drive and its volume, as in `A:SYSTEM>` and
+`B:GAMES>`, with the shell or without it. A drive with no
+volume appears as `C:>` (`b95b2a9:src/cpm/ccp.asm:161-191`).
 
-For a program command the type is replaced by COM, except for SVC. Lookup starts
+A program command with no type looks for COM, then SVC, then, under the
+shell, CMD. An explicit `.COM` or `.SVC` selects only that type, and another
+type, as in `TAS.XYZ`, is refused as `TAS.XYZ?`. Lookup starts
 on the named drive or the current drive when none is named. The file needs
 no system attribute.
 
@@ -336,8 +338,8 @@ works through the resulting choices.
 
 CD changes the directory presented by a drive, selecting a named on-card
 volume. The basic commands work in the bare ROM CCP and in the shell, on
-drives A to D. The shell adds script-drive protection and directory labels
-in its prompts:
+drives A to D. The shell adds script-drive protection. The prompt shows
+each drive's volume with or without it:
 
 | Typed | Result |
 | --- | --- |
@@ -359,13 +361,13 @@ with `CD?` and the script goes on (`5cdf04e:docs/shell.md:168-223`).
 
 The commands found on A follow its volume. A reset keeps the drives'
 selection, so after CD puts a volume with no `SHELL.SVC` on A, a reset gives
-the bare `A>` on that selection. Use `CD ?`, `CD A:SYSTEM` and `SHELL.SVC`
+the bare prompt on that selection, as `A:WORK>`. Use `CD ?`, `CD A:SYSTEM` and `SHELL.SVC`
 to restore the shell. Power cycle restores the card's
 default drive assignments and startup.
 
 ### CLS, ECHO and PAUSE
 
-`CLS`, `ECHO` and `PAUSE` require the shell. `CLS` sends
+`ECHO` and `PAUSE` require the shell. `CLS`, the ROM's, sends
 `ESC [ H ESC [ 2 J`, leaving only the prompt on the cleared screen.
 `ECHO TEXT` prints the text as typed. The shell capitalises only the first
 word to match a built-in, preserving the text that follows.
@@ -390,9 +392,9 @@ alternatives and recovery actions are in
 
 ### Resident services
 
-A command ending in SVC installs the named file from the current drive or
-an explicitly named drive only. It does not use the COM search's fallback
-to drive A.
+A command ending in SVC installs the named file from an explicitly named
+drive or, with none named, from the current drive and then A, as the COM
+search does.
 SERVICES, the shell's, lists installed names and page counts. UNLOAD acts on
 the newest service. Removal fails if that service is not removable or its removal
 routine reports failure. The practical installation rules are in
@@ -401,12 +403,12 @@ routine reports failure. The practical installation rules are in
 
 `NAME.SVC` enters an application when the service image begins with an
 execution record whose enter-on-install bit is set. The starter card's
-`MON3.SVC` and `SHELL.SVC` have such records. Text after the name is the
+`SHELL.SVC` has such a record. Its `MON3.SVC` has none. Text after the name is the
 application's command tail. No switch is parsed.
 
 An installed service with a matching ready record is entered without reading the
-card. Otherwise Tecos loads the file from the named or current drive,
-installs it and enters it once `INIT` marks the record ready. An install
+card. Otherwise Tecos loads the file from the named drive, or from the
+current drive and then A, installs it and enters it once `INIT` marks the record ready. An install
 that never becomes ready is removed and the command is rejected.
 
 A service without that record, such as `GLCD.SVC`, has only an installation
@@ -420,8 +422,8 @@ The application ends through warm boot while the service stays installed.
 `UNLOAD` can then remove it as before (`b95b2a9:docs/services.md:83-90`,
 `b95b2a9:docs/services.md:102-131`, `b95b2a9:docs/services.md:158-181`,
 `b95b2a9:src/loader.asm:734-783`, `b95b2a9:docs/shell.md:334-349`). An older card's
-`MON3.SVC /E` line still enters the application. `/E` is a command tail
-that this service ignores (`b95b2a9:docs/mon3.md:44-45`).
+`MON3.SVC /E` line is still accepted: `/E` is only a command tail, and
+today's `MON3.SVC` installs without being entered (`b95b2a9:docs/mon3.md:44-45`).
 [Appendix H](appendix-h-service-file-format.md#the-execution-record)
 gives the record layout.
 
@@ -467,9 +469,13 @@ and HELLO3.BIN is built from HELLO3.ASM before MRUN runs it
 | `DEMO.ASM` | The source of DEMO. `TAS DEMO` builds DEMO.COM, then `DEMO` shows the LCD, the 7-segment digits, the 8 × 8 LEDs and the PICO9918. `TED DEMO.ASM` opens the source |
 | `MON3.SVC`, `MRUN.COM` | A resident service that runs MON-3 programs, and its runner. `MON3.SVC` installs it; `MRUN NAME.BIN` runs a program |
 | `HELLO3.ASM` | MON-3 example source. First `TAS HELLO3 HELLO3.BIN`, then `MON3.SVC` and `MRUN HELLO3.BIN`. It writes the LCD and counts on the digits until Esc on the matrix keyboard, or AD on the keypad with Matrix off |
-| `SHELL.SVC` | The shell, a resident service: recall, CD, DIR with sizes, COPY, DEL, SERVICES, CLS, ECHO, PAUSE, the `[more]` pause, lines of several commands and `.CMD` scripts |
+| `SHELL.SVC` | The shell, a resident service: DIR with sizes, COPY, DEL, SERVICES, ECHO, PAUSE, CD's script guard, lines of several commands and `.CMD` scripts |
 | `GLCD.SVC` | The graphics LCD console driver, a resident service |
 | `STARTUP.CMD` | The startup file, holding the lines `SHELL.SVC` and `GLCD.SVC` |
+
+On today's starter card A: SYSTEM does not hold BOUNCE.BAS, DEMO.ASM or
+HELLO3.ASM. `CD A:ASM` brings DEMO.ASM and HELLO3.ASM, `CD A:BASIC` brings
+BOUNCE.BAS, and `CD A:MON3` brings HELLO3.ASM with MON3.SVC and MRUN.COM.
 
 `TAS NAME OUT.HEX` retains 16-bit record addresses and unfilled gaps,
 with data checksums and EOF. Later origins must move forward. Explicit fill

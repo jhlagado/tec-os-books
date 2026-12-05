@@ -36,7 +36,7 @@ Format 1.1 adds a drives field and an extra-table sum. Each descriptor uses
 sixteen each, giving a maximum of 127 (`b95b2a9:format/format.json:2-42`).
 
 The shared format definition is `format/format.json`. The build generates
-ROM offsets in `gen/format.asm` and geometry definitions in `gen/geom.asm`
+ROM offsets in `src/gen/format.asm` and geometry definitions in `src/gen/geom.asm`
 from it (`b95b2a9:tools/build.mjs:79-134`). [Appendix E](appendix-e-container-format.md)
 gives the byte layout and compares host and ROM validation. Mounting must
 read this metadata afresh so a previous mount's cached bytes cannot determine
@@ -226,23 +226,23 @@ header, or DPH. `DPHADR` locates it at `DPHTAB + 16 × drive`
 | 12 | `CSVDUM`, unused because `CKS` is zero |
 | 14 | Allocation-vector pointer set by `ALVINIT`, left intact by `MNDPH` |
 
-Both supported geometries have 64 records per track, no reserved tracks
+The three supported geometries have 64 records per track, no reserved tracks
 and four directory allocation blocks. The remaining parameters determine
 their payload sizes and allocation layout
 (`b95b2a9:format/format.json:46-58`, `b95b2a9:tools/lib/format.mjs:9-40`):
 
-| Parameter | G8M (`DPB1`) | G1M (`DPB2`) |
-| --- | ---: | ---: |
-| Geometry id | 1 | 2 |
-| Payload in SD blocks | 16,384 | 2,048 |
-| Allocation-block size | 4 KiB | 2 KiB |
-| Allocation blocks | 2,048 | 512 |
-| Directory entries | 512 | 256 |
-| Tracks | 1,024 | 128 |
-| `SPT` / `BSH` / `BLM` | 64 / 5 / 31 | 64 / 4 / 15 |
-| `EXM` / `DSM` / `DRM` | 1 / 2047 / 511 | 0 / 511 / 255 |
-| `AL0` / `AL1` | `F0h` / 0 | `F0h` / 0 |
-| `CKS` / `OFF` | 0 / 0 | 0 / 0 |
+| Parameter | G8M (`DPB1`) | G1M (`DPB2`) | G2M (`DPB3`) |
+| --- | ---: | ---: | ---: |
+| Geometry id | 1 | 2 | 3 |
+| Payload in SD blocks | 16,384 | 2,048 | 4,096 |
+| Allocation-block size | 4 KiB | 2 KiB | 4 KiB |
+| Allocation blocks | 2,048 | 512 | 512 |
+| Directory entries | 512 | 256 | 512 |
+| Tracks | 1,024 | 128 | 256 |
+| `SPT` / `BSH` / `BLM` | 64 / 5 / 31 | 64 / 4 / 15 | 64 / 5 / 31 |
+| `EXM` / `DSM` / `DRM` | 1 / 2047 / 511 | 0 / 511 / 255 | 1 / 511 / 511 |
+| `AL0` / `AL1` | `F0h` / 0 | `F0h` / 0 | `F0h` / 0 |
+| `CKS` / `OFF` | 0 / 0 | 0 / 0 | 0 / 0 |
 
 Fixed-media handling leaves `CKS` zero. CP/M uses that check vector to
 detect disk changes on removable floppy drives. Tecos uses the DPH scratch
@@ -303,8 +303,8 @@ read-only error instead.
 
 Directory changes also affect the next allocation-vector rebuild. Marking
 uses the mapped address, regardless of whether the caller supplied type 1.
-The directory occupies the first thirty-two SD blocks of G8M or sixteen of
-G1M. A write there sets the DPH word at byte offset 4 to 1. It raises the
+The directory occupies the first thirty-two SD blocks of G8M or G2M or
+sixteen of G1M. A write there sets the DPH word at byte offset 4 to 1. It raises the
 word at byte offset 6 to at least
 `(BLKOFF + 1) × 16`. This covers all sixteen directory entries in the block.
 The next warm reset schedules a changed logged-in drive for rebuilding
@@ -495,8 +495,8 @@ Validation precedes an assignment change. Mount rejects drives past D,
 indices past the table, volumes already mounted and payloads too large for
 the drive's allocation-vector slot. Mounting a volume on its existing drive
 also counts as already mounted. Descriptor reads can fail. Payloads of
-4,096 SD blocks or more require a 256-byte slot. Smaller payloads require
-at least 64 bytes, giving the G8M and G1M requirements respectively
+16,384 SD blocks or more require a 256-byte slot. Smaller payloads require
+at least 64 bytes, giving the G8M and the G1M or G2M requirements respectively
 (`b95b2a9:src/volsvc.asm:211-265`, `b95b2a9:src/volsvc.asm:426-460`). Unmount rejects A and
 numbers past D. Describe rejects an invalid index or failed table read
 (`b95b2a9:src/volsvc.asm:182-198`, `b95b2a9:src/volsvc.asm:275-282`).
@@ -545,8 +545,9 @@ or failed reselection reloads the card defaults through boot mounting
 `b95b2a9:src/volsvc.asm:231-244`).
 
 The starter card reserves room for runtime changes. Its format 1.1 header
-has drives = 4, causing cold boot to allocate four 256-byte slots. Any
-starter volume therefore fits any drive (`57a8c38:src/boot.asm:525-633`). In this
+has drives = 4, causing cold boot to allocate four slots sized for the
+card's largest geometry. Every starter volume is G2M, so each slot is 64
+bytes and any starter volume fits any drive (`57a8c38:src/boot.asm:525-633`). In this
 capture, service 11 supplies the descriptor list for `CD ?`. Service 9
 mounts GAMES on the empty D for `CD D:GAMES`. `CD C:WORK` fails because WORK
 is already mounted on B (`57a8c38:drivers/shellcd.asm:99-117`):
@@ -577,8 +578,9 @@ WORK is on B:
 A:SYSTEM>
 ```
 
-Reserving those slots reduces program memory. Four slots use 1,024 bytes,
-compared with 320 for G1M on A and G8M on B. The starter TPA is therefore
-46,536 bytes, 704 below the two-volume card's 47,240. Format 1.0 reserves
+Reserving those slots reduces program memory. The four 64-byte slots use
+256 bytes. A G8M volume anywhere on such a card would make every slot 256
+bytes, 1,024 in all. The starter TPA before any service loads is
+47,152 bytes, `0100h`–`B92Fh`. Format 1.0 reserves
 slots only for drives mounted at cold boot. Later mounts must fit those
 slots, so a G8M payload cannot replace a G1M-sized slot.

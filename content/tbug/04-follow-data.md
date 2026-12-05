@@ -76,7 +76,7 @@ Tap `Fn+8` once more for `INC HL`. `HL` moves on to `010Bh`, but Memory stays at
 
 `B`, `D`, `H`, `X` and `Y` in Memory each jump to the byte at the saved `BC`, `DE`, `HL`, `IX` or `IY`. Press the key again after a step to jump to the register's new value.
 
-![A on HL opens Memory at 010Ah. After INC HL, Memory stays at 010Ah until H moves it to 010Bh. Editing is restricted to program memory between 0100h and the lowest resident service.](/images/tbug/memory-follow.svg)
+![A on HL opens Memory at 010Ah. After INC HL, Memory stays at 010Ah until H moves it to 010Bh. Editing in Memory is restricted to program memory from 0100h up to 128 bytes below the lowest resident service.](/images/tbug/memory-follow.svg)
 
 Now finish the loop in one move using the one-shot run from Chapter 3. Press `C` to jump to Code, scroll `>` down to `0109 RET` and press `Fn+5`. The remaining three passes run at full speed and halt before `RET`.
 
@@ -114,12 +114,12 @@ Scrolling stops cleanly at `0000h` and `FFFFh`.
 
 Inspecting state shows what went wrong. Changing state live lets you test a fix on the spot without leaving TBUG to rebuild.
 
-In **Registers**, highlight any pair with the arrows and press `E` or `Enter`. TBUG asks for the value, as `Set HL:` for `HL`. Type the new hexadecimal value and hit `Enter` (`Esc` cancels). You can force a loop counter down to `1` to watch the last pass, flip a flag in `AF` to force a branch or aim `HL` at a test buffer.
+In **Registers**, highlight any pair with the arrows and press `E` or `Enter`. The `>` after the pair's name becomes `*`, and the hexadecimal digits you type replace its value in place. Hit `Enter` to keep it (`Esc` cancels). You can force a loop counter down to `1` to watch the last pass, flip a flag in `AF` to force a branch or aim `HL` at a test buffer.
 
 In **Memory**, put `>` on a byte and press `E` or `Enter`. The `>` before the byte becomes `*`, edit mode, so hex keys write bytes instead of running commands. After the first digit, TBUG shows the half-typed byte with an underscore, like `3_`. Type the second digit and TBUG writes the byte immediately and steps the cursor to the next address, with no `Enter` needed between bytes. Typing `3E2AC9` writes three consecutive bytes and leaves `>` on the fourth.
 
 `Enter` or `Esc` leaves edit mode. `Esc` drops any unfinished first digit, and every completed byte you wrote is kept.
 
-One safety fence guards edit mode: TBUG only writes inside program memory, from `0100h` up to the lowest resident service. Page zero (`0000h–00FFh`), TBUG itself and ROM are off limits. Trying to write there prints `Not writable` or `End of range` and leaves the byte alone so a stray hex digit cannot knock the debugger out from under you.
+One safety fence guards edit mode: TBUG only writes inside program memory, from `0100h` up to the 128 bytes it keeps for the program's stack just below the lowest resident service. Page zero (`0000h–00FFh`), that stack space, TBUG itself and ROM are off limits; Stack's `Enter` can still edit the words on the stack. Trying to write there prints `Not writable` or `End of range` and leaves the byte alone so a stray hex digit cannot knock the debugger out from under you.
 
 _Checked against Tecos `2d2696d` with TBUG `04ceb4c`, on the starter card in the emulated TEC-1G, 1 December 2026._

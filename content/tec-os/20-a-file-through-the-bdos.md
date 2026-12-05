@@ -65,7 +65,7 @@ entry stores the user number where the FCB stores its drive. Allocation
 maps contain sixteen one-byte numbers for volumes of at most 256 blocks
 or eight two-byte numbers for larger volumes. `FCBLOCK` and `BLOCKIDX`
 select the width from the high byte of `DSM`, the last block number
-(`b95b2a9:src/cpm/bdosrec.asm:462-472`, `b95b2a9:src/cpm/bdosrec.asm:528-546`). Both Tecos
+(`b95b2a9:src/cpm/bdosrec.asm:462-472`, `b95b2a9:src/cpm/bdosrec.asm:528-546`). All three Tecos
 geometries exceed 256 blocks and therefore use eight two-byte numbers.
 
 Larger files require extents because an entry has limited map space.
@@ -73,21 +73,21 @@ A logical extent contains 128 records, or 16 KiB. An entry holds as many
 extents as its allocation map permits. The disk parameter block, or DPB,
 supplies the geometry for this calculation (`b95b2a9:format/format.json:46-58`):
 
-| Field | G1M | G8M | Meaning |
-| --- | ---: | ---: | --- |
-| `SPT` | 64 | 64 | records a track |
-| `BSH` | 4 | 5 | records a block, as a power of 2 |
-| `BLM` | 15 | 31 | records a block, less 1 |
-| `EXM` | 0 | 1 | extents an entry holds, less 1 |
-| `DSM` | 511 | 2,047 | the last block's number |
-| `DRM` | 255 | 511 | the last directory entry's number |
-| `AL0`, `AL1` | `F0h`, 0 | `F0h`, 0 | the directory's blocks, a bit each |
-| `CKS` | 0 | 0 | the check vector's length |
-| `OFF` | 0 | 0 | reserved tracks |
+| Field | G1M | G8M | G2M | Meaning |
+| --- | ---: | ---: | ---: | --- |
+| `SPT` | 64 | 64 | 64 | records a track |
+| `BSH` | 4 | 5 | 5 | records a block, as a power of 2 |
+| `BLM` | 15 | 31 | 31 | records a block, less 1 |
+| `EXM` | 0 | 1 | 1 | extents an entry holds, less 1 |
+| `DSM` | 511 | 2,047 | 511 | the last block's number |
+| `DRM` | 255 | 511 | 511 | the last directory entry's number |
+| `AL0`, `AL1` | `F0h`, 0 | `F0h`, 0 | `F0h`, 0 | the directory's blocks, a bit each |
+| `CKS` | 0 | 0 | 0 | the check vector's length |
+| `OFF` | 0 | 0 | 0 | reserved tracks |
 
-The same eight map cells describe different amounts of data on the two
-geometries. G1M's 2 KiB blocks give 16 KiB, an extent per entry. G8M's
-4 KiB blocks give 32 KiB, two extents per entry and `EXM` = 1.
+The same eight map cells describe different amounts of data on these
+geometries. G1M's 2 KiB blocks give 16 KiB, an extent per entry. The 4 KiB
+blocks of G8M and G2M give 32 KiB, two extents per entry and `EXM` = 1.
 
 ### Directory searches
 
@@ -497,7 +497,7 @@ vectors. ROM residence also relocates hooks to the writable RAM BIOS table
 from Chapter 11 rather than patched BDOS instructions.
 
 Appendix A lists the CP/M 3 extensions, unsupported returns and console
-differences. Chapter 17 explains console mechanisms. Both disk geometries
+differences. Chapter 17 explains console mechanisms. All three disk geometries
 have `CKS` = 0, so no directory check vector detects a card changed during
 use (`b95b2a9:format/format.json:51`, `b95b2a9:format/format.json:58`). Before changing a
 card on the PC, it must be preserved and removed through Chapter 6's

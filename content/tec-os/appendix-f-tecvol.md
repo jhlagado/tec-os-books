@@ -93,7 +93,7 @@ one descriptor in the given order:
 
 | Part of `GEOMETRY:LABEL:DRIVE[:ro]` | Meaning |
 | --- | --- |
-| `GEOMETRY` | `G1M` or `G8M` |
+| `GEOMETRY` | `G1M`, `G2M` or `G8M` |
 | `LABEL` | Capitalised and limited to 11 characters. The resulting labels must differ |
 | `DRIVE` | A–D or empty for a volume on no drive |
 | `:ro` | Read-only volume |
@@ -338,9 +338,8 @@ are applied after the files are written (`b95b2a9:tools/tecvol.mjs:90-99`,
 `b95b2a9:tools/lib/recipe.mjs:14-44`). The web page uses the same recipe function
 for New starter card.
 
-The retained recovery-baseline `npm run media` rebuild prepares
-`dist/starter.recipe.json` and its image. That historical recipe, at revision
-14, is the only one for this rebuild: the web page builds
+`npm run media` prepares `dist/starter.recipe.json` and its image. That
+recipe, at revision 36, is the only one for this build: the web page builds
 the same card, and media removes a `dist/page.recipe.json` left by an older
 build (`57a8c38:tools/media.mjs:233-257`, `278-281`). Chapter 27
 describes that preparation. The rebuild produced these matching hashes:
@@ -359,7 +358,7 @@ a975c6a05f78c0c27bce15b6dd7273adbac018f2d7e0276075e2ab68daf5acac  dist/starter.i
 The same recipe and matching inputs produce the same image bytes.
 Placement, fill bytes and file contents are fixed, so the PC's clock does
 not affect construction. The printed hashes identify the result for this
-recipe at `57a8c38`.
+recipe at `faabc28`.
 
 ## install
 

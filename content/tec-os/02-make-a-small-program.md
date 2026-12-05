@@ -86,7 +86,7 @@ instruction or directive. This first rejected build creates no BANNER.COM. TED r
 `unknown instruction or directive` in place of the usual file position.
 
 Left clears the message and moves the cursor to the end of the preceding
-line. The status now reads `L13 C38`. Down moves to the end of `BROKEN` at
+line. The status now reads `L13 C37`. Down moves to the end of `BROKEN` at
 `L14 C7`. `^Y` deletes the cursor's whole line, and the cursor is at
 `L14 C1`, the end of the file. The source is now the complete listing above.
 

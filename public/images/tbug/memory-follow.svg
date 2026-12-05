@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="354" viewBox="0 0 720 354" role="img" aria-labelledby="figTitle figDesc">
   <title id="figTitle">Moving Memory to HL across the FILL.COM buffer</title>
-  <desc id="figDesc">In FILL.COM, A on HL in Registers opens Memory at 010Ah, marked FIX. LD (HL),B writes 04h there. INC HL advances HL to 010Bh while Memory stays at 010Ah, until H moves it to 010Bh. Editing with E or Enter writes only from 0100h up to the lowest resident service.</desc>
+  <desc id="figDesc">In FILL.COM, A on HL in Registers opens Memory at 010Ah, marked FIX. LD (HL),B writes 04h there. INC HL advances HL to 010Bh while Memory stays at 010Ah, until H moves it to 010Bh. Editing with E or Enter in Memory writes only from 0100h up to 128 bytes below the lowest resident service.</desc>
   <defs>
     <style>
       :root {
@@ -100,8 +100,8 @@
   <text class="ns" x="599" y="228" text-anchor="middle" xml:space="preserve">TBUG / ROM</text>
   <text class="dim" x="599" y="248" text-anchor="middle" xml:space="preserve">Protected</text>
   <rect class="bxs" x="162" y="202" width="356" height="62" rx="0"/>
-  <text class="nb on-sig" x="340" y="228" text-anchor="middle" xml:space="preserve">Writable (0100h to lowest service)</text>
-  <text class="ns" x="340" y="248" text-anchor="middle" xml:space="preserve">Program code, data and stack · EDT mode</text>
+  <text class="nb on-sig" x="340" y="228" text-anchor="middle" xml:space="preserve">Writable (0100h to service − 128)</text>
+  <text class="ns" x="340" y="248" text-anchor="middle" xml:space="preserve">Code and data; Stack edits the stack</text>
   <text class="dimn" x="40" y="298" text-anchor="start" xml:space="preserve">Memory never follows a register: A, G, P or B, D, H, X, Y moves it once.</text>
   <text class="dimn" x="40" y="320" text-anchor="start" xml:space="preserve">Editing refuses addresses below 0100h or inside resident services so TBUG stays intact.</text>
 </svg>

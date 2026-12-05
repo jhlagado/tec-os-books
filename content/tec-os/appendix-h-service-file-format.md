@@ -52,10 +52,10 @@ load. A name has no content check.
 | 0 | 1 | The letter `D`, `44h` | Offsets 0 and 1 together are the word `0444h` (`b95b2a9:src/loader.asm:146-149`) |
 | 1 | 1 | The format, 4 | See offset 0 |
 | 2 | 1 | The number of dependencies | The entries, 9 bytes each after the image, end within the records read (`b95b2a9:src/loader.asm:200-223`) |
-| 3 | 1 | Flags: bit 0 removable. Bits 1 to 7 claim `RST 1` to `RST 7` | No claimed vector holds a `JP` already (`b95b2a9:src/loader.asm:308-329`) |
+| 3 | 1 | Flags: bit 0 removable. Bit 7 claims `RST 7`. Bits 1 to 6 must be 0 | A claim of `RST 1` to `RST 6` is refused, and an `RST 7` claim is refused while `0038h` holds a `JP` already (`b95b2a9:src/loader.asm:308-329`) |
 | 4 | 2 | `REMOVE`, from the header's start | From 25 to below the size at offset 6 (`b95b2a9:src/loader.asm:166-168`, `b95b2a9:src/loader.asm:627-634`) |
 | 6 | 2 | The size of the header and image | The header and image end within the records read (`b95b2a9:src/loader.asm:153-156`, `b95b2a9:src/loader.asm:609-617`) |
-| 8 | 2 | Extra memory after the image, not cleared | The pages for the image and the extra memory start at a page from `80h` up and below the page containing the top of the transient program area (TPA) (`b95b2a9:src/loader.asm:185-195`) |
+| 8 | 2 | Extra memory after the image, not cleared | The pages for the image and the extra memory start at a page from `7Ah` up and below the page containing the top of the transient program area (TPA) (`b95b2a9:src/loader.asm:185-195`) |
 | 10 | 2 | The size of the relocation data | The data ends within the records read (`b95b2a9:src/loader.asm:225-229`) |
 | 12 | 3 | Stack bytes added: BDOS, BIOS, CCP | Each is at most the room left on that stack, `SVCLIM`'s figure less what the services in have taken (`b95b2a9:src/loader.asm:230-258`) |
 | 15 | 2 | `INIT`, from the header's start | As `REMOVE` (`b95b2a9:src/loader.asm:160-162`) |
@@ -103,7 +103,7 @@ or one below the minimum version rejects the load
 ## The execution record
 
 A service can carry an application that Tecos enters,
-as `MON3.SVC` and `SHELL.SVC` do. Its image then starts with a 16-byte
+as `SHELL.SVC` does. Its image then starts with a 16-byte
 *execution record*, at file offset 25, directly after the header
 (`b95b2a9:docs/services.md:133-144`):
 
@@ -111,7 +111,7 @@ as `MON3.SVC` and `SHELL.SVC` do. Its image then starts with a 16-byte
 | --- | --- | --- |
 | 0 | 2 | `"EX"`, `45h 58h` |
 | 2 | 1 | The record's version, 1 |
-| 3 | 1 | Bit 0: ready, set by INIT last and cleared by REMOVE first. Bit 1: enter on install, set in the file. Bits 2 to 7: 0 |
+| 3 | 1 | Bit 0: ready, set by INIT last and cleared by REMOVE first. Bit 1: enter on install, set in the file. Bit 2: remove at the next warm boot, 0 in the file and set by the service at run time. Bits 3 to 7: 0 |
 | 4 | 2 | The entry, an offset from the header's start, as INIT and REMOVE are |
 | 6 | 8 | The name the service was installed by, written by INIT |
 | 14 | 2 | The service's own version, for its own use |
@@ -131,7 +131,7 @@ entry's command tail (`b95b2a9:docs/services.md:83-90`,
 `b95b2a9:docs/services.md:111-131`, `b95b2a9:src/loader.asm:734-783`). The
 entry receives A = `FFh` for a line of `STARTUP.CMD` and 0 otherwise, with
 HL its own address and page zero prepared as for a `.COM`. It returns with
-a warm boot, which leaves the service installed
+a warm boot, which leaves the service installed unless it set state bit 2
 (`b95b2a9:docs/services.md:165-181`). The shell's record is
 `DB "EX",1`, then the state byte 2, then the entry offset 41 and the name
 field (`b95b2a9:drivers/shell.asm:45-55`).

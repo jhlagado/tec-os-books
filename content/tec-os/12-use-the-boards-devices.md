@@ -130,7 +130,7 @@ in `FILEREC.INC` instead. Call 27, `TN_LSAV`, added at 6.3, saves and
 restores the character LCD for a debugger (`c8683f8:src/abi.inc`).
 
 Hardware calls run on the caller's stack. VIDEO's bound is the largest at 12
-bytes below the CALL return address. That fits Chapter 11's inherited 30-byte
+bytes below the CALL return address. That fits Chapter 11's inherited 46-byte
 allowance if the caller's nesting and saves leave enough room. Appendix B
 lists every bound. These figures are documented bounds rather than newly
 measured peaks.
@@ -371,7 +371,7 @@ gave device bits `05h`, columns `15h` and rows `08h`, or 21 by 8.
 
 Use INFO's returned dimensions for screen layout. Both are zero for serial
 because Tecos cannot read the remote terminal's size. A program may then
-assume 80 by 24 as the shell's pager does. Read the dimensions again
+assume 80 by 24 as the ROM's pager does. Read the dimensions again
 after changing consoles. `CON UC1` selects the graphics LCD and changes them
 to 21 by 8.
 

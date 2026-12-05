@@ -230,7 +230,7 @@ back to serial (`b95b2a9:host/machine.mjs:385-402`, `b95b2a9:host/machine.mjs:48
 This pacing differs from a physical terminal sending characters as typed.
 
 Capture accepts command lines, control-key notation and `@key`, `@press`,
-`@start`, `@run` and `@reset`. Source defines each wait and cycle bound.
+`@start`, `@run`, `@reset`, `@fn` and `@arrow`. Source defines each wait and cycle bound.
 It prints the starting card's SHA-256 to stderr, identifying input bytes
 rather than the card after execution (`b95b2a9:tools/capture.mjs:5-39`,
 `b95b2a9:tools/capture.mjs:67-73`, `b95b2a9:tools/capture.mjs:98-132`). A reproducible
@@ -305,7 +305,7 @@ Three
 A:SYSTEM>
 ```
 
-Shell source defines the dimensions and stop paths
+The CCP's pager in ROM source defines the dimensions and stop paths
 (`57a8c38:drivers/shellio.asm:345-374`, `57a8c38:drivers/shellio.asm:450-502`). These
 screens establish the model result rather than a physical GLCD display.
 

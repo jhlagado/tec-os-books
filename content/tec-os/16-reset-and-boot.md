@@ -74,8 +74,7 @@ COLD orders the work accordingly (`b95b2a9:src/boot.asm:35-115`):
    (`b95b2a9:src/boot.asm:61-66`).
 6. `CONINIT` starts serial input/output, reads the Matrix switch and probes
    the PICO9918. A responding PICO9918 with that switch on becomes the
-   40-column console. Otherwise serial remains selected. `RTCHAS` probes
-   the clock and records its presence.
+   40-column console. Otherwise serial remains selected.
    The banner goes to the selected console (`b95b2a9:src/boot.asm:68-76`,
    `b95b2a9:src/console.asm:34-45`, `b95b2a9:src/video.asm:18-24`, `b95b2a9:src/pico.asm:53-67`).
 7. `MEMINIT` clears EXPAND 1 and marks every cache line empty before
@@ -130,7 +129,7 @@ validation rereads required table blocks from the card even if cached
 ## RAM before the workspace
 
 The resident workspace and stacks require `8000h–BFFFh`, with cache storage in
-the other bank. History uses shell pages rather than either fixed bank area
+the other bank. The prompt's history ring is part of that workspace
 (`b95b2a9:docs/shell.md:23-31`). RAMCHK must establish both bank views before console
 initialisation while still using the fixed-RAM stack (`b95b2a9:src/boot.asm:424-444`,
 `b95b2a9:src/layout.asm:95`).
@@ -176,11 +175,12 @@ RSLCAP accepts the old layout only under these conditions:
 - `0005h` contains a `JP` opcode.
 - The word in `STUBAD` points to three bytes containing `JP BENTRY`,
   where `BENTRY` is this ROM's BDOS entry.
-- The word at `0006h` is at least `8000h`. It equals `STUBAD` or names
-  a page boundary no higher than `STUBAD`'s page
+- The word at `0006h` is at least `7A00h`, the lowest service page. It
+  equals `STUBAD` or names a page boundary no higher than `STUBAD`'s page
+
   (`b95b2a9:src/boot.asm:171-216`).
 
-The `8000h` floor is tested before STUBAD comparison. The page-boundary
+The `7A00h` floor is tested before STUBAD comparison. The page-boundary
 alternative permits a resident service's lower entry word. PZTOP is not
 compared because it may still hold the previous committed ceiling during INIT.
 A reset after a hung INIT can therefore be recognised. Matching depends on
@@ -241,7 +241,7 @@ A:SYSTEM>
 
 Only volume assignments survive that recognised reset. Cold boot clears page
 zero, workspace and EXPAND 1. It discards loaded services, registry, open-file
-state and cache data. The discarded shell pages contain its history too.
+state and cache data. The workspace clear empties the history ring too.
 Startup then installs it again as the capture shows. Console selection is
 repeated from PICO detection and the Matrix switch (`57a8c38:src/boot.asm:52-77`,
 `57a8c38:src/boot.asm:235-252`).
@@ -261,14 +261,15 @@ JP BENTRY at the stub. Cold and warm paths share this operation. It preserves
 IOBYTE at `0003h` and the drive at `0004h` (`b95b2a9:src/boot.asm:114-148`,
 `b95b2a9:src/boot.asm:297-319`).
 
-PZSWP then sweeps restart slots at `0008h–003Fh`. A JP survives only above
-PZTOP in resident memory or ROM. Its three bytes remain while the other five
-are cleared. Every other slot receives seven zeros and RET, making an RST
-return without changing interrupt state (`b95b2a9:src/boot.asm:336-376`).
+PZSWP then sweeps restart slots at `0008h–003Fh`. RST 1–6 each receive seven
+zeros and RET whatever they hold, making an RST return without changing
+interrupt state. At `0038h` a JP survives only above PZTOP in resident memory
+or ROM. Its three bytes remain while the other five are cleared (`b95b2a9:src/boot.asm:336-376`).
 
 A target equal to PZTOP, the first byte of the lowest service or bare stub, is
-cleared. PZTOP plus one survives. At `0038h` the default is instead EI, RETI
-and zeros. A preserved JP bypasses that default for both mode-1 interrupts and
+cleared. PZTOP plus one survives. Otherwise `0038h` receives EI, RETI and
+zeros.
+ A preserved JP bypasses that default for both mode-1 interrupts and
 explicit `RST 38h` (`b95b2a9:src/boot.asm:353-386`).
 
 Program vectors into the TPA therefore expire on exit. Removal raises the

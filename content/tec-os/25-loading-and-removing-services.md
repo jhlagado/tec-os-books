@@ -47,19 +47,19 @@ Programs must read the full word rather than assume a page boundary.
 
 The first service is allocated below the stub's page. This also removes
 the gap between that page boundary and the stub from the TPA. On
-the starter card, vectors begin at `B6CBh` and the stub at `B6C8h`. A first
-one-page service such as Chapter 14's COUNT costs 456 bytes: 256 for the page
-and 200 for the alignment gap. Later services cost whole pages without another
+the starter card, vectors begin at `B933h` and the stub at `B930h`. A first
+one-page service such as Chapter 14's COUNT costs 304 bytes: 256 for the page
+and 48 for the alignment gap. Later services cost whole pages without another
 alignment gap. With `GLCD.SVC` as the first service and a possible second
 one, the layout is:
 
 | Addresses | What is there |
 | --- | --- |
-| `B6CBh` up | The allocation vectors, then the resident workspace |
-| `B6C8h–B6CAh` | The stub, `JP BENTRY`, the top with no service in |
-| `B600h–B6C7h` | 200 bytes no service can use |
-| `B300h–B5FFh` | `GLCD.SVC`, three pages. `B300h` holds `JP BENTRY` |
-| `B200h–B2FFh` | A second service of one page. `B200h` would hold `JP BENTRY` |
+| `B933h` up | The allocation vectors, then the resident workspace |
+| `B930h–B932h` | The stub, `JP BENTRY`, the top with no service in |
+| `B900h–B92Fh` | 48 bytes no service can use |
+| `B500h–B8FFh` | `GLCD.SVC`, four pages. `B500h` holds `JP BENTRY` |
+| `B400h–B4FFh` | A second service of one page. `B400h` would hold `JP BENTRY` |
 | `0100h` up | The TPA, its top at the word in `0006h` |
 
 Moving the file also changes the header's role. Its 25 bytes first
@@ -126,7 +126,10 @@ The two writers fill different header fields, as Appendix H specifies
 ## Installation before commit
 
 Installation begins through the ordinary program reader. Type SVC reaches
-`SVCGO`, which calls `LOADCOM` into `DF`, `0100h`, then `SVCLOAD`.
+`SVCRUN` and, when no installed service is to be entered, `SVCGO`. That
+calls `FINDCOM`, which reads the file with `LOADCOM` into `DF`, `0100h`,
+from the named or current drive and then from A for a name without a
+drive, then `SVCLOAD`.
 `LOADTOP` records the exclusive end of loaded records rather than the
 file's independent byte length (`b95b2a9:src/loader.asm:896-906`,
 `b95b2a9:src/cpm/ccp.asm:671-707`). [Chapter 21](21-from-prompt-to-program.md#program-lookup-and-capacity)
@@ -158,9 +161,9 @@ REMOVE offsets to lie from byte 25 through the last image byte
 The loader adds the requested extra memory to the header/image size,
 subtracts one and takes the high byte as the page count minus one. It
 subtracts that count from the page below `PZTOP`. Overflow, borrow or a
-base below `8000h` rejects the load. The resulting page is stored in
-`SLDL` as the relocation delta (`b95b2a9:src/loader.asm:183-195`). With no other service, COUNT's 100 bytes below `B6C8h`
-select page `B5h`.
+base below `SVCFLOOR`, `7A00h`, rejects the load. The resulting page is stored in
+`SLDL` as the relocation delta (`b95b2a9:src/loader.asm:183-195`). With no other service, COUNT's 100 bytes below `B930h`
+select page `B8h`.
 
 ### 2. Dependencies
 
@@ -182,7 +185,7 @@ with the remaining amounts (`b95b2a9:src/loader.asm:225-258`).
 
 The order is BDOS, BIOS and CCP. For COUNT loaded first, the limits 8, 12
 and 6 less its declarations of 2 each leave `06h`, `0Ah` and `04h` at
-`B50Ch`. The loader stores those remaining values in the resident
+`B80Ch`. The loader stores those remaining values in the resident
 header instead of maintaining another total.
 
 ### 4. Fixups in the loaded file
@@ -194,10 +197,10 @@ is 255. A 255 skips the patch while other bytes add `SLDL` to the byte addressed
 by HL. A rejected list can leave the loaded file partly relocated
 (`b95b2a9:src/loader.asm:260-299`).
 
-In `GLCD.SVC` the driver table begins with `00F2h`, `014Dh` and `0152h`.
-Installation at `B300h` changes them to `B3F2h`, `B44Dh` and `B452h` at
-`B319h`. Its 767 header/image bytes occupy three pages. With the 200-byte
-alignment gap, the TPA falls from 46,536 to 45,568 bytes. SERVICES, the shell's command, counts whole reserved pages, including unused
+In `GLCD.SVC` the driver table begins with `00FDh`, `011Ch` and `0121h`.
+Installation at `B500h` changes them to `B5FDh`, `B61Ch` and `B621h` at
+`B519h`. Its 777 header/image bytes occupy four pages. With the 48-byte
+alignment gap, the TPA falls from 47,152 to 46,080 bytes. SERVICES, the shell's command, counts whole reserved pages, including unused
 bytes in the final page (`57a8c38:drivers/shellcmd.asm:15-50`).
 
 The PICO-plus-GLCD startup case has another outcome. With CRT already
@@ -225,10 +228,10 @@ path: the active PICO console remains selected (`b95b2a9:src/loader.asm:901-922`
 
 ### 5. Restart claims and the resident move
 
-Bits 1 to 7 of the flags claim RST 1 through RST 7. Before moving the
-image, `SVCMOV` reads the first byte of every claimed slot at `0008h`
-through `0038h`. An existing JP rejects the load with carry and `SVCRC`
-zero (`b95b2a9:src/loader.asm:306-326`).
+Bit 7 of the flags claims RST 7, the only restart a service may claim.
+Before moving the image, `SVCMOV` rejects a claim of RST 1 to 6, bits 1 to
+6, and reads the first byte of `0038h` for an RST 7 claim. An existing JP
+there rejects the load with carry and `SVCRC` zero (`b95b2a9:src/loader.asm:306-326`).
 
 The resident move preserves enough state to reverse later publication.
 After saving size, the loader copies old `REGHEAD` and `SVCHEAD` into
@@ -366,8 +369,8 @@ cycle cannot keep this current loop running indefinitely
 (`b95b2a9:src/loader.asm:380-395`).
 The client-cycle test exercises FIND and LIST, not a load (`b95b2a9:test/svc.test.mjs:763-771`).
 
-There is no numbered operation to remove a record. Number 17 is beyond the
-last, 16, the shell hook, and returns carry from dispatch. Proposed records become visible only after `SVCLK`
+There is no numbered operation to remove a record. Numbers from 28,
+`TN_COUNT`, are beyond the last, 27, and return carry from dispatch. Proposed records become visible only after `SVCLK`
 so INIT cannot find its own newly proposed record through FIND
 (`b95b2a9:src/services.asm:33-49`, `b95b2a9:src/loader.asm:482-497`). Tests cover
 both boundaries (`b95b2a9:test/svc.test.mjs:535-540`,
@@ -447,25 +450,27 @@ meaning of the patched byte. The PC helper separately rejects header
 fixups and nonrelocatable differences (`b95b2a9:src/loader.asm:269-299`,
 `b95b2a9:tools/lib/svc.mjs:66-74`).
 
-`PZSWP` preserves a restart slot only when it holds JP to an address
-strictly above `PZTOP`. Other slots receive their defaults. After removal
-or rollback, a jump into freed pages fails that comparison. At `0038h`
-the EI/RETI default is installed only when no qualifying jump remains
+`PZSWP` resets RST 1 to 6 to seven zeros and RET every time. It preserves
+the slot at `0038h` only when it holds JP to an address strictly above
+`PZTOP`. After removal or rollback, a jump into freed pages fails that
+comparison. At `0038h` the EI/RETI default is installed only when no
+qualifying jump remains
 (`b95b2a9:src/boot.asm:336-386`). Cold reset clears the old service vectors too.
 The tests cover removal, failed INIT, warm boot during INIT
 and recognised reset (`b95b2a9:test/svc.test.mjs:1016-1044`,
 `b95b2a9:test/svc.test.mjs:1064-1074`).
 
-Header flags reserve restart slots before INIT can install its jumps.
+Header flags reserve RST 7's slot before INIT can install its jump.
 The claim check reads only the first byte. Even a JP into ROM from a
-finished program blocks the slot until reset or explicit repair. Claimed
-slots are cleared before the sweep regardless of their current target
+finished program blocks the slot until reset or explicit repair. A claimed
+slot is cleared before the sweep regardless of its current target
 (`b95b2a9:src/loader.asm:306-326`, `b95b2a9:src/loader.asm:525-540`). Tests cover
 a second claim and clearing a claimed slot whose target was elsewhere
 (`b95b2a9:test/svc.test.mjs:1004-1014`, `b95b2a9:test/svc.test.mjs:1031-1052`).
 
 Unclaimed vectors remain the service's cleanup responsibility. A jump
-to retained memory can pass the sweep without any header ownership claim.
+at `0038h` to retained memory can pass the sweep without any header
+ownership claim.
 REMOVE must restore it. Failed INIT never invokes REMOVE, so INIT must
 undo changes and disable every interrupt source it enabled. Warm boot
 inside INIT can leave such a source active. With a default EI/RETI slot,
@@ -480,10 +485,10 @@ loader adds declarations rather than measuring callbacks.
 
 GLCD declares 2, 0 and 6 bytes, taking the whole CCP
 allowance (`b95b2a9:drivers/glcd.asm:31-35`). COUNT's additional 2 then cannot
-fit. `SHELL.SVC` declares 6, 0 and 0, so after the starter card's startup
-the shell and GLCD have spent the BDOS allowance as well
+fit. `SHELL.SVC` declares none, since its `LINE` moves at once to the
+shell's own stack and the ROM keeps the pager and history
 (`b95b2a9:drivers/shell.asm:39-41`). With PICO active the startup GLCD installation
-fails quietly, leaving 2 BDOS bytes and the whole CCP allowance for COUNT. The ROM PICO console is part of the base,
+fails quietly, leaving the whole allowance for COUNT. The ROM PICO console is part of the base,
 not another loaded service.
 The stack-watch test declares 2 while using 6 and still
 loads: the arithmetic check cannot detect the understated use

@@ -65,9 +65,9 @@ Four Z80 instructions just ran in a fraction of a millisecond. `LD DE,MSG` point
 
 ## Resident memory and the LCD
 
-Ordinary `.COM` programs load at `0100h` and grow upwards into free RAM. Resident services load from the top down, right below the Tecos ROM at `C000h`, and lower the address stored at `0006h` so transient programs stay underneath them.
+Ordinary `.COM` programs load at `0100h` and grow upwards into free RAM. Resident services load from the top down, below Tecos's own workspace under the ROM at `C000h`, and lower the address stored at `0006h` so transient programs stay underneath them.
 
-On the starter card, `SHELL.SVC` is already loaded at boot. TBUG fits beside it: TBUG takes 33 pages of 256 bytes, about 8 KiB, and the shell 9. If your card loads other services at boot and Tecos answers `TBUG?`, unload one of them to make room.
+On the starter card, `SHELL.SVC` is already loaded at boot. TBUG fits beside it: TBUG takes 39 pages of 256 bytes, nearly 10 KiB, and the shell 8. If your card loads other services at boot and Tecos answers `TBUG?`, unload one of them to make room.
 
 ![TBUG is loaded at the top of RAM below the ROM and uses only the 20 × 4 character LCD and matrix keyboard while the program keeps the console.](/images/tbug/first-stop.svg)
 

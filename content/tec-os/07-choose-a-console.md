@@ -308,8 +308,10 @@ recover without resetting the machine.
 ## The matrix keyboard
 
 `CRT:` and `UC1:` read the matrix keyboard. `TTY:` and `BAT:` read
-serial instead. Shift and Ctrl work as in the first session. Fn produces
-the same character as the key alone. A modifier alone sends nothing,
+serial instead. Shift and Ctrl work as in the first session. Fn with a
+digit sends a function key, Fn+1 to Fn+9 and Fn+0 giving F1 to F10, and Fn
+with an arrow sends Page Up, Page Down, Home or End. With most other keys Fn
+produces the same character as the key alone. A modifier alone sends nothing,
 as do two ordinary keys held together.
 
 Caps toggles Caps Lock and its CAPS lamp. While it is on, letters are
@@ -317,8 +319,9 @@ capitals regardless of Shift. The `{` key produces `[` and the other
 keys keep their usual behaviour.
 
 The arrow keys send standard ANSI sequences. Programs such as `TED` read them on
-the matrix keyboard too. The keyboard lacks `]`, `}`, `` ` `` and `~`. It also
-has no Delete key. Backspace remains the way to remove the character before the
+the matrix keyboard too. No key alone gives `]`, `}`, `` ` `` or `~`: Fn gives
+`}` with the key after Z, `]` with period, `` ` `` with the quote and `~` with
+backslash. The keyboard has no Delete key. Backspace remains the way to remove the character before the
 cursor. On a serial terminal that has Delete, its command-line effect differs
 from backspace:
 

@@ -45,7 +45,8 @@ calls, terminal features and hardware a program uses.
 The current cooperative housekeeping implementation is qualified at Tecos
 `b95b2a9`: operating-system calls give pending data a bounded chance to reach
 the card, and failed acknowledged data remains available for retry. The
-current source-only starter has fifteen files, including the BASIC Caverns source.
+current starter card has six volumes. SYSTEM, on drive A, has fifteen files,
+and the BASIC volume holds the Caverns source.
 [Chapter 1](01-first-session.md) shows its fresh PICO boot and directory;
 [Chapter 19](19-cache-and-persistence.md#current-retained-data-observation)
 shows what happens when the card refuses a write.

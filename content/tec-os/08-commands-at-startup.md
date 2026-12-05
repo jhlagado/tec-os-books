@@ -260,7 +260,7 @@ Successful preparation places the selected display command after the
 `SHELL.SVC` line. Every
 PICO width has an explicit line: `CON PICO 80`, `CON PICO 40` or `CON PICO 32`.
 The page's default remains 80 columns, selected through that startup line
-after the ROM's 40-column cold start. GLCD selection puts `GLCD.SVC` first.
+after the ROM's 40-column cold start. GLCD selection puts `GLCD.SVC` in that place.
 Other commands are kept. If preparation fails, the page reports the problem
 and boots the card unchanged.
 [Appendix I](appendix-i-web-page.md) gives the exact rewrite and failure rules.
@@ -271,8 +271,8 @@ A program that hangs or resets the board can prevent startup from reaching an
 interactive prompt. With the keypad non-maskable interrupt (NMI) jumper off,
 hold any hex-keypad key from reset until the prompt appears. Tecos samples the
 keypad once just before opening the file and skips startup when a key is down.
-On the host model with the starter card that sample comes about 1.46
-seconds after reset on the web page's board, and about 1.50 seconds on the
+On the host model with the starter card that sample comes about 2.67
+seconds after reset on the web page's board, and about 2.66 seconds on the
 serial board.
 
 The NMI jumper must be off for this bypass. A key press with it fitted
@@ -281,8 +281,8 @@ and can crash the system. [Appendix G](appendix-g-tec-1g.md#the-hex-keypad-and-i
 gives the board requirement.
 
 Skipping startup leaves the ROM prompt with no services installed.
-DIR and TYPE run without pauses. Recall with `^W` is unavailable,
-as are COPY, DEL and SERVICES, until `SHELL.SVC` installs the shell. A started
+DIR and TYPE run without pauses. COPY, DEL and SERVICES are unavailable
+until `SHELL.SVC` installs the shell. A started
 PICO9918 console remains selected. Otherwise output is on serial and
 the 20 × 4 LCD until the GLCD driver loads. Selecting that console
 also enables matrix input if the Matrix switch is on.
@@ -464,7 +464,7 @@ A:SPARE>
 ```
 
 The reset has kept SPARE on A, so its `DIR` lists SPARE's one file and the
-final prompt is the bare `A>`. SYSTEM
+final prompt is `A:SPARE>`. SYSTEM
 is no longer mounted, so its shell and tools cannot be loaded yet.
 The ROM's CD remains available: `CD ?` lists the named directories and
 `CD A:SYSTEM` restores SYSTEM. `SHELL.SVC` then loads the starter's shell.

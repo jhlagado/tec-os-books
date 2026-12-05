@@ -22,19 +22,20 @@ It parses a name then runs a built-in or loads a file. Program execution begins 
 ## The minimal CCP and the shell
 
 Command input and program execution are split between the shell and ROM.
-The ROM CCP handles CD, DIR, TYPE, ERA, REN, CON and UNLOAD through
+The ROM CCP handles CD, DIR, TYPE, ERA, REN, CON, UNLOAD and CLS through
 `KEYTAB`. It can also run `.COM` and `.SVC` files, change drive and read a
 line of `STARTUP.CMD` (`b95b2a9:src/tables.asm:53-78`, `b95b2a9:docs/shell.md:3-5`). The
 cited revision's table also holds SAVE and USER, CP/M 2.2's commands that
 wrote memory pages to a file and selected a user area. Both have since left
 the ROM, and each name is now looked up as a program like any other. The
 starter startup file installs resident `SHELL.SVC` for additional commands.
-Its table includes COPY, DEL, SERVICES, CD, DIR, CLS, ECHO and PAUSE.
+Its table includes COPY, DEL, SERVICES, CD, DIR, ECHO and PAUSE.
 DEL changes its command word to `ERA` before passing the piece to the ROM
 (`b95b2a9:drivers/shell.asm:545-552`, `b95b2a9:drivers/shell.asm:650-667`).
 
 The shell extends the prompt through ROM service 16, `TN_SHELL`. Its table
-supplies four entries: `LINE`, `PAGE`, `HREC` and `HSTORE`
+supplies one entry, `LINE`. Before ABI 5.6 it held four: `LINE`, `PAGE`, `HREC`
+and `HSTORE`. The ROM now keeps the pager and the history itself
 (`b95b2a9:src/abi.inc:226`, `b95b2a9:drivers/shell.asm:61-64`, `b95b2a9:docs/shell.md:280-327`).
 `MAINLOOP` checks the hook at every prompt. With a shell installed, `SHLINE`
 calls `LINE` to print the prompt and supply a zero-ended command piece
@@ -43,9 +44,9 @@ through the ordinary command path.
 
 Without a shell, the ROM prints its prompt. It takes function 47 input
 first, then startup input and finally function 10 keyboard input
-(`b95b2a9:src/cpm/ccp.asm:143-204`, `b95b2a9:src/cpm/ccp.asm:294-340`). The hook also supplies
-paging: TYPE sends every byte and DIR sends row breaks through `PAGE`.
-Without the hook those bytes print directly (`b95b2a9:src/cpm/ccpfile.asm:266-288`,
+(`b95b2a9:src/cpm/ccp.asm:143-204`, `b95b2a9:src/cpm/ccp.asm:294-340`). Paging is the ROM's own,
+with or without a shell: TYPE sends every byte and DIR sends row breaks
+through its pager, which the shell reaches as service 19, `TN_PAGE` (`b95b2a9:src/cpm/ccpfile.asm:266-288`,
 `b95b2a9:docs/shell.md:311-314`). Chapter 22 explains command pieces, Chapter 23
 history and Chapter 26 startup input.
 
@@ -86,7 +87,7 @@ an emptied drive on warm boot, the CCP selects A instead
 Before each prompt, `MAINLOOP` resets its stack and stores the drive
 from function 25 at `0004h`, with a zero user nibble.
 With the shell hook, `LINE` prints the prompt. The bare ROM instead prints
-the drive letter and `>`, giving `A>`
+the drive, its volume label and `>`, giving `A:SYSTEM>`
 (`b95b2a9:src/cpm/ccp.asm:156-190`, `b95b2a9:src/cpm/ccp.asm:352-370`). Ordinary program
 exit retains the drive. An unmounted current drive falls back to A
 and cold reset begins at A.
@@ -103,7 +104,7 @@ history storage and recall.
 With no shell, input has three sources in priority order. A function 47
 line flagged in `CHPOS` is echoed and taken whole. Otherwise `STLINE`
 supplies the one startup line or function 10 reads the keyboard with
-`HFLAG` clear (`b95b2a9:src/cpm/ccp.asm:172-228`).
+`HFLAG` set, so the history works at a bare prompt too (`b95b2a9:src/cpm/ccp.asm:172-228`).
 
 `STFLAG` is `FFh` for startup and zero for typed input. With the shell
 it holds the origin returned by `LINE`. Typed input uses `CMDBUF`, the
@@ -151,21 +152,23 @@ the complete exclusion list, padding rules and accepted command forms.
 `UNAMBIG` checks the stored FCB through `FCBBASE`. It rejects a blank name or
 any question mark in the eleven name/type positions. TYPE, REN and program
 dispatch use that check (`b95b2a9:src/cpm/ccpcmd.asm:581-622`). The shell's COPY has
-its own parser and check, `PARSEFCB` and `UNAMBIG` in
-`b95b2a9:drivers/shellcmd.asm:221-336`.
+its own check, `UNAMBIG`, and reaches the ROM's parser through service 18,
+`TN_PARSE` (`b95b2a9:drivers/shellcmd.asm:221-336`).
 
 Built-in recognition uses the original word at `CMDSTRT`. `KEYTAB` tests
-CD, DIR, TYPE, ERA, REN, CON and UNLOAD. The shell handles COPY,
+CD, DIR, TYPE, ERA, REN, CON, UNLOAD and CLS. The shell handles COPY,
 DEL and SERVICES earlier and passes DEL onward as `ERA`
 (`b95b2a9:src/tables.asm:60-78`, `b95b2a9:drivers/shell.asm:545-552`). `ISCMD` accepts a
 keyword only before space or zero. A drive prefix or type therefore selects
-a program name: `A:DIR` and `DIR.COM` search for `DIR.COM` and fail if it
-is absent (`b95b2a9:src/cpm/ccp.asm:397-422`, `b95b2a9:src/cpm/ccpcmd.asm:689-708`,
+a program name: `A:DIR` searches for `DIR.COM` and then `DIR.SVC`, and
+`DIR.COM` for `DIR.COM` alone, failing if they are absent. The shell also
+tries `DIR.CMD` for `A:DIR` (`b95b2a9:src/cpm/ccp.asm:397-422`, `b95b2a9:src/cpm/ccpcmd.asm:689-708`,
 `b95b2a9:src/tables.asm:53-78`).
 
 A keyword match jumps to its handler. Otherwise the FCB must be
 unambiguous. Type SVC enters `SVCRUN` for service dispatch. A blank type
-selects COM. An exact COM uses the application loader. Other explicit types
+tries COM and then SVC, and a COM file that is found but cannot load stops
+that search. An exact COM uses the application loader. Other explicit types
 reach `BADCMD` before any COM load, so `TAS.TXT` produces `TAS.TXT?`
 (`9428374:src/cpm/ccp.asm`). The shell handles explicit CMD before ROM dispatch.
 During startup, INIT result `TN_ENODV` is a quiet success. Other install
@@ -220,8 +223,8 @@ B:TAS?
 B:WORK>
 ```
 
-Service lookup is narrower. `SVCGO` calls `LOADCOM` directly, searching
-the named or current drive. It does not retry drive A (`b95b2a9:src/cpm/ccp.asm:431-441`, `b95b2a9:src/loader.asm:901-906`).
+Service lookup follows the same rule. `SVCGO` calls `FINDCOM`, searching
+the named or current drive and then A for a name without a drive (`b95b2a9:src/cpm/ccp.asm:431-441`, `b95b2a9:src/loader.asm:901-906`).
 
 After open, loading proceeds through ordinary record reads. `LOADCOM`
 starts at `0100h`. Before every function 20 call, `READSRC` sets DMA with
@@ -477,18 +480,18 @@ three-byte free-record count by eight to print KiB. The default drive stays
 unchanged. With no file listed it prints `0 files` and the free space
 (`b95b2a9:src/cpm/ccpfile.asm:198-255`, `b95b2a9:src/cpm/bdosfn.asm:55-126`).
 
-Paging belongs to the shell hook. `LSTPUT` sends DIR and TYPE output to
-`PAGE` and stops on carry. Without a shell it prints directly and returns
-carry clear, so a bare listing never pauses (`b95b2a9:src/cpm/ccpfile.asm:261-288`).
-`PGRST` takes dimensions from `TN_INFO` or uses serial's 24 rows and 80
-columns, reserving a row for `[more]`.
+Paging belongs to the ROM, in `src/cpm/ccpterm.asm`. TYPE sends its bytes
+and DIR its row breaks to `pgPut`, and both stop on carry, with or without a
+shell (`b95b2a9:src/cpm/ccpfile.asm:261-288`). `pgPut` takes the dimensions
+from `VWID` and `VHGT` or uses serial's 24 rows and 80 columns, reserving a
+row for `[more]`. Each prompt starts a new page.
 
-`PGPUT` resets the column at carriage return, retreats at backspace and
+`pgPut` resets the column at carriage return, retreats at backspace and
 advances tabs to multiples of eight. LF or a printable character beyond
 the final column counts a newline (`b95b2a9:drivers/shellio.asm:345-449`). At a
-pause, function 6 reads without echo. `UNMORE` erases `[more]` with CR,
+pause, function 6 reads without echo. `UnMore` erases `[more]` with CR,
 six spaces and CR. The key mask maps `#` to `^C` and `;` to Esc. `^C`
-and `#` drop the remaining line. Esc, `Q`, `q` and `;` stop only the
+and `#` drop the remaining line by setting `CHPOS` bit 1. Esc, `Q`, `q` and `;` stop only the
 listing. Other keys continue (`b95b2a9:drivers/shellio.asm:450-502`). Chapter 22
 explains why stopping output and cancelling a chain differ.
 
@@ -580,7 +583,9 @@ bytes. After checking both for ambiguity, COPY compares all twelve bytes for
 a self-copy and rejects extra operands before opening either file
 (`b95b2a9:drivers/shellcmd.asm:54-92`, `b95b2a9:drivers/shellcmd.asm:156-212`).
 
-The copy uses DMA at `0080h` and leaves the TPA untouched. It opens the
+The copy uses DMA at `0080h`. COPY, DIR and SERVICES are not resident:
+the shell reads them from the back of its own file into the TPA at `2300h`
+when one of them runs. COPY opens the
 source, erases and makes the destination and transfers records through
 functions 20 and 21. `CCOUNT` accumulates the transferred record total for `PUTHEX` to print
 in hexadecimal. A write error closes the partial destination before
@@ -601,7 +606,7 @@ Chapter 25 explains the registry checks.
 The CCP uses the same CP/M interface as programs: function 10 for line
 input, 15 for file open and 9 for strings through `0005h`. Its code remains
 in ROM while loaded programs occupy the transient program area, or TPA.
-The implementation is assembled from five files (`b95b2a9:src/rom.asm:31-35`):
+The implementation is assembled from six files (`b95b2a9:src/rom.asm:31-35`):
 
 | File | Work |
 | --- | --- |
@@ -610,19 +615,21 @@ The implementation is assembled from five files (`b95b2a9:src/rom.asm:31-35`):
 | `src/cpm/ccpmut.asm` | ERA, REN, a name check and the shared BDOS call helper |
 | `src/cpm/ccpcmd.asm` | Other built-ins, file-name parsing, page-zero preparation and startup |
 | `src/cpm/ccpdir.asm` | Basic directory selection, queries and listing for bare-prompt recovery |
+| `src/cpm/ccpterm.asm` | The pager for TYPE and DIR, and the prompt's history |
 
-ROM data holds the messages and nine-record `KEYTAB`. Each record
+ROM data holds the messages and eight-record `KEYTAB`. Each record
 contains a zero-ended keyword followed by a handler address. A final zero
 ends the table (`57a8c38:src/tables.asm:53-78`). In the historical `57a8c38` ROM
 account the CCP occupies 2,491 bytes from `CCPBAS` at `DBB8h` through
 `E572h`, immediately before the BDOS. These sizes and addresses do not
 reprice or locate the later bootstrap implementation.
 
-The corresponding RAM state spans `CCPRAM` at `BCD9h` through `BE6Ch`.
+The corresponding RAM state spans `CCPRAM` at `BC49h` through `BE6Ch`.
 `CMDFCB` and `RENFCB` contain parsed references, followed by the command
-buffer. `CCPCLR` at `BDA5h` marks the warm-cleared portion
+buffer, the drives' labels for the prompt, the pager's place and the
+prompt's history. `CCPCLR` at `BDA5h` marks the warm-cleared portion
 (`b95b2a9:src/ram.asm:148-186`). `CPMINIT` clears from there through BDOS state,
-preserving the command buffer below it (`b95b2a9:src/boot.asm:402-411`). This is
+preserving the command buffer and history below it (`b95b2a9:src/boot.asm:402-411`). This is
 the retained-line boundary in [Chapter 22](22-chains-across-warm-boot.md).
 [Appendix C](appendix-c-memory-map.md) gives the locations for lookup.
 
@@ -631,7 +638,7 @@ an inline byte encodes twice the function number plus an FCB selection bit.
 Clear bit 0 selects `CMDFCB` and set bit 0 selects `RENFCB`. `DOSSEQ` advances
 the stacked return address past this byte, decodes `C` and `DE` then jumps
 to the BDOS. Return resumes after the byte (`b95b2a9:src/cpm/ccpmut.asm:172-183`).
-Eighteen CCP calls use this encoding, including DIR searches 17/18, TYPE
+Thirteen CCP calls use this encoding, including DIR searches 17/18, TYPE
 reads 20 and ERA deletion 19 (`b95b2a9:src/cpm/ccpfile.asm:74-75`,
 `b95b2a9:src/cpm/ccpfile.asm:187-189`, `b95b2a9:src/cpm/ccpfile.asm:371-373`,
 `b95b2a9:src/cpm/ccpmut.asm:57-61`).

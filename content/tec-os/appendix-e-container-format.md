@@ -289,9 +289,9 @@ Each directory occupies four allocation blocks. G8M's 512 entries of
 8 KiB or four 2-KiB blocks. G2M's are laid out as G8M's. Those four blocks
 come from the volume's 2,048 allocation blocks on G8M or 512 on G1M and G2M.
 
-The ROM's geometry table has 6 bytes for each geometry in generated
+The ROM's geometry table has 5 bytes for each geometry in generated
 `src/gen/geom.asm` (`b95b2a9:tools/build.mjs:114-122`):
-the id, a 0, the payload in blocks as a word and the disk parameter block's
+the id, the payload in blocks as a word and the disk parameter block's
 address. `GEOFIND` finds an id in it (`b95b2a9:src/volutil.asm:29-39`). The length
 check compares the descriptor's length with that word and requires its two
 high bytes to be 0 (`b95b2a9:src/vol.asm:217-229`).

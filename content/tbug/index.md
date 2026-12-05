@@ -18,7 +18,7 @@ TBUG runs through the TEC-1G's 20 × 4 character LCD and matrix keyboard, treati
 
 ## Built-in labels and symbols
 
-By itself, TBUG can debug any `.COM` binary using hexadecimal addresses. Whenever a matching `NAME.TBG` symbol file written by `TAS` sits beside `NAME.COM`, TBUG loads it automatically. Your own assembly labels appear in the disassembly, branch targets display by name and a fifth view, Labels, lists the labels and symbols in address order.
+By itself, TBUG can debug any `.COM` binary using hexadecimal addresses. Whenever a matching `NAME.TBG` symbol file written by `TAS` sits beside `NAME.COM`, TBUG loads it automatically. Your own assembly labels appear in the disassembly, branch targets display by name and the Labels view lists the labels and symbols in address order.
 
 ## Before you start
 

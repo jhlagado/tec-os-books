@@ -602,7 +602,7 @@ DE to a 36-byte FCB, whose drive, name, type and the rest are cleared first; a
 `*` fills its field with `?`. Carry means a bad name or drive. It returns HL at
 the delimiter: a zero, a space, `=` or a byte a name cannot hold. AF, B and DE
 change; C keeps the number. It reads and writes memory only and is never a
-housekeeping point. Added at ABI minor 4. Stack bound: 10 bytes
+housekeeping point. Added at ABI 5.4. Stack bound: 10 bytes
 (`src/abi.inc`).
 
 ### 19 PAGE and 20 PRMPT
@@ -613,7 +613,7 @@ Carry means the listing stopped, and `^C` also drops the rest of the command
 line. Each prompt starts a page. `TN_PRMPT` prints drive E as `d:NAME`, its
 volume label from the resident table, which cold boot, mount and unmount
 update; it changes all registers. Both print through the BDOS's console calls
-and were added at ABI minor 6 (`src/abi.inc`).
+and were added at ABI 5.6 (`src/abi.inc`).
 
 ### 21 ASCII
 

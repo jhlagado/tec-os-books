@@ -15,24 +15,24 @@ The TEC-1G matrix keyboard has no F-keys. TBUG's function keys are `Fn` with a d
 
 | Key | Action |
 | --- | --- |
-| `C` / `R` / `L` / `S` / `M` | Jump straight to Code, Registers, Labels, Stack or Memory. `M` opens Memory where you last left it, at `PC` the first time. |
-| `Tab` / `Shift+Tab` | Cycle forward or backward through the views: Code, Registers, Labels (with a matching `.TBG`), Stack, Memory, then back to Code. Every stop opens in Code. |
+| `C` / `R` / `L` / `S` / `M` / `T` | Jump straight to Code, Registers, Labels, Stack, Memory or Text. `M` opens Memory where you last left it, at `PC` the first time; Text shows the same bytes as characters. |
+| `Tab` / `Shift+Tab` | Cycle forward or backward through the views: Code, Registers, Labels (with a matching `.TBG`), Stack, Memory, Text, then back to Code. Every stop opens in Code. |
 | `Fn+5` | Run until exit or a breakpoint. In Code with `>` off `PC`, run once to the selected line with no breakpoint left behind. |
-| `Fn+6` | Step Out: trace over calls until `RET` lifts `SP` above its starting value. Row 4 counts steps and any key stops it. |
+| `Fn+6` | Step Out: trace over calls until `RET` lifts `SP` above its starting value. Row 4 then shows the step count; any key stops it. |
 | `Fn+7` | Step Over: run a `CALL` or a restart to the instruction after it as one step. |
-| `Fn+8` | Step Into: run one instruction, stopping at the entry of a local `CALL` or of `RST 08h` to `RST 28h`. `RST 0`, `RST 30h` and `RST 38h` are stepped over. |
+| `Fn+8` | Step Into: run one instruction, stopping at the entry of a local `CALL` or of `RST 08h` to `RST 28h`. `RST 0` and `RST 38h` are stepped over; `RST 30h` is refused with `RST 30h`. |
 | `Fn+0` | Restart, at any stop or after the program ends. TBUG asks `Restart? Y/M/N`: `Y` reloads the program from disk and stops at its entry with the breakpoints kept, `M` restarts the image already in memory with any changes you made to it, and any other key stays. |
 | `Space` | Toggle a breakpoint on the selected row in Code or Labels (up to eight inside the `.COM`). |
 | `Ctrl+Esc` (held) | Break in while running, including during `Fn+7`, `Fn+6` and `Fn+5` to a line: stop before the next BDOS call at `0005h`. `Fn+5` continues into the call. |
 | `P` | Put `PC` back: in Code, `PC` on the top row and selected; in Registers, the `PC` field; in Memory, the byte at `PC`. |
 | `A` | Open Memory at the address the selection gives: in Code, the instruction's own address; in Registers, the pair's value; in Labels, the label's address; in Stack, the slot's word; in Memory, the two bytes at the cursor, low byte first. |
-| `G` | Prompt for a hex address (`Backspace` rubs out a digit, `Esc` cancels). Jumps Memory in Memory, or Code elsewhere. |
-| `E` / `Enter` | Edit, in Registers, Stack and Memory. In Stack, `Enter` edits the selected slot's word. In Registers, `Set HL:` (for `HL`) asks for a new hex value. In Memory, each pair of hex digits writes a byte at once and advances; `Enter` or `Esc` leaves edit mode. |
+| `G` | Prompt `Go to addr:` for a hex address (`Backspace` rubs out a digit, `Esc` cancels). Jumps Memory in Memory or Text, or Code elsewhere. |
+| `E` / `Enter` | Edit, in Registers and Memory, and with `Enter` alone in Stack and Text. In Stack, `Enter` edits the selected slot's word. In Registers, the `>` becomes `*` and the hex digits you type replace the pair's value; `Enter` keeps it and `Esc` cancels. In Text, `Enter` types characters until `Esc`. In Memory, each pair of hex digits writes a byte at once and advances; `Enter` or `Esc` leaves edit mode. |
 | `Enter` | Elsewhere, follow or open: in Code, follows a jump or call target; in Labels, opens Code at the label. |
-| `B` / `D` / `H` / `X` / `Y` | In Memory, jump to the byte at the saved `BC`, `DE`, `HL`, `IX` or `IY`. Press again to jump to the register's new value. |
+| `B` / `D` / `H` / `X` / `Y` | In Memory, jump to the byte at the saved `BC`, `DE`, `HL`, `IX` or `IY`. Press again to jump to the register's new value. In Code and Registers, select that pair in Registers. |
 | `F` | In Labels, `Find:` the first label whose name starts with what you type (up to eight letters and digits). `No label` if none does. |
 | `Esc` | Cancel a prompt, an edit or the quit question first. Otherwise go back to where you were before your last jump: `Enter`, `A`, `G`, `P`, a label opened from Labels or a register key in Memory. TBUG remembers four. With nothing remembered, `Esc` does nothing. |
-| `Q` | Prompt `Quit TBUG? Y/N`. Press `Y` or `Q` to quit and return to CP/M; any other key stays. |
+| `Q` | Prompt `Quit TBUG? Y/N`. Press `Y` or `Q` to quit and return to CP/M; any other key stays. Quitting saves changed breakpoints in `NAME.BRK` beside `NAME.COM`, and TBUG restores them at the next launch while the `.COM` keeps its size; `Shift+Q` quits without saving. |
 | `Fn+1` | Help for the current view from `TBUG.HLP`. `Right`/`Left` turn pages and `Fn+1` or `Esc` closes it. |
 
 `Fn+5` to `Fn+8` all wait for every key to be released before resuming the program so the keypress never reaches the program. No key repeats: each press, arrows included, acts once however long it is held. Each view switch flashes the view's name briefly on the bottom row.
@@ -46,6 +46,7 @@ The TEC-1G matrix keyboard has no F-keys. TBUG's function keys are `Fn` with a d
 | Stack | `Up`/`Down` select one of the four slots. Whenever `SP` moves, selection returns to the top slot. |
 | Memory | `Up`/`Down` move `>` by one four-byte row, scrolling at the top and bottom edges (`Ctrl+Up`/`Ctrl+Down` jump sixteen bytes). `Left`/`Right` move the byte cursor. Clamps at `0000h` and `FFFFh`. |
 | Labels | `Up`/`Down` select a label in ascending address order. |
+| Text | As in Memory, with eight bytes a row (`Ctrl+Up`/`Ctrl+Down` jump 32). |
 
 ## LCD indicators and commands
 
@@ -67,13 +68,13 @@ The TEC-1G matrix keyboard has no F-keys. TBUG's function keys are `Fn` with a d
 | Symptom | Cause and fix |
 | --- | --- |
 | Tecos prints `TBUG?` | `TBUG.SVC` is not on the current drive or on A. Put it on A, where the starter card keeps it. If it is there, free upper RAM by unloading another service. |
-| `Fn+1` prints `No help: TBUG.HLP` | Copy `TBUG.HLP` beside `TBUG.SVC` or onto drive A. |
+| `Fn+1` prints `No help: TBUG.HLP` | Copy `TBUG.HLP` onto drive A or the current drive. |
 | `Space` prints `Select in Code first` | Press `C` (or `L`), move `>` onto an instruction or label and press `Space`. |
 | Code does not show the stopped instruction | Press `P` in Code: it brings `>` back to `PC` on the top row. |
 | `Fn+5` stopped unexpectedly early | In Code, `Fn+5` runs to the selected row when `>` is off `PC`. Press `P` first to run freely. |
 | `Space` prints `Not in the COM` | Breakpoints and one-shot `Fn+5` targets must lie inside the loaded `.COM` image. |
 | `Space` prints `BP FULL (8)` | Eight breakpoints are active. Toggle an existing one off with `Space` first. |
-| An edit in Memory prints `Not writable` or `End of range` | Only program memory (`0100h` up to the lowest resident service) can be edited. |
+| An edit in Memory prints `Not writable` or `End of range` | Only program memory (`0100h` up to the 128-byte stack space below the lowest resident service) can be edited. Edit stack words in Stack. |
 | Memory stays still while a register changes | Memory never follows a register. Press the register's key (`B`, `D`, `H`, `X` or `Y`) again after the step. |
 | `Fn+6` runs for a long time | Press any key to stop the trace. A routine with a long loop before `RET` takes many steps. |
 | `Ctrl+Esc` does not stop a running program | It breaks at the next BDOS call (`0005h`), while the program runs and during `Fn+7`, `Fn+6` or `Fn+5` to a line. A tight loop that never calls the OS needs a breakpoint. During a line read, finish the line with `Enter`, then hold `Ctrl+Esc`, and TBUG stops at the next BDOS call. |
@@ -85,7 +86,7 @@ The TEC-1G matrix keyboard has no F-keys. TBUG's function keys are `Fn` with a d
 
 ## Building TBUG from source
 
-TBUG lives in its own repository, [`jhlagado/tbug`](https://github.com/jhlagado/tbug). Clone it beside `tas` (`jhlagado/tas`), `ted` (`jhlagado/ted`) and `tec-os`, run `npm ci` in `tas`, then run `npm run build` in `tbug`. The build writes two files:
+TBUG lives in its own repository, [`jhlagado/tbug`](https://github.com/jhlagado/tbug). Clone it beside `tas` (`jhlagado/tas`), `ted` (`jhlagado/ted`) and `tecos` (`jhlagado/tecos`), run `npm ci` in `tas`, then run `npm run build` in `tbug`. The build writes two files:
 
 - `build/TBUG.SVC`: the resident LCD debugger with built-in symbol support
 - `build/TBUG.HLP`: the context-sensitive help pages opened by `Fn+1`

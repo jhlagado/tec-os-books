@@ -43,7 +43,7 @@ BP SET 0104
 ■0104>POP DE       .
 ```
 
-`Space` toggles breakpoints in Code and in Labels. Elsewhere, TBUG prints `Select in Code first`. Pressing `Space` a second time on a marked row clears the breakpoint and prints `BP REMOVED 0104`.
+`Space` toggles breakpoints in Code and in Labels. In Registers and Stack, TBUG prints `Select in Code first`; in Memory and Text it prints `O: Code, Space: BP`, as `O` opens Code at the selected byte. Pressing `Space` a second time on a marked row clears the breakpoint and prints `BP REMOVED 0104`.
 
 Jump back to Registers with `R` and press `Fn+5`. The Z80 runs `LD HL,$1234` and `PUSH HL` at full speed and halts right before `POP DE`:
 
@@ -67,11 +67,11 @@ START:             .
 
 ## Patching and restoring with `RST 30h`
 
-A Z80 has no hardware breakpoint registers, so TBUG patches RAM while the program runs. Pressing `Space` at `0104h` records the address and saves its original opcode byte (`D1h` for `POP DE`). While stopped, RAM stays completely untouched so Code and Memory show the real bytes.
+A Z80 has no hardware breakpoint registers, so TBUG patches RAM while the program runs. Pressing `Space` at `0104h` only records the address. While stopped, RAM stays completely untouched so Code and Memory show the real bytes.
 
-When you press `Fn+5`, TBUG writes `F7h` (`RST 30h`, also called `RST 6`) over the first byte at `0104h` and starts the CPU. When execution hits `0104h`, `RST 30h` jumps straight into TBUG's trap handler. TBUG saves every register, writes the original `D1h` byte back into `0104h`, leaves the breakpoint registered in its table and draws the stop.
+When you press `Fn+5`, TBUG saves the original opcode byte at `0104h` (`D1h` for `POP DE`), writes `F7h` (`RST 30h`, also called `RST 6`) over it and starts the CPU. When execution hits `0104h`, `RST 30h` jumps straight into TBUG's trap handler. TBUG saves every register, writes the original `D1h` byte back into `0104h`, leaves the breakpoint registered in its table and draws the stop.
 
-![Pressing Space registers 0104h and saves D1h. While running under Fn+5, TBUG patches 0104h with F7h (RST 30h). On trap, TBUG restores D1h and stops at 0104.](/images/tbug/breakpoint.svg)
+![Pressing Space records 0104h. When Fn+5 runs the program, TBUG saves D1h and patches 0104h with F7h (RST 30h). On trap, TBUG restores D1h and stops at 0104.](/images/tbug/breakpoint.svg)
 
 That mechanism explains two limits you will run into:
 

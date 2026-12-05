@@ -39,16 +39,16 @@ define their other ports.
 | --- | --- | --- | --- |
 | `00h` | in | Hex-keypad encoder | Read and discarded during serial waits |
 | `01h` | out | Digit select, serial and speaker | Bits 0–5 select the six digits, bit 6 sends serial data and bit 7 drives the speaker |
-| `02h` | out | Seven-segment patterns | Hardware service `DIGIT` |
+| `02h` | out | Seven-segment patterns | No ROM service. Programs assemble in `DIGTONE.INC` |
 | `03h` | in | System input | Bit 0 enables Matrix input, bit 6 reports a keypad key down and bit 7 receives serial data |
 | `04h` | in, out | 20 × 4 LCD commands and status | Initialisation, row selection and the busy flag |
 | `84h` | out | 20 × 4 LCD data | Characters for the selected row |
 | `05h`, `06h`, `F8h`, `F9h` | out | 8 × 8 LEDs | No ROM service. DEMO writes these ports itself |
 | `07h`, `87h` | in, out | ST7920 graphics LCD | The loaded `GLCD.SVC` driver |
 | `BEh`, `BFh` | in, out | PICO9918 data and control | Cold-boot probe, ROM console and `VIDEO` restoration |
-| `FCh` | in, out | DS1302 clock | Cold-boot probe and `RTC` |
+| `FCh` | in, out | DS1302 clock | No ROM use. Programs assemble in `RTC.INC` |
 | `FDh` | in, out | SD card adaptor | The SD card driver |
-| `FEh` | in | Matrix keyboard and joystick | Keyboard scan, `KEYS` and `JOY` |
+| `FEh` | in | Matrix keyboard and joystick | Keyboard scan and `KEYS` |
 | `FFh` | out | System latch | Boot overlay, RAM banks and Caps lamp |
 
 Reading `00h` does not supply a Tecos keypad character. In the Debug80 model
@@ -71,11 +71,12 @@ responding display through `VIDEO`.
 
 A write to port `01h` affects serial output as well as the digits and
 speaker. Bit 6 must stay high while serial is idle. Clearing it resembles
-the start of another serial character. `DIGIT` keeps the bit high during
-and after each digit's lit interval. `TONE` keeps it high while toggling
-speaker bit 7 (`b95b2a9:src/services.asm:23-31`, `b95b2a9:src/services.asm:106-139`,
-`b95b2a9:src/services.asm:244-268`). Programs can use those services to preserve
-the shared serial bit. Chapter 12 gives their calling interface.
+the start of another serial character. `DIGTONE.INC`'s `DigScan` keeps the
+bit high during and after each digit's lit interval. Its `PlayTone` keeps it
+high while toggling speaker bit 7 (`b95b2a9:src/services.asm:23-31`, `b95b2a9:src/services.asm:106-139`,
+`b95b2a9:src/services.asm:244-268`). The ROM's digit and speaker services are
+retired. Programs assemble in that include file to preserve the shared
+serial bit.
 
 The CPU generates the serial bits itself. It sends through `01h` bit 6 and
 receives through `03h` bit 7. The connection uses 4800 baud, eight data bits, no
@@ -237,16 +238,17 @@ The clock add-on uses port `FCh` (`b95b2a9:src/services.asm:19-22`):
 | 6 | Clock |
 | 7 | Data sent to the chip |
 
-The command and data bytes travel least significant bit first. `RTCHAS`
+The ROM has no clock code. `RTC.INC`, on the card, holds it. The command
+and data bytes travel least significant bit first. `RTCHAS`
 reads the seconds register and treats a value below `60h` as a responding
-clock. An empty port returning `FFh` fails that check. This is the ROM's
+clock. An empty port returning `FFh` fails that check. This is the library's
 presence test, not validation of every BCD digit or the date
 (`b95b2a9:src/services.asm:435-458`, `b95b2a9:src/services.asm:463-518`).
 
-Cold boot makes the test once and records the result in `CONDEV` bit 3.
-`INFO` reports it in bit 3 of `B` without a port read. `RTC` tests again on
-each valid call and transfers seven BCD fields: seconds, minutes, hours,
-date, month, weekday and year. Chapter 12 gives the read/set contract
+Cold boot does not test the clock. Bit 3 of `INFO`'s `B`, once the
+clock-present flag, is retired, and the `RTC` service returns `TN_EBAD`.
+`RTC.INC`'s `RtcClock` tests on each valid call and transfers seven BCD
+fields: seconds, minutes, hours, date, month, weekday and year
 (`b95b2a9:src/boot.asm:68-72`, `b95b2a9:src/services.asm:85-91`,
 `b95b2a9:src/services.asm:377-436`).
 

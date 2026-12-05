@@ -253,12 +253,13 @@ STARTUP.CMD      128
 A:SYSTEM>
 ```
 
-History recall is enabled only for SHELL.SVC's prompt. ROM SHLINE sets HFLAG
-before entering the shell's LINE routine. Its function-10 call can then use
-`^W` or `^N` to call HREC for an older or newer line. An ordinary program
+History recall is enabled only at a command prompt. The bare CCP sets HFLAG
+before its function-10 call, and ROM SHLINE sets it before entering the
+shell's LINE routine. That call can then use `^W` or `^N`, or Up and Down, to
+recall an older or newer line from the ROM's ring. An ordinary program
 receives those control bytes as text. Completing a marked line consumes HFLAG
-and passes nonempty input to HSTORE. Empty-line `^C` clears the flag through
-warm boot. Without a shell HFLAG remains clear. [Chapter
+and stores nonempty input in the ring. Empty-line `^C` clears the flag through
+warm boot. [Chapter
 23](23-the-history-ring.md) explains the ring (`b95b2a9:src/cpm/ccp.asm:297-328`,
 `b95b2a9:src/cpm/bdos.asm:475-492`, `b95b2a9:src/cpm/bdos.asm:647-664`,
 `b95b2a9:src/boot.asm:402-407`, `b95b2a9:docs/shell.md:308-322`).
@@ -371,12 +372,14 @@ modifier and a modifier alone also produces none. Caps Lock toggles bit 7 in
 LATCHV and the port. KBASCII uses KBSPEC's plain/shifted values for Return,
 Esc, space, quote and backslash and KBSHIFT for digits and punctuation.
 Letters are normally lowercase, uppercase with Shift or Caps Lock and
-`01h–1Ah` with Ctrl. Fn leaves the ordinary character unchanged
+`01h–1Ah` with Ctrl. Fn leaves the ordinary character unchanged, except for
+the four keys listed below
 (`b95b2a9:src/keyboard.asm:90-137`, `b95b2a9:src/keyboard.asm:145-215`,
 `b95b2a9:src/tables.asm:38-42`).
 
 Character keys include Return `0Dh`, Esc `1Bh`, backspace `^H` at `08h` and
-tab `^I` at `09h`. Each arrow instead produces three bytes:
+tab `^I` at `09h`. Each arrow alone instead produces three bytes:
+
 
 | Arrow | Bytes |
 | --- | --- |
@@ -394,11 +397,16 @@ Fn with a digit key gives a function key, with the bytes xterm sends:
 | Fn+6 to Fn+9 | Fn+6 to Fn+9 | `ESC [ 1 7 ~` to `ESC [ 2 0 ~` |
 | Fn+0 | Fn+0 | `ESC [ 2 1 ~` |
 
-Fn with any other key gives that key's plain character. For an arrow or a
-function key the keyboard puts ESC in RXCHAR, the address of the rest of the
-sequence, in a ROM table, in KBTP and its length, 2 or 4, in KBTN. Each
+Ctrl with an arrow gives the plain sequence. Shift with an arrow gives
+`ESC [ 1 ; 2 A` to `ESC [ 1 ; 2 D`. Fn with an arrow gives Page Up
+`ESC [ 5 ~`, Page Down `ESC [ 6 ~`, Home `ESC [ H` and End `ESC [ F` for Up,
+Down, Left and Right. Shift with Tab gives back-tab, `ESC [ Z`. Fn gives `}`
+with the key after Z, `]` with period, `` ` `` with quote and `~` with
+backslash. Fn with any other key gives that key's plain character. For an
+escape sequence the keyboard puts ESC in RXCHAR, the address of the rest of
+the sequence, in a ROM table, in KBTP and its length, 2 to 5, in KBTN. Each
 CINTAKE read takes the next byte from KBTP and keeps RXFULL set until the
-last (`src/keyboard.asm`, `src/console.asm` and `KBARROW` and `KBFKEY` in
+last (`src/keyboard.asm`, `src/console.asm` and `KBTAILS` in
 `src/tables.asm`). An editor therefore receives matrix characters, arrow
 sequences and function keys through the ordinary console byte interface.
 

@@ -45,12 +45,12 @@ spare drive. GAMES carries Caverns ready to play: `CD A:GAMES`, then
 The Viewer has one keyboard, as the TEC-1G has one matrix. A key typed
 anywhere on the page goes to the matrix with its Shift or Ctrl. You need not
 click a display first. The serial
-pane, the phone keyboard and the page's own controls keep their keys. Fn+1 to
-Fn+0 reach the machine as Fn with a digit, Fn+0 as Fn with 0. On a Mac, press
+pane, the phone keyboard and the page's own controls keep their keys. F1 to
+F10 reach the machine as Fn with a digit, F10 as Fn with 0. On a Mac, press
 fn with the F-key unless the keyboard sends standard function keys. The
 matrix does not repeat: a key held down is one press.
 
-The Viewer is built from its own repository, `tec-os-viewer`, whose README
+The Viewer is built from its own repository, `tecos-viewer`, whose README
 gives the build commands. A merge into its main does not redeploy the live
 page; the build details show what is running there.
 
@@ -119,11 +119,14 @@ which its STARTUP.CMD loads, TIMES.BAS, BAZC.COM and BAZC.RTL for
 
 | File | Use |
 | --- | --- |
-| `DEMO.ASM` | The source of DEMO, with no include file. `TAS DEMO` builds DEMO.COM and `DEMO` then runs it, showing the LCD, the digits, the 8 × 8 LEDs and the PICO9918, as [Chapter 12](12-use-the-boards-devices.md) describes. `TED DEMO.ASM` opens the source |
+| `DEMO.ASM` | The source of DEMO, which includes `DIGTONE.INC` and `RTC.INC`. `TAS DEMO` builds DEMO.COM and `DEMO` then runs it, showing the LCD, the digits, the 8 × 8 LEDs and the PICO9918, as [Chapter 12](12-use-the-boards-devices.md) describes. `TED DEMO.ASM` opens the source |
 | `BOUNCE.BAS` | A BASIC sprite game for the PICO9918. `BAZC BOUNCE` compiles it and `BOUNCE` runs it. Tap W, A, S and D, or the arrow keys, to steer and Q to quit |
 | `MON3.SVC`, `MRUN.COM` | Run MON-3 programs: `MON3.SVC` installs the service and `MRUN NAME.BIN` runs a program under it, as [Chapter 5](05-drives-and-user-areas.md#a-mon-3-session) describes |
 | `HELLO3.ASM` | A MON-3 program's source. At the CP/M prompt, `TAS HELLO3 HELLO3.BIN` builds its binary; then `MON3.SVC` and `MRUN HELLO3.BIN` write four lines on the LCD and count on the digits. With the matrix keyboard enabled, as on this page, Esc returns to the prompt. With the Matrix switch off, AD on the keypad does |
 
+On today's starter card these sources are not on SYSTEM. DEMO.ASM, its two
+include files and HELLO3.ASM are on ASM, BOUNCE.BAS is on BASIC and
+HELLO3.ASM is also on MON3, so `CD A:ASM` or `CD A:BASIC` comes first.
 The card does not hold DEMO.COM until you build it. BOUNCE needs the
 PICO9918 and draws through `CALL`, as Chapter 3 explains
 (`57a8c38:tools/media.mjs:203-257`, `57a8c38:test/starter.test.mjs:44-391`,

@@ -176,9 +176,10 @@ piece of function 47 input. Typed input was echoed by function 10 and a
 script line was echoed as a whole, so `FIRST` avoids a second echo
 (`b95b2a9:drivers/shell.asm:229-234`, `b95b2a9:drivers/shell.asm:294-300`).
 
-The shell then classifies the piece. `BUILTIN` uppercases it and checks
-COPY, DEL, SERVICES, CD, DIR, CLS, ECHO and PAUSE. A blank or end must
-follow the name (`b95b2a9:drivers/shell.asm:650-667`). Otherwise
+The shell then classifies the piece. `BUILTIN` uppercases its first word
+and checks COPY, DEL, SERVICES, CD, DIR, ECHO and PAUSE. TYPE, ERA, REN,
+CON and UNLOAD go straight to the ROM. A blank or end must follow the
+name (`b95b2a9:drivers/shell.asm:650-667`). Otherwise
 `SCRCHK` parses a file reference and opens type CMD as a script. Remaining
 pieces reach `HAND`, which copies zero-ended text to the ROM buffer,
 restores the CCP stack and returns origin to `SHLINE`
@@ -277,17 +278,17 @@ with the rest of the BDOS workspace, restoring the default for the next
 program (`b95b2a9:src/cpm/bdos.asm:225-237`, `b95b2a9:src/cpm/bdoscon.asm:36-66`,
 `b95b2a9:src/boot.asm:402-407`).
 
-The listing pager is the shell's and has its own cancellation path. At
-`[more]`, `PGWAIT` reads a key with function 6 and erases the prompt. It
+The listing pager is the ROM's and has its own cancellation path. At
+`[more]`, `pgNewLn` reads a key with function 6 and erases the prompt. It
 clears bit 5 with `AND DFh` then compares against `03h`, `1Bh` and `Q`. This makes `^C`, Esc, `Q` and `q` stop the listing. It also maps
-`#` to `^C` and `;` to Esc. `^C` and `#` go through `PGDROP`, which clears
-`LPOS` directly. Esc, `;`, `Q` and `q` go straight to `PGSTOP`, leaving the
+`#` to `^C` and `;` to Esc. `^C` and `#` set `CHPOS` bit 1, so the next
+`LINE` call clears `LPOS`. Esc, `;`, `Q` and `q` only stop, leaving the
 next piece available (`b95b2a9:drivers/shellio.asm:450-502`).
 
 Stopping output and dropping a line return the same carry-set result
-through `PAGE`. DIR and TYPE finish through `STARTED` in either case
+through `pgPut`. DIR and TYPE finish through `STARTED` in either case
 (`b95b2a9:src/cpm/ccpfile.asm:210-220`, `b95b2a9:src/cpm/ccpfile.asm:262-283`,
-`b95b2a9:src/cpm/ccpfile.asm:382-400`). Only the `LPOS` store determines whether
+`b95b2a9:src/cpm/ccpfile.asm:382-400`). Only `CHPOS` bit 1 determines whether
 another command remains available.
 
 Cancellation can also follow a program that already finished. CWBOOT

@@ -62,7 +62,7 @@ a pair and moves it up by two. Restore pairs in reverse order: `HL` then `BC`
 must be popped as `BC` then `HL`. `PUSH AF` preserves `A` together with the
 flags.
 
-The inherited stack has 30 bytes below the CCP's return word. A call uses two
+The inherited stack has 46 bytes below the CCP's return word. A call uses two
 until it returns and two saved pairs use another four. Small programs can fit
 balanced calls and saves in that allowance. Deeper nesting needs a private
 stack. Chapter 11 explains where to put it and how changing `SP` affects

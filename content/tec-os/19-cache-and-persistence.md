@@ -61,7 +61,9 @@ address prevents separate cache copies of the same block
 (`b95b2a9:src/cache.asm:52-94`).
 
 The data and line table are banked in EXPAND 1. Five control bytes remain
-in the resident workspace above the RAM BIOS table (`b95b2a9:src/ram.asm:310-325`):
+in the resident workspace: `CNEXT` and `CWTYPE` above the RAM BIOS table,
+`CIFF`, `CANY` and `CPEND` at the start of the workspace below it
+(`b95b2a9:src/ram.asm:310-325`):
 
 - `CNEXT`, the next line to give out
 - `CWTYPE`, the write type of the current BIOS `WRITE` in its low bits,
@@ -219,7 +221,7 @@ Both policies use the same directory and console boundaries:
    `E = FFh`, 10 and 11 and the BIOS's `CONIN` write every changed line, on
    every drive, before they read, subject to errors. BIOS `CONST` and the raw
    reader get ordinary entry opportunities rather than newly promised complete
-   drains. A long TONE/raw-reader call has no new progress deadline
+   drains. A long raw-reader call has no new progress deadline
    (`0701241:docs/recovery.md:106-109`).
 
 The following table retains the historical flush-point account. The ordinary
@@ -620,5 +622,5 @@ worker brackets its attempted write with CDI/CEI, so those calls can incur the
 same interrupt-off storage interval (`0701241:src/hk.asm:124-202`,
 `0701241:src/cpm/bdoscon.asm:169-171`, `0701241:src/cpm/bdoslog.asm:17-22`).
 Plan pending storage work before latency-sensitive intervals and account for
-ordinary opportunities as well as required drains and cache misses. Long TONE
-and raw-reader calls gain no new deadline or universal short-call guarantee.
+ordinary opportunities as well as required drains and cache misses. Long
+raw-reader calls gain no new deadline or universal short-call guarantee.

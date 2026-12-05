@@ -42,7 +42,7 @@ COUNT changes the CONOUT jump in the RAM BIOS table at `BF00h`. The word at
 `0001h` locates WBOOT and each table entry is a three-byte JP. A hook performs
 its work then jumps to the previous target. Since warm boot preserves this
 table, BDOS and CCP output keeps passing through COUNT across program exits.
-PUTAT and private ROM printing bypass CONOUT.
+Private ROM printing bypasses CONOUT.
 
 A transient hook would become invalid when another program overwrote its code.
 A transient program must therefore restore every changed BIOS entry before
@@ -139,7 +139,7 @@ label, so a source with no dependencies must supply a zero count itself.
 | 0 | 1 | The letter `D`, `44h` | the source |
 | 1 | 1 | The format, 4, `SVCFMT` in `abi.inc` | The source supplies it and `makeSvc` overwrites it with 4. |
 | 2 | 1 | Number of dependencies | `makeSvc` or TAS when `DEPS` exists |
-| 3 | 1 | Flags: bit 0 permits removal. Bits 1 to 7 claim `RST 1` to `RST 7` | the source |
+| 3 | 1 | Flags: bit 0 permits removal. Bit 7 claims `RST 7`. Bits 1 to 6 must be 0 | the source |
 | 4 | 2 | `REMOVE`, from the header's start | the tool |
 | 6 | 2 | Size of the header and image | the tool |
 | 8 | 2 | Extra memory after the image | the source |
@@ -148,8 +148,8 @@ label, so a source with no dependencies must supply a zero count itself.
 | 15 | 2 | `INIT`, from the header's start | the tool |
 | 17 | 8 | The name | the source |
 
-Removal permission is flags bit 0. Bits 1–7 claim restart vectors as described
-below. Extra memory follows the image but the loader does not clear it.
+Removal permission is flags bit 0. Bit 7 claims the `RST 7` vector as described
+below. The loader refuses a file that sets any of bits 1–6. Extra memory follows the image but the loader does not clear it.
 Initialise buffers before reading them. SERVICES prints the eight-byte
 space-padded header name.
 
@@ -191,8 +191,8 @@ external state usable.
 
 TAS selects service-file output from the explicit type. `TAS NAME OUT.TYP`
 writes that named output and `.SVC` triggers header completion and relocation
-data. Other types produce a flat image except `.DBG` and types beginning with
-`$`, which are rejected. Thus `TAS COUNT COUNT.SVC` replaces any existing
+data. `.HEX` writes Intel HEX. Other types produce a flat image except `.TBG`,
+the symbol file's type, and types beginning with `$`, which are rejected. Thus `TAS COUNT COUNT.SVC` replaces any existing
 COUNT.SVC on the drive.
 
 Startup installs SHELL.SVC first so SERVICES lists `SHELL 8` beneath newer
@@ -446,21 +446,22 @@ state before terminating or refusing removal.
 
 ### Restart vectors
 
-COUNT claims no restart vector. A handler can claim slots `0008h–0038h`
-through header flags bits 1–7, for RST 1–7. INIT writes the jump itself.
-Before INIT the loader rejects a claim whose slot already begins with JP,
-including an old program's jump into ROM. It does not check undeclared vector
-changes.
+COUNT claims no restart vector. A service can claim only `0038h`, RST 7,
+through header flags bit 7. RST 1–6 belong to programs and the debugger, and
+the loader refuses a file that sets flags bits 1–6. INIT writes the jump
+itself. Before INIT the loader rejects an RST 7 claim when `0038h` already
+begins with JP, including an old program's jump into ROM. It does not check
+undeclared vector changes.
 
 Cold and warm boot sweep `0008h–003Fh`, as does removal or failure cleanup
-that frees pages. A JP survives only above the TPA ceiling. Its remaining five
-slot bytes are cleared. Other slots become seven zeros and RET, except
-`0038h`'s EI, RETI and zeros. A resident handler above the ceiling therefore
-survives program exits.
+that frees pages. RST 1–6 always become seven zeros and RET. At `0038h` a JP
+survives only above the TPA ceiling. Its remaining five slot bytes are
+cleared. Otherwise `0038h` becomes EI, RETI and zeros. A resident handler
+above the ceiling therefore survives program exits.
 
-Before sweeping released pages the loader clears claimed slots even when they
-point into ROM. An unclaimed jump outside those pages may survive so your
-cleanup must restore it. Cold and warm boot disable maskable interrupts. A
+Before sweeping released pages the loader clears a claimed `0038h` even when
+it points into ROM. An unclaimed jump there outside those pages may survive so
+your cleanup must restore it. Cold and warm boot disable maskable interrupts. A
 handler at `0038h` runs only after a program or service enables them with EI.
 
 ### The ROM's addresses
@@ -525,8 +526,9 @@ SHELL 8
 B:WORK>
 ```
 
-SHELL declares 6 BDOS bytes. CHEAT's declaration already fails the limit
-without adding those bytes.
+SHELL declares no stack bytes, so CHEAT's declaration fails the limit on its
+own.
+
 
 Base declarations on calculated stack use. The loader sums declarations
 without inspecting the code's stack behaviour and cannot validate a transient

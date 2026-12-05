@@ -91,9 +91,10 @@ separator are excluded. An argument cannot include `!` because it always
 separates pieces. An ordinary program exit leaves the later pieces available.
 
 A full line may contain 127 characters. That fits 32 three-letter commands
-with 31 separators. History stores a typed chain once in its original form and
-`^W` recalls the whole line. Startup lines can contain chains too. Their
-pieces finish before the next file line begins.
+with 31 separators. History stores a typed chain of up to 94 characters once in
+its original form and `^W` recalls the whole line. A longer line is not kept.
+Startup lines can contain chains too. Their pieces finish before the next file
+line begins.
 
 ## Conditional pieces
 
