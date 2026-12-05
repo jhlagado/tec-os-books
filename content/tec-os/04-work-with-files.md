@@ -51,7 +51,7 @@ contains the two automatic startup commands from Chapter 1. This serial
 terminal run is separate from both your BANNER session and the later
 40-column capture:
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs 'TYPE STARTUP.CMD'. Complete captured console transcript. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: node tools/capture.mjs 'TYPE STARTUP.CMD'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -84,7 +84,7 @@ still pause without `SHELL.SVC`, as after the startup bypass in Chapter 8.
 The first paused screen contains these 24 rows. The typed command has
 already scrolled off the display:
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --board pico --screen 'TYPE A:SAMPLE.ASM'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: node tools/capture.mjs --board pico --screen 'TYPE A:SAMPLE.ASM'. Full screen; trailing empty rows omitted. -->
 ```text
 ; A first program for Tecos. Build it
 ; with TAS SAMPLE. Run it with SAMPLE.
@@ -100,7 +100,7 @@ already scrolled off the display:
 
 ABITAB    EQU   $C003
 
-; The major version this speaks: 5.
+; The major version this speaks: 6.
 
 ABIMAJ    EQU   $C006
 
@@ -115,7 +115,7 @@ TEC_SVC   EQU   $BF40
 Space clears the pause and displays the next rows. The complete next
 paused screen is:
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --board pico --screen 'TYPE A:SAMPLE.ASM' '@key  '. Full screen; trailing empty rows omitted. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: node tools/capture.mjs --board pico --screen 'TYPE A:SAMPLE.ASM' '@key  '. Full screen; trailing empty rows omitted. -->
 ```text
 
 TN_INFO   EQU   0
@@ -169,7 +169,7 @@ This capture uses a fresh starter card with B empty. It is separate
 from the BANNER session. The command writes only B:SAMPLE.ASM, whose
 name differs from the BANNER files on your working card:
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --board pico --screen 'COPY A:SAMPLE.ASM B:SAMPLE.ASM'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: node tools/capture.mjs --board pico --screen 'COPY A:SAMPLE.ASM B:SAMPLE.ASM'. Full screen; trailing empty rows omitted. -->
 ```text
 
 Tecos 0.1 for TEC-1G
@@ -203,7 +203,7 @@ that separate session, not as a sequence to repeat on your current card. It
 copies A's STARTUP.CMD under two names, renames one copy and erases only
 NOTES.TXT. The listings and free-space figures belong to that card:
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs 'COPY STARTUP.CMD B:' 'COPY STARTUP.CMD B:COPY.TXT' B: DIR 'REN NOTES.TXT=COPY.TXT' 'REN NOTES.TXT=STARTUP.CMD' DIR 'ERA NOTES.TXT' 'ERA NOTES.TXT' DIR. Complete captured console transcript. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: node tools/capture.mjs 'COPY STARTUP.CMD B:' 'COPY STARTUP.CMD B:COPY.TXT' B: DIR 'REN NOTES.TXT=COPY.TXT' 'REN NOTES.TXT=STARTUP.CMD' DIR 'ERA NOTES.TXT' 'ERA NOTES.TXT' DIR. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM

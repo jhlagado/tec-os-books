@@ -186,7 +186,7 @@ An explicit drive suppresses that drive-A fallback. In this starter-card
 capture, plain TAS finds A's tool and prints its usage line. `B:TAS`
 searches B alone:
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs B: TAS B:TAS. Complete captured console transcript. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: node tools/capture.mjs B: TAS B:TAS. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -256,7 +256,7 @@ node tools/tecvol.mjs put build/ccp.img B build/big.com
 TAS writes the 76-byte ARGS.COM. FITS returned to the prompt and BIG was
 rejected:
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card build/ccp.img B: FITS BIG. Complete captured console transcript. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: node tools/capture.mjs --card build/ccp.img B: FITS BIG. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -351,7 +351,7 @@ buffers. `PUT` saves BC and HL around function 2. `SHOWFCB` prints eleven
 name/type bytes and `TAIL` follows the length at `0080h`. The capture
 therefore exposes padded FCB names alongside spaces retained in the tail:
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card build/ccp.img B: 'args one.txt a:*.c' 'ARGS X Y ! ARGS'. Complete captured console transcript. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: node tools/capture.mjs --card build/ccp.img B: 'args one.txt a:*.c' 'ARGS X Y ! ARGS'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -505,7 +505,7 @@ path passes quietly. A separated width becomes the error word while a joined
 form names the whole token. This PICO capture
 shows both:
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --board pico 'CON PICO 40' 'CON CRT80' 'CON PICO 50' 'CON TTY 80' 'CON CRT: 32'. Complete captured console transcript. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: node tools/capture.mjs --board pico 'CON PICO 40' 'CON CRT80' 'CON PICO 50' 'CON TTY 80' 'CON CRT: 32'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM

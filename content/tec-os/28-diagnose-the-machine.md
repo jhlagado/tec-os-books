@@ -37,7 +37,7 @@ Without active PICO or an attached terminal, only LCD `CARD?` is visible.
 The following empty-socket model capture uses PICO9918 and its matrix
 keyboard. H repeats the prompt and no serial output is produced:
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card none --board pico --screen H. Full screen; trailing empty rows omitted. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: node tools/capture.mjs --card none --board pico --screen H. Full screen; trailing empty rows omitted. -->
 ```text
 
 Tecos 0.1 for TEC-1G

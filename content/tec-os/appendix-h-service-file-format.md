@@ -177,7 +177,7 @@ writeFileSync("GAPZERO.SVC", out);
 node tools/tecvol.mjs put svc.img B GAPZERO.SVC
 ```
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card svc.img B: GAPZERO.SVC SERVICES. Complete captured console transcript. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: node tools/capture.mjs --card svc.img B: GAPZERO.SVC SERVICES. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -211,7 +211,7 @@ od -A x -t x1 -N 48 dist/files/GLCD.SVC
 od -A x -t x1 -j 777 dist/files/GLCD.SVC
 ```
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: host-tool output of the command above. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: host-tool output of the command above. -->
 ```text
 000000 44 04 00 01 59 00 09 03 00 00 44 00 02 00 06 2b
 000010 00 47 4c 43 44 20 20 20 20 fd 00 1c 01 21 01 d4

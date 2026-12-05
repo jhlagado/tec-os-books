@@ -448,7 +448,7 @@ truncate -s 3162112 nodata.img
 The capture sends `COPY STARTUP.CMD B:X.CMD`, acknowledges its error with one
 explicit `x`, then sends `DIR B:`. No further key is supplied.
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card nodata.img '@start COPY STARTUP.CMD B:X.CMD' '@key x' '@start DIR B:'. Complete captured console transcript. The cache's state after each step was read from the same host model. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: node tools/capture.mjs --card nodata.img '@start COPY STARTUP.CMD B:X.CMD' '@key x' '@start DIR B:'. Complete captured console transcript. The cache's state after each step was read from the same host model. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM

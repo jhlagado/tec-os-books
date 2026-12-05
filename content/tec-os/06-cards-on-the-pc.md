@@ -118,7 +118,7 @@ node tools/tecvol.mjs verify card.img
 
 The verified copy has this layout and directory summary:
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: host-tool output of the command above. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: host-tool output of the command above. -->
 ```text
 container: format 1.1, 26624 blocks (13631488 bytes), 6 volume(s), 4 drive(s) wanted
   A: SYSTEM      id 1 G2M start 2048 rw 15 file(s), 1933312 bytes free
@@ -136,7 +136,7 @@ starter files:
 node tools/tecvol.mjs dir card.img
 ```
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: host-tool output of the command above. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: host-tool output of the command above. -->
 ```text
  0 BAZ.COM         23296
  0 BAZC.COM        18048
@@ -162,7 +162,7 @@ symbol file:
 node tools/tecvol.mjs dir card.img B
 ```
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: host-tool output of the command above. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: host-tool output of the command above. -->
 ```text
  0 BANNER.ASM        384
  0 BANNER.COM        128
@@ -183,7 +183,7 @@ wc -c recovered/BANNER.REC recovered/BANNER.ASM
 The saved listing holds the same three B entries. `wc` then reports
 the extracted file sizes:
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: host-tool output of the command above. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: host-tool output of the command above. -->
 ```text
  0 BANNER.ASM        384
  0 BANNER.COM        128
@@ -229,7 +229,7 @@ printf 'missing get exit: %s\n' "$missing_status"
 cat recovered/missing.stderr
 ```
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: host-tool output of the command above. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: host-tool output of the command above. -->
 ```text
 missing get exit: 1
 tecvol: 0/MISSING.ASM not found
@@ -269,7 +269,7 @@ prepared starter image this command produces:
 node tools/tecvol.mjs info dist/starter.img
 ```
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: host-tool output of the command above. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: host-tool output of the command above. -->
 ```text
 container: format 1.1, 26624 blocks (13631488 bytes), 6 volume(s), 4 drive(s) wanted
   A: SYSTEM      id 1 G2M start 2048 rw 15 file(s), 1933312 bytes free
@@ -396,7 +396,7 @@ node tools/tecvol.mjs put my.img SPARE hello.txt --text
 node tools/tecvol.mjs dir my.img
 ```
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: host-tool output of the command above. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: host-tool output of the command above. -->
 ```text
  0 SHELL.SVC        3456
  0 STARTUP.CMD       128
@@ -408,7 +408,7 @@ After those puts, `info` reports the card:
 node tools/tecvol.mjs info my.img
 ```
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: host-tool output of the command above. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: host-tool output of the command above. -->
 ```text
 container: format 1.1, 38912 blocks (19922944 bytes), 4 volume(s), 4 drive(s) wanted
   A: SYSTEM      id 1 G1M start 2048 rw 2 file(s), 1034240 bytes free
@@ -481,7 +481,7 @@ to all its files independently of their attributes.
 
 The browser's New starter card uses `starter.recipe.json` too. The
 page's card and `dist/starter.img` therefore have the same inputs and
-checks. Its revision 36 places fifteen files on SYSTEM, including
+checks. Its revision 37 places fifteen files on SYSTEM, including
 SHELL.SVC, MON3.SVC, MRUN.COM, SAMPLE.ASM and TIMES.BAS, and the same
 core set on ASM, BASIC, MON3 and GAMES with each volume's own programs.
 Media preparation writes no separate page recipe.
@@ -501,7 +501,7 @@ node tools/tecvol.mjs put build/errs.img A dist/files/SHELL.SVC
 node tools/tecvol.mjs put build/errs.img B dist/files/STARTUP.CMD --ro
 ```
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card build/errs.img SHELL.SVC '@start COPY B:STARTUP.CMD C:' '@key x' '@start ERA B:STARTUP.CMD' '@key x' 'DIR B:'. Complete captured console transcript. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: node tools/capture.mjs --card build/errs.img SHELL.SVC '@start COPY B:STARTUP.CMD C:' '@key x' '@start ERA B:STARTUP.CMD' '@key x' 'DIR B:'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -557,7 +557,7 @@ cp dist/starter.img short.img
 truncate -s 3152896 short.img
 ```
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card short.img '@start DIR B:' '@key x'. Complete captured console transcript. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: node tools/capture.mjs --card short.img '@start DIR B:' '@key x'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM

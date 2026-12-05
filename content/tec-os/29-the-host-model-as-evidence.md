@@ -100,7 +100,7 @@ The distinction is visible when output switches to GLCD. These captures
 use matrix input and graphics LCD without PICO9918. Console bytes include
 boot and later CON output after GLCD selection:
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --board glcd CON. Complete captured console transcript. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: node tools/capture.mjs --board glcd CON. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -117,7 +117,7 @@ A:SYSTEM>
 
 Serial bytes stop at the console switch, before the later command:
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --board glcd --serial CON. Complete serial transcript. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: node tools/capture.mjs --board glcd --serial CON. Complete serial transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -131,7 +131,7 @@ A:SYSTEM>GLCD.SVC
 The decoded GLCD screen instead contains only the later command. Driver
 startup cleared the earlier display contents:
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --board glcd --screen CON. Full screen; trailing empty rows omitted. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: node tools/capture.mjs --board glcd --screen CON. Full screen; trailing empty rows omitted. -->
 ```text
 
 A:SYSTEM>CON
@@ -243,7 +243,7 @@ node tools/tecvol.mjs put long.img A lines.txt --text
 GLCD has eight rows of 21 characters. Reserving the last for `[more]`
 gives seven output rows before the first pause:
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card long.img --board glcd --screen 'TYPE LINES.TXT'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: node tools/capture.mjs --card long.img --board glcd --screen 'TYPE LINES.TXT'. Full screen; trailing empty rows omitted. -->
 ```text
 The graphics LCD has
 8 rows of 21 characte
@@ -259,7 +259,7 @@ Each initial file line wraps across three rows. Counting starts at the
 listing's first row, so the command has scrolled away before the pause.
 The next capture sends x to erase `[more]` and continue:
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card long.img --board glcd --screen 'TYPE LINES.TXT' '@key x'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: node tools/capture.mjs --card long.img --board glcd --screen 'TYPE LINES.TXT' '@key x'. Full screen; trailing empty rows omitted. -->
 ```text
 Four
 Five
@@ -277,7 +277,7 @@ Chapter 13. Pager cleanup erases `[more]` before returning. Here q stops
 at the first pause, leaving remaining file text unprinted and a prompt
 below the erased row:
 
-<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card long.img --board glcd --screen 'TYPE LINES.TXT' '@key q'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos bedfc8f, ROM 35345e46, starter card 26ae28be: node tools/capture.mjs --card long.img --board glcd --screen 'TYPE LINES.TXT' '@key q'. Full screen; trailing empty rows omitted. -->
 ```text
 8 rows of 21 characte
 rs.
