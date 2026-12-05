@@ -26,7 +26,7 @@ prompt and echoes each later command before running it. This is CP/M 3's
 command-chain form. The first captured line runs two commands and the second
 includes empty pieces:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'DIR *.CMD!TYPE STARTUP.CMD' 'cd!!  ! dir b:!'. Complete captured console transcript. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs 'DIR *.CMD!TYPE STARTUP.CMD' 'cd!!  ! dir b:!'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -40,7 +40,7 @@ A:SYSTEM>DIR *.CMD!TYPE STARTUP.CMD
 
 STARTUP.CMD      128
 1 file, 128 bytes
-1937408 free on A:SYSTEM
+1933312 free on A:SYSTEM
 A:SYSTEM>TYPE STARTUP.CMD
 SHELL.SVC
 GLCD.SVC
@@ -64,7 +64,7 @@ before capitalising them. The displayed `dir b:` therefore executes as
 Each piece executes as a complete command. A drive change carries
 into later pieces. Here `B:` makes B current before COPY creates `NOTES.TXT`:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'B:!COPY A:STARTUP.CMD NOTES.TXT!DIR'. Complete captured console transcript. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs 'B:!COPY A:STARTUP.CMD NOTES.TXT!DIR'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -101,7 +101,7 @@ An ampersand after a space, `&`, makes the next piece conditional on success.
 Failure skips that piece without echoing it. Skipping preserves the failure
 result so another `&` also skips. A following `!` executes regardless:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'NOSUCH &DIR *.CMD !DIR *.SVC' 'DIR *.SVC &DIR *.CMD' 'NOSUCH &DIR *.CMD &DIR *.SVC'. Complete captured console transcript. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs 'NOSUCH &DIR *.CMD !DIR *.SVC' 'DIR *.SVC &DIR *.CMD' 'NOSUCH &DIR *.CMD &DIR *.SVC'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -121,7 +121,7 @@ GLCD.SVC         896
 TBUG.SVC       11136
 MON3.SVC        3200
 4 files, 18688 bytes
-1937408 free on A:SYSTEM
+1933312 free on A:SYSTEM
 A:SYSTEM>DIR *.SVC &DIR *.CMD
 
 SHELL.SVC       3456
@@ -129,12 +129,12 @@ GLCD.SVC         896
 TBUG.SVC       11136
 MON3.SVC        3200
 4 files, 18688 bytes
-1937408 free on A:SYSTEM
+1933312 free on A:SYSTEM
 A:SYSTEM>DIR *.CMD
 
 STARTUP.CMD      128
 1 file, 128 bytes
-1937408 free on A:SYSTEM
+1933312 free on A:SYSTEM
 A:SYSTEM>NOSUCH &DIR *.CMD &DIR *.SVC
 NOSUCH?
 
@@ -156,7 +156,7 @@ A new line starts independently of the preceding result. It cannot begin with
 full. Tecos also omits CP/M 3's `:` conditional prefix and rejects a first
 piece beginning with `:` as a bad name:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs '&DIR *.CMD' ':DIR *.CMD'. Complete captured console transcript. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs '&DIR *.CMD' ':DIR *.CMD'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -240,7 +240,7 @@ At `B:WORK>`, `A:TAS EXISTS` and `A:TAS RUN` create `EXISTS.COM` and
 and lists only when the file exists. The capture repeats it before and after
 COPY creates the file:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card chain.img B: 'A:TAS EXISTS' 'A:TAS RUN' 'EXISTS NOTES.TXT &TYPE NOTES.TXT &DIR *.COM' 'COPY A:STARTUP.CMD NOTES.TXT' 'EXISTS NOTES.TXT &TYPE NOTES.TXT &DIR *.COM' 'EXISTS NONE.TXT !DIR *.COM' 'EXISTS NONE.TXT &DIR *.COM !CD &DIR *.COM'. Complete captured console transcript. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card chain.img B: 'A:TAS EXISTS' 'A:TAS RUN' 'EXISTS NOTES.TXT &TYPE NOTES.TXT &DIR *.COM' 'COPY A:STARTUP.CMD NOTES.TXT' 'EXISTS NOTES.TXT &TYPE NOTES.TXT &DIR *.COM' 'EXISTS NONE.TXT !DIR *.COM' 'EXISTS NONE.TXT &DIR *.COM !CD &DIR *.COM'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -332,7 +332,7 @@ lines available.
 Here D has no mounted volume. The key `x` ends the default BDOS error and the
 following CD is cancelled:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs '@start DIR D:!CD' '@key x'. Complete captured console transcript. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs '@start DIR D:!CD' '@key x'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -396,7 +396,7 @@ zero. Its leading space is permitted and skipped, so `RUN DIR` supplies
 Later pieces were never part of that tail. In `RUN CD!DIR *.COM`, RUN supplies
 ` CD` only. Replacing the original line removes its later DIR:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card chain.img B: 'A:TAS RUN' 'RUN DIR *.COM' 'RUN CD!DIR *.COM' 'RUN NOSUCH!DIR *.COM' RUN. Complete captured console transcript. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card chain.img B: 'A:TAS RUN' 'RUN DIR *.COM' 'RUN CD!DIR *.COM' 'RUN NOSUCH!DIR *.COM' RUN. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -524,7 +524,7 @@ node tools/tecvol.mjs put schain.img A startup.cmd --text
 
 On the serial-only model those lines produced:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card schain.img. Complete captured console transcript. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card schain.img. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM

@@ -142,7 +142,7 @@ return word.
 On drive B, `TAS LINE` builds LINE.COM from that source. The serial capture
 starts with the build:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card line.img B: 'TAS LINE' '@start LINE' HELLO. Console excerpt; terminal controls and editor redraw outside the selected span omitted. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card line.img B: 'TAS LINE' '@start LINE' HELLO. Console excerpt; terminal controls and editor redraw outside the selected span omitted. -->
 ```text
 B:WORK>TAS LINE
 LINE.COM written
@@ -151,7 +151,7 @@ LINE.COM written
 Running `LINE` and entering `HELLO` followed by Return continues the same
 capture:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card line.img B: 'TAS LINE' '@start LINE' HELLO. Console excerpt; terminal controls and editor redraw outside the selected span omitted. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card line.img B: 'TAS LINE' '@start LINE' HELLO. Console excerpt; terminal controls and editor redraw outside the selected span omitted. -->
 ```text
 B:WORK>LINE
 HELLO

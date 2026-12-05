@@ -312,7 +312,7 @@ On B, `TAS BOARD` writes BOARD.COM beside BOARD.ASM. Chapter 5's search finds
 TAS.COM on A. In this serial-model run INFO reported no devices and zero
 console dimensions:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card hw.img B: 'TAS BOARD' BOARD. Complete captured console transcript. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card hw.img B: 'TAS BOARD' BOARD. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -342,7 +342,7 @@ dimensions `28h` by `18h`, or 40 by 24. Startup's GLCD.SVC installed nothing
 while PICO was selected. This is a host-model capture rather than a browser
 observation:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card hw.img --board pico B: 'TAS BOARD' BOARD. Complete captured console transcript. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card hw.img --board pico B: 'TAS BOARD' BOARD. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -409,7 +409,7 @@ DONE:	DB	"Written and beeped",13,10,"$"
 
 The capture's `--lcd` option includes the character-LCD rows:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card hw.img --lcd B: 'TAS LCDMSG' LCDMSG. Complete captured console transcript and LCD rows. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card hw.img --lcd B: 'TAS LCDMSG' LCDMSG. Complete captured console transcript and LCD rows. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -436,7 +436,7 @@ B: WORK
 The LCD portion shows the message on the second row. Cold-boot text remains on
 the other rows:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card hw.img --lcd B: 'TAS LCDMSG' LCDMSG. LCD rows only; trailing empty rows omitted. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card hw.img --lcd B: 'TAS LCDMSG' LCDMSG. LCD rows only; trailing empty rows omitted. -->
 ```text
 Tecos 0.1  TEC-1G
 Hello on the LCD
@@ -621,7 +621,7 @@ PLAN pairs each buffer offset with an output separator. NOW selects the BCD
 byte at that offset, prints it through HEX and prints the separator. The
 captured build and run produced:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card hw.img B: 'TAS NOW' NOW. Complete captured console transcript. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card hw.img B: 'TAS NOW' NOW. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -722,7 +722,7 @@ STICK:	DS	1		; the joystick's byte
 
 In the `--board pico` model the `@key` operation held `x`, located in row 7:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card hw.img --board pico B: 'TAS ROWS' '@start ROWS' '@key x'. Complete captured console transcript. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card hw.img --board pico B: 'TAS ROWS' '@start ROWS' '@key x'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -746,7 +746,7 @@ The joystick and matrix share inputs. The joystick read uses port `FEh` with
 address line 11 low, the same selection as KEYS row 3. The same run with `5`
 held therefore printed:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card hw.img --board pico B: 'TAS ROWS' '@start ROWS' '@key 5'. Console excerpt: ROWS's line only. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card hw.img --board pico B: 'TAS ROWS' '@start ROWS' '@key 5'. Console excerpt: ROWS's line only. -->
 ```text
 00 00 00 01 00 00 00 00  JOY 01
 ```
@@ -825,7 +825,7 @@ TEXT:	DB	ESC,"[11;31H"	; row 11, column 31, counted from 1
 The text decoder used for this PICO capture omits attributes so both copies
 appear alike:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card hw.img --board pico --screen B: 'TAS PLACE' PLACE. Full screen; trailing empty rows omitted. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card hw.img --board pico --screen B: 'TAS PLACE' PLACE. Full screen; trailing empty rows omitted. -->
 ```text
 
 Tecos 0.1 for TEC-1G
@@ -866,7 +866,7 @@ volume as source rather than DEMO.COM, with `DIGTONE.INC` and `RTC.INC`.
 `DEMO` runs it. `TED DEMO.ASM` opens the source (`c8683f8:tools/media.mjs`,
 `c8683f8:test/demo.test.mjs`). This capture builds and runs it there:
 
-<!-- Tecos f3ea5e7, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --board pico --screen 'CD A:ASM' 'TAS DEMO' '@start DEMO' '@key x'. Complete console transcript; the separate trailing raw screen is omitted. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --board pico --screen 'CD A:ASM' 'TAS DEMO' '@start DEMO' '@key x'. Complete console transcript; the separate trailing raw screen is omitted. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -897,7 +897,7 @@ Startup installed no GLCD service because PICO was selected. The transcript
 records console bytes, including lines printed before the claim. After release
 the same run's text-screen dump contained:
 
-<!-- Tecos f3ea5e7, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --board pico --screen 'CD A:ASM' 'TAS DEMO' '@start DEMO' '@key x'. Full screen; trailing empty rows omitted. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --board pico --screen 'CD A:ASM' 'TAS DEMO' '@start DEMO' '@key x'. Full screen; trailing empty rows omitted. -->
 ```text
 
 Demo stopped.

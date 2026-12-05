@@ -120,7 +120,7 @@ PICO run the banner, startup, first CON reply and typed `CON TTY` went to
 PICO. The serial capture begins with the changed console's reply and contains
 later input:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --serial CON 'CON TTY' CON. Complete serial transcript. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --board pico --serial CON 'CON TTY' CON. Complete serial transcript. -->
 ```text
 CON: TTY:
 A:SYSTEM>CON
@@ -228,7 +228,7 @@ printer. LINERASE repeats that operation for `^X` and history replacement
 In this run `^U` discards a partial command and `^R` reprints a complete
 command before Return:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs $'TYPE X\x15DIR *.CMD' $'DIR *.CMD\x12'. Complete captured console transcript. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs $'TYPE X\x15DIR *.CMD' $'DIR *.CMD\x12'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -243,13 +243,13 @@ DIR *.CMD
 
 STARTUP.CMD      128
 1 file, 128 bytes
-1937408 free on A:SYSTEM
+1933312 free on A:SYSTEM
 A:SYSTEM>DIR *.CMD#
 DIR *.CMD
 
 STARTUP.CMD      128
 1 file, 128 bytes
-1937408 free on A:SYSTEM
+1933312 free on A:SYSTEM
 A:SYSTEM>
 ```
 
@@ -506,7 +506,7 @@ node tools/tecvol.mjs put con.img B term.com
 The 40-column PICO capture after exit contains the expected cells. Its text
 extraction omits attributes so R appears ordinary:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --board pico --screen --card con.img B:TERM. Full screen; trailing empty rows omitted. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --board pico --screen --card con.img B:TERM. Full screen; trailing empty rows omitted. -->
 ```text
 AB
 

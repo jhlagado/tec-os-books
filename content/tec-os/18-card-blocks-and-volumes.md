@@ -154,7 +154,7 @@ WORK starts at block 6,144, so the remaining blocks include only sixteen of
 B's thirty-two directory blocks. Logging B in reaches the missing seventeenth
 block and reports an error. A's directory is still accessible afterwards:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card build/short.img '@start DIR B:' '@key x' 'DIR A:*.CMD'. Complete captured console transcript. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card build/short.img '@start DIR B:' '@key x' 'DIR A:*.CMD'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
@@ -171,7 +171,7 @@ A:SYSTEM>DIR A:*.CMD
 
 STARTUP.CMD      128
 1 file, 128 bytes
-1937408 free on A:SYSTEM
+1933312 free on A:SYSTEM
 A:SYSTEM>
 ```
 
@@ -187,7 +187,7 @@ printf X | dd of=build/bad.img bs=1 seek=0 conv=notrunc
 
 The `H` key produced another diagnostic prompt:
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs --card build/bad.img H. Complete captured console transcript. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs --card build/bad.img H. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 No volume mounted, error 21
@@ -551,7 +551,7 @@ capture, service 11 supplies the descriptor list for `CD ?`. Service 9
 mounts GAMES on the empty D for `CD D:GAMES`. `CD C:WORK` fails because WORK
 is already mounted on B (`57a8c38:drivers/shellcd.asm:99-117`):
 
-<!-- Tecos c8683f8, ROM 7a3727a2, starter card 9d223325: node tools/capture.mjs 'CD ?' 'CD D:GAMES' 'CD C:WORK'. Complete captured console transcript. -->
+<!-- Tecos faabc28, ROM 35345e46, starter card a975c6a0: node tools/capture.mjs 'CD ?' 'CD D:GAMES' 'CD C:WORK'. Complete captured console transcript. -->
 ```text
 Tecos 0.1 for TEC-1G
 A: SYSTEM
